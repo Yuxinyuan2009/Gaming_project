@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a26">
+  <title>拍卖实验室 · 真珠场</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>拍卖实验室<small>AUCTION LAB</small></span></div>
+      <div class="room-actions"><span id="room-label"></span><button id="leave" class="quiet-button" hidden>退出房间</button></div>
+    </div>
+  </header>
+  <main>
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+    <div id="lobby">
+      <div class="lobby-grid">
+        <section class="hero" aria-labelledby="lobby-title">
+          <div class="hero-copy">
+            <p class="eyebrow">真珠场</p>
+            <h1 id="lobby-title">藏品暗拍</h1>
+            <p>读线索，估货值。四个席位逐轮锁价，落槌后揭晓整仓。</p>
+          </div>
+        </section>
+        <section class="panel setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">开始对局</h2>
+          <div class="form-grid">
+            <label>昵称<input id="name" maxlength="20" value="玩家" autocomplete="nickname"></label>
+            <label>竞拍帮手<select id="role"></select></label>
+          </div>
+          <div class="selection-note"><strong id="role-skill"></strong><p id="role-detail"></p></div>
+          <div class="form-grid">
+            <label>仪器组<select id="kit"></select></label>
+            <label>Bot 数量<select id="bots"><option value="3">3 · 单人试玩</option><option value="2">2</option><option value="1">1</option><option value="0">0 · 四人联网</option></select></label>
+          </div>
+          <p id="pack-detail" class="muted"></p>
+          <button id="create" class="primary" disabled>创建房间</button>
+          <form id="join" class="inline-form"><label>加入房间<input id="join-code" maxlength="5" placeholder="5 位房间码" required></label><button id="join-button" disabled>加入</button></form>
+        </section>
+      </div>
+      <section class="panel reference" aria-labelledby="reference-title">
+        <div class="section-head"><h2 id="reference-title">对局资料</h2>
+          <div id="reference-tabs" class="segments" aria-label="切换对局资料">
+            <button data-view="roles" aria-pressed="false">角色手册</button>
+            <button data-view="packs" aria-pressed="true">仪器手册</button>
+            <button data-view="catalog" aria-pressed="false">藏品图鉴</button>
+          </div>
+        </div>
+        <div id="reference-content"></div>
+      </section>
+    </div>
+    <section id="waiting" class="panel waiting" hidden><h1>等待玩家入座</h1><p id="waiting-text"></p><button id="copy-code" class="primary">复制房间码</button></section>
+    <div id="match" hidden>
+      <section class="panel match-header">
+        <div class="match-summary"><p class="eyebrow">真珠场</p><h1 id="turn"></h1><p id="rule" class="muted"></p></div>
+        <div class="match-record">
+          <section class="used-tools" aria-labelledby="used-tools-title">
+            <h2 id="used-tools-title">已用仪器</h2><div id="used-tools"></div>
+          </section>
+          <div id="history" class="bid-ledger" aria-label="逐轮报价及仪器"></div>
+        </div>
+      </section>
+      <div class="match-grid">
+        <section id="clue-panel" class="panel">
+          <div class="section-head"><h2>每轮获得提示</h2><button id="clear-highlight" class="quiet-button" hidden>清除标注</button></div>
+          <div class="segments clue-filters" aria-label="筛选提示">
+            <button data-scope="all" aria-pressed="true">全部</button><button data-scope="public" aria-pressed="false">公开</button><button data-scope="private" aria-pressed="false">私人</button>
+          </div>
+          <div id="clues"></div>
+        </section>
+        <section id="warehouse" class="panel">
+          <div class="section-head"><h2 id="grid-title">货仓情报</h2>
+            <label class="known-value">保底估价 <output id="known-value">0</output></label>
+          </div>
+          <div class="board-legend"><span class="scope-key public">公开</span><span class="scope-key private">私人</span><span class="muted">点选格位查看候选</span></div>
+          <div id="board-note" aria-live="polite" hidden></div>
+          <div class="grid-scroll" id="grid-scroll"><div id="grid" class="grid" aria-label="货仓网格"></div></div>
+        </section>
+        <div class="side">
+          <section class="panel">
+            <div id="controls">
+              <div id="tool-panel">
+                <div class="section-head"><h2>我的仪器</h2><span id="cost" class="muted"></span></div>
+                <div id="tools"></div>
+                <div id="tool-confirmation" class="tool-confirmation" hidden>
+                  <div aria-live="polite"><strong id="tool-selection"></strong><p id="tool-detail" class="muted" hidden></p></div>
+                  <button id="confirm-tool" class="primary" type="button" disabled>确认使用</button>
+                </div>
+              </div>
+              <div class="bid-controls">
+                <div class="section-head"><h2>我的暗价</h2><span id="bid-status" class="muted"></span></div>
+                <form id="bid-form" class="inline-form"><label class="sr-only" for="bid">本轮暗价</label><input id="bid" type="number" step="1" min="0" max="1000000000" placeholder="输入整数报价" required><button class="primary" id="submit-bid">锁价</button><button id="pass" class="quiet-button" type="button">弃权</button></form>
+              </div>
+            </div>
+            <div id="result" hidden></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <dialog id="candidate-dialog" class="candidate-dialog">
+    <div class="dialog-head">
+      <div><h2 id="candidate-title">候选藏品</h2><p class="muted" id="candidate-summary"></p></div>
+      <form method="dialog"><button aria-label="关闭候选藏品" class="quiet-button">关闭</button></form>
+    </div>
+    <div id="candidate-source"></div>
+    <div id="candidate-items" class="item-grid"></div>
+  </dialog>
+  <dialog id="leave-dialog" class="small-dialog">
+    <h2>退出当前房间？</h2><p>你将放弃本局的后续竞拍，本轮已锁定的报价会撤回。</p>
+    <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>继续留在房间</button><button value="leave" class="danger">确认退出</button></form>
+  </dialog>
+  <dialog id="detail-dialog" class="small-dialog">
+    <h2 id="detail-title"></h2><p id="detail-text"></p>
+    <form method="dialog" class="dialog-actions"><button class="quiet-button">关闭</button></form>
+  </dialog>
+</body>
+</html>
