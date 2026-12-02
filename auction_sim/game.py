@@ -3,12 +3,13 @@
 from dataclasses import dataclass, field
 from random import Random
 
+from bot_strategy import BotStrategy, FixedBidStrategy
 from effects import CATEGORY, FULL, PACKS, ROLES, clue_units, instrument, instrument_info, public_clue, role_clue
+from warehouse import WarehouseFactory
 
 ENTRY_FEE = 20_000
 MAX_BID = 1_000_000_000
 RATIOS = ((2, 1), (8, 5), (13, 10), (11, 10))
-BOT_BIDS = (666, 667, 668, 669)
 
 
 @dataclass
@@ -29,7 +30,7 @@ class Seat:
 
 
 class Auction:
-    def __init__(self, warehouse, players, rng: Random):
+    def __init__(self, warehouse, players, rng: Random, factory=None):
         if len(players) != 4 or not warehouse:
             raise ValueError("对局需要四个席位和一个有藏品的货仓。")
         self.lot = warehouse
@@ -42,6 +43,12 @@ class Auction:
         self.instrument_turn = {}
         self.history = []
         self.result = None
+        bot_seats = [i for i, seat in enumerate(players) if seat.bot]
+        self.bot_strategies = {}
+        if bot_seats:
+            self.bot_strategies[bot_seats[0]] = BotStrategy(factory or WarehouseFactory())
+            for offset, index in enumerate(bot_seats[1:], start=1):
+                self.bot_strategies[index] = FixedBidStrategy(offset)
         self.open_round()
 
     def open_round(self):
@@ -52,16 +59,14 @@ class Auction:
             for i, seat in enumerate(self.players):
                 if seat.active:
                     role_clue(self, i, snapshot)
-        bots = [i for i, seat in enumerate(self.players) if seat.bot]
-        for offset, i in enumerate(bots):
-            seat = self.players[i]
-            if seat.active:
-                if self.round <= 5:
-                    slots = [slot for slot in range(len(PACKS[seat.kit][1])) if slot not in seat.used]
-                    if slots:
-                        self.use_instrument(i, self.rng.choice(slots))
-                bid = BOT_BIDS[(self.round - 1 + offset) % len(BOT_BIDS)]
-                self.pending[i] = max(bid, self.minimum(i))
+        for i, strategy in self.bot_strategies.items():
+            if self.ready(i):
+                observation = self.observation(i)
+                slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng)
+                if slot is not None:
+                    self.use_instrument(i, slot)
+                    observation = self.observation(i)
+                self.pending[i] = strategy.choose_bid(observation, MAX_BID, self.rng)
 
     def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None):
         """Record the exact anchors and attributes each recipient learned."""

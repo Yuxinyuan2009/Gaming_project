@@ -75,7 +75,7 @@ class Room:
                        for i in range(self.bot_count))
         for bot in players[len(self.humans):]:
             bot.kit = local.choice(BOT_PACKS)
-        self.game = Auction(lot, players, local)
+        self.game = Auction(lot, players, local, factory=factory)
         self.match += 1
 
     def compact(self):
