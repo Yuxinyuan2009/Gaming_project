@@ -9,10 +9,11 @@ from pathlib import Path
 from random import Random
 from secrets import choice, token_urlsafe
 import socket
-from threading import Lock, Timer
+from threading import Lock, Thread, Timer
 from urllib.parse import urlsplit
 import webbrowser
 
+from battle import BattleConfig, BattleJob, KIT_PRESET, ROLE_PRESET
 from bot_strategy import BOT_MODES, default_bot_modes
 from effects import CATEGORY, PACKS, ROLES, instrument_info
 from game import Auction, Seat
@@ -26,6 +27,8 @@ REFERENCE_CATALOG = "https://ddangcalc.com/zh/items/"
 ART_DIR = HERE / "art"
 BOT_PACKS = tuple(key for key, (_, tools) in PACKS.items() if tools)
 STATIC = {
+    "/bot-battle": ("bot-battle.html", "text/html; charset=utf-8"),
+    "/bot-battle.js": ("bot-battle.js", "text/javascript; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
@@ -155,6 +158,8 @@ class AuctionServer(ThreadingHTTPServer):
 
     def __init__(self, address, seed=None):
         self.rooms = {}
+        self.battles = {}
+        self.battle_lock = Lock()
         self.factory = WarehouseFactory()
         items = load_model()["items"]
         references = json.loads(CATALOG_LINKS.read_text(encoding="utf-8"))
@@ -187,6 +192,22 @@ class AuctionServer(ThreadingHTTPServer):
                 room = Room(code, bots)
                 self.rooms[code] = room
                 return room
+
+    def start_battle(self, config):
+        with self.battle_lock:
+            if any(job.view()["status"] == "running" for job in self.battles.values()):
+                raise ValueError("已有一场 Bot 对战正在运行，请等它结束后再试。")
+            if len(self.battles) >= 8:
+                del self.battles[next(iter(self.battles))]
+            token = token_urlsafe(24)
+            job = BattleJob(config)
+            self.battles[token] = job
+            Thread(target=job.run, args=(self.factory,), daemon=True).start()
+        return {"id": token, **job.view()}
+
+    def battle(self, token):
+        with self.battle_lock:
+            return self.battles.get(token)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -255,6 +276,7 @@ class Handler(BaseHTTPRequestHandler):
                                     for key, (name, skill, detail) in ROLES.items()],
                           "bot_modes": [{"id": key, "name": name, "detail": detail}
                                         for key, (name, detail) in BOT_MODES.items()],
+                          "battle_presets": {"role": ROLE_PRESET, "kit": KIT_PRESET},
                           "packs": [{"id": key, "name": name, "fee": sum(t[-1] for t in tools),
                                      "tools": [{**instrument_info(t), "art": self.server.instrument_art.get(t[0])}
                                                for t in tools]}
@@ -264,6 +286,13 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(self.server.catalog)
             return
         parts = path.strip("/").split("/")
+        if len(parts) == 3 and parts[:2] == ["api", "bot-battles"]:
+            job = self.server.battle(parts[2])
+            if job is not None:
+                self.respond(job.view())
+            else:
+                self.respond({"error": "找不到这场 Bot 对战。"}, 404)
+            return
         if len(parts) == 3 and parts[:2] == ["api", "rooms"]:
             try:
                 with self.server.lock:
@@ -281,8 +310,18 @@ class Handler(BaseHTTPRequestHandler):
         try:
             parts = urlsplit(self.path).path.strip("/").split("/")
             data = self.body()
-            with self.server.lock:
-                snapshot = self.dispatch(parts, data)
+            if parts == ["api", "bot-battles"]:
+                snapshot = self.server.start_battle(BattleConfig.parse(data))
+            elif len(parts) == 4 and parts[:2] == ["api", "bot-battles"] and parts[3] == "cancel":
+                job = self.server.battle(parts[2])
+                if job is None:
+                    self.respond({"error": "找不到这场 Bot 对战。"}, 404)
+                    return
+                job.stop.set()
+                snapshot = job.view()
+            else:
+                with self.server.lock:
+                    snapshot = self.dispatch(parts, data)
             self.respond(snapshot)
         except PermissionError as error:
             self.respond({"error": str(error)}, 403)

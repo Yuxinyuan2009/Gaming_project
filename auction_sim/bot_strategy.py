@@ -1,5 +1,6 @@
 """Baseline auction policy using the catalog prior and one seat's observations."""
 
+from functools import lru_cache
 import re
 from statistics import median
 
@@ -16,11 +17,15 @@ def default_bot_modes(count):
     return ["estimate" if offset == 0 else "fixed" for offset in range(count)]
 
 
+@lru_cache(maxsize=4)
+def weighted_catalog(factory):
+    return tuple((item, weight) for item, weight in zip(factory.items, factory.weights) if weight > 0)
+
+
 class BotStrategy:
     def __init__(self, factory):
-        self.catalog = [
-            (item, weight) for item, weight in zip(factory.items, factory.weights) if weight > 0
-        ]
+        self.factory = factory
+        self.catalog = weighted_catalog(factory)
         self.mean_value, mean_area = self.item_means(self.catalog)
         target_area = sum(k * w for k, w in zip(factory.thresholds, factory.threshold_weights))
         target_area /= sum(factory.threshold_weights)
@@ -37,20 +42,29 @@ class BotStrategy:
             sum(item.area * weight for item, weight in candidates) / weight_sum,
         )
 
+    @staticmethod
+    @lru_cache(maxsize=4096)
+    def clue_means(factory, code, quality, category, value, width, height):
+        catalog = weighted_catalog(factory)
+        candidates = [
+            (item, weight) for item, weight in catalog
+            if (code is None or item.code == code)
+            and (quality is None or item.quality == quality)
+            and (category is None or CATEGORY[item.category] == category)
+            and (value is None or item.value == value)
+            and (width is None or item.width == width)
+            and (height is None or item.height == height)
+        ]
+        return BotStrategy.item_means(candidates or catalog)
+
     def estimate(self, observation):
         visible = observation["visible"]
         known_value = known_area = 0
         for clue in visible:
-            candidates = [
-                (item, weight) for item, weight in self.catalog
-                if item.code == clue.get("id", item.code)
-                and item.quality == clue.get("quality", item.quality)
-                and CATEGORY[item.category] == clue.get("category", CATEGORY[item.category])
-                and item.value == clue.get("value", item.value)
-                and item.width == clue.get("w", item.width)
-                and item.height == clue.get("h", item.height)
-            ]
-            value, area = self.item_means(candidates or self.catalog)
+            value, area = self.clue_means(
+                self.factory, clue.get("id"), clue.get("quality"), clue.get("category"),
+                clue.get("value"), clue.get("w"), clue.get("h"),
+            )
             known_value += clue.get("value", value)
             known_area += clue["w"] * clue["h"] if "w" in clue else area
 

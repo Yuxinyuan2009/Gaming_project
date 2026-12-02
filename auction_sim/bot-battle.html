@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a26">
+  <title>4 Bot 对战 · 拍卖实验室</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/bot-battle.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>拍卖实验室<small>AUCTION LAB</small></span></div>
+      <a href="/" class="battle-entry">返回大厅</a>
+    </div>
+  </header>
+  <main class="battle-page">
+    <section class="panel battle-intro" aria-labelledby="battle-title">
+      <h1 id="battle-title">4 Bot 对战</h1>
+      <p class="muted">四个 Bot 按真珠场规则自动竞拍。每局分别抽取各席位的角色和仪器组。</p>
+    </section>
+    <p id="battle-message" class="message" role="alert" hidden></p>
+    <form id="battle-form" class="panel battle-form" novalidate>
+      <fieldset id="battle-config" disabled>
+        <legend class="sr-only">对战配置</legend>
+        <div class="battle-settings">
+          <label>对局数<input id="battle-matches" type="number" min="1" required value="100" step="1"></label>
+          <label>随机种子（选填）<input id="battle-seed" type="number" min="0" max="4294967295" step="1" placeholder="留空自动生成"></label>
+        </div>
+        <div id="battle-bots" class="battle-bots"></div>
+      </fieldset>
+      <div class="battle-actions">
+        <button id="battle-start" type="submit" class="primary" disabled>开始对战</button>
+        <button id="battle-cancel" type="button" class="quiet-button" hidden>停止对战</button>
+        <div id="battle-progress" class="battle-progress" hidden>
+          <progress id="battle-meter" aria-label="对战进度"></progress>
+          <p id="battle-status" role="status" class="muted"></p>
+        </div>
+      </div>
+    </form>
+    <section id="battle-report" class="panel battle-report" aria-labelledby="battle-report-title" hidden>
+      <div class="section-head"><h2 id="battle-report-title">对战报告</h2><p id="battle-summary" class="muted"></p></div>
+      <div id="battle-overview"></div>
+      <div class="battle-breakdown">
+        <div class="section-head">
+          <h3>分组表现</h3>
+          <label class="battle-seat-select"><span class="sr-only">查看席位</span><select id="battle-seat"></select></label>
+        </div>
+        <div id="battle-group-tabs" class="segments" aria-label="统计维度">
+          <button type="button" data-group="by_role" aria-pressed="true">按角色</button>
+          <button type="button" data-group="by_kit" aria-pressed="false">按仪器组</button>
+          <button type="button" data-group="by_combo" aria-pressed="false">按角色与仪器组</button>
+        </div>
+        <div id="battle-filters" class="form-grid" hidden>
+          <label>筛选角色<select id="battle-filter-role"></select></label>
+          <label>筛选仪器组<select id="battle-filter-kit"></select></label>
+        </div>
+        <div id="battle-groups"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
