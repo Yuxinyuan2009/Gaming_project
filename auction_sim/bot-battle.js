@@ -222,13 +222,16 @@ function remember(id) {
 }
 
 function renderJob(snapshot) {
-  const {status, completed, matches} = snapshot;
+  const {status, completed, matches, engine, elapsed} = snapshot;
   setBusy(status === "running");
   get("battle-progress").hidden = false;
   get("battle-meter").max = matches;
   get("battle-meter").value = completed;
   const labels = {running: "对战中", complete: "对战完成", cancelled: "已停止", failed: "对战中断"};
-  get("battle-status").textContent = labels[status] + " · " + number.format(completed) + " / " + number.format(matches) + " 局";
+  const engines = {native: "原生多核引擎", python: "Python 引擎"};
+  const speed = completed > 0 && elapsed > 0 ? number.format(Math.round(completed / elapsed)) + " 局/秒" : "";
+  get("battle-status").textContent = [labels[status], number.format(completed) + " / " + number.format(matches) + " 局",
+    engines[engine] || (status === "running" ? "正在准备引擎" : ""), speed].filter(Boolean).join(" · ");
   if (status === "failed") message("对战执行失败，请重试。");
   if (snapshot.report?.completed) renderReport(snapshot);
 }
