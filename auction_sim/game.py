@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from random import Random
 
-from bot_strategy import BotStrategy, FixedBidStrategy
+from bot_strategy import BOT_MODES, BotStrategy, FixedBidStrategy, default_bot_modes
 from effects import CATEGORY, FULL, PACKS, ROLES, clue_units, instrument, instrument_info, public_clue, role_clue
 from warehouse import WarehouseFactory
 
@@ -30,7 +30,7 @@ class Seat:
 
 
 class Auction:
-    def __init__(self, warehouse, players, rng: Random, factory=None):
+    def __init__(self, warehouse, players, rng: Random, factory=None, bot_modes=None):
         if len(players) != 4 or not warehouse:
             raise ValueError("对局需要四个席位和一个有藏品的货仓。")
         self.lot = warehouse
@@ -44,11 +44,15 @@ class Auction:
         self.history = []
         self.result = None
         bot_seats = [i for i, seat in enumerate(players) if seat.bot]
-        self.bot_strategies = {}
-        if bot_seats:
-            self.bot_strategies[bot_seats[0]] = BotStrategy(factory or WarehouseFactory())
-            for offset, index in enumerate(bot_seats[1:], start=1):
-                self.bot_strategies[index] = FixedBidStrategy(offset)
+        modes = default_bot_modes(len(bot_seats)) if bot_modes is None else bot_modes
+        if len(modes) != len(bot_seats) or any(mode not in BOT_MODES for mode in modes):
+            raise ValueError("Bot 策略与席位不匹配。")
+        if "estimate" in modes and factory is None:
+            factory = WarehouseFactory()
+        self.bot_strategies = {
+            index: BotStrategy(factory) if mode == "estimate" else FixedBidStrategy(offset)
+            for offset, (index, mode) in enumerate(zip(bot_seats, modes))
+        }
         self.open_round()
 
     def open_round(self):

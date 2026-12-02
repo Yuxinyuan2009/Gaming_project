@@ -103,6 +103,12 @@ input, select { width: 100%; }
 #ready-roster { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
 #ready-roster li { display: flex; justify-content: space-between; gap: 8px; background: var(--surface); padding: 5px 8px; border-radius: 5px; overflow-wrap: anywhere; }
 #ready-roster [data-ready="true"] { color: var(--public); }
+#bot-strategy-panel { min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--line); border-radius: 7px; }
+#bot-strategy-panel legend { padding-inline: 5px; color: var(--gold); font-weight: 650; }
+#bot-strategies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 12px; }
+#bot-strategies select { min-height: 35px; padding-block: 4px; color: var(--text); }
+#bot-strategies small { display: block; margin-top: 4px; line-height: 1.45; }
+#bot-strategies strong { display: block; font-size: .9rem; }
 .match-header { display: grid; grid-template-columns: minmax(160px,.23fr) minmax(0,1fr); align-items: center; gap: 9px 18px; margin-bottom: 14px; }
 .match-header h1 { font: 700 clamp(1.65rem, 3.4vw, 2.55rem)/1.3 "Songti SC", SimSun, serif; }
 .match-record { min-width: 0; }

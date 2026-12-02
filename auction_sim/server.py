@@ -13,6 +13,7 @@ from threading import Lock, Timer
 from urllib.parse import urlsplit
 import webbrowser
 
+from bot_strategy import BOT_MODES, default_bot_modes
 from effects import CATEGORY, PACKS, ROLES, instrument_info
 from game import Auction, Seat
 from warehouse import DATA_FILE, WarehouseFactory
@@ -56,6 +57,10 @@ class Room:
     game: Auction | None = None
     seed: int | None = None
     match: int = 0
+    bot_modes: list = field(init=False)
+
+    def __post_init__(self):
+        self.bot_modes = default_bot_modes(self.bot_count)
 
     def add(self, seat):
         if self.game is not None:
@@ -73,6 +78,13 @@ class Room:
         ready = data.get("ready")
         if type(ready) is not bool:
             raise ValueError("无效的准备状态。")
+        modes = data.get("bot_modes")
+        if modes is not None:
+            if not self.is_host(index):
+                raise ValueError("只有房主可以配置 Bot。")
+            if (not isinstance(modes, list) or len(modes) != self.bot_count
+                    or any(not isinstance(mode, str) or mode not in BOT_MODES for mode in modes)):
+                raise ValueError("请选择有效的 Bot 策略。")
         if not ready:
             self.ready.discard(index)
             return
@@ -81,6 +93,8 @@ class Room:
             raise ValueError("请选择有效的竞拍帮手和仪器组。")
         seat = self.humans[index]
         seat.role, seat.kit = role, kit
+        if modes is not None:
+            self.bot_modes = list(modes)
         self.ready.add(index)
         if len(self.ready) == 4 - self.bot_count:
             self.start(factory, rng)
@@ -94,7 +108,7 @@ class Room:
                        for i in range(self.bot_count))
         for bot in players[len(self.humans):]:
             bot.kit = local.choice(BOT_PACKS)
-        self.game = Auction(lot, players, local, factory=factory)
+        self.game = Auction(lot, players, local, factory=factory, bot_modes=self.bot_modes)
         self.match += 1
 
     def compact(self):
@@ -127,6 +141,7 @@ class Room:
             return {**body, "waiting": True, "you": index,
                     "roster": [{"name": player.name, "ready": i in self.ready} for i, player in enumerate(self.humans)],
                     "setup": {"role": seat.role, "kit": seat.kit, "ready": index in self.ready},
+                    "bot_modes": list(self.bot_modes),
                     "required": 4 - self.bot_count}
         body.update(self.game.observation(index))
         if self.game.result is not None:
@@ -238,6 +253,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/options":
             self.respond({"roles": [{"id": key, "name": name, "skill": skill, "detail": detail}
                                     for key, (name, skill, detail) in ROLES.items()],
+                          "bot_modes": [{"id": key, "name": name, "detail": detail}
+                                        for key, (name, detail) in BOT_MODES.items()],
                           "packs": [{"id": key, "name": name, "fee": sum(t[-1] for t in tools),
                                      "tools": [{**instrument_info(t), "art": self.server.instrument_art.get(t[0])}
                                                for t in tools]}

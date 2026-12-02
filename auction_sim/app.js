@@ -163,7 +163,40 @@ function renderWaiting(old) {
     return line;
   }));
   get("role").disabled = get("kit").disabled = ready;
+  renderBotChoices(old);
   get("room-ready").textContent = ready ? "取消准备" : "准备";
+}
+
+function renderBotChoices(old) {
+  const {bot_modes: modes, host, setup} = state;
+  const seats = get("bot-strategies");
+  get("bot-strategy-panel").hidden = !modes.length;
+  if (!old?.waiting || old.code !== state.code || old.host !== host || old.bot_modes.join() !== modes.join()) {
+    seats.replaceChildren(...modes.map((mode, index) => {
+      const title = "Bot " + (index + 1);
+      const strategy = options.bot_modes.find(entry => entry.id === mode);
+      const description = node("small", strategy.detail);
+      const seat = node("div");
+      if (host) {
+        const label = node("label", title);
+        const select = node("select");
+        optionList(select, options.bot_modes);
+        select.value = mode;
+        description.id = "bot-strategy-detail-" + (index + 1);
+        select.setAttribute("aria-describedby", description.id);
+        select.onchange = () => {
+          description.textContent = options.bot_modes.find(entry => entry.id === select.value).detail;
+        };
+        label.append(select);
+        seat.append(label);
+      } else {
+        seat.append(node("strong", title + " · " + strategy.name));
+      }
+      seat.append(description);
+      return seat;
+    }));
+  }
+  seats.querySelectorAll("select").forEach(select => { select.disabled = setup.ready; });
 }
 
 function renderMatchHeader() {
@@ -603,9 +636,14 @@ function renderReference() {
 
 get("create").onclick = () => once(() => enter(false));
 get("join").onsubmit = event => { event.preventDefault(); once(() => enter(true)); };
-get("room-ready").onclick = () => once(() => action("ready", {
-  ready: !state.setup.ready, role: get("role").value, kit: get("kit").value,
-}));
+get("room-ready").onclick = () => once(() => {
+  const ready = !state.setup.ready;
+  const body = {ready, role: get("role").value, kit: get("kit").value};
+  if (ready && state.host) {
+    body.bot_modes = Array.from(get("bot-strategies").querySelectorAll("select"), select => select.value);
+  }
+  return action("ready", body);
+});
 get("bid-form").onsubmit = event => {
   event.preventDefault();
   once(() => action("bid", {amount: get("bid").valueAsNumber}));
