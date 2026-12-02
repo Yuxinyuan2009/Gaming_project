@@ -2,6 +2,7 @@
 
 const get = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("zh-CN");
+const percent = new Intl.NumberFormat("zh-CN", {style: "percent", maximumFractionDigits: 2});
 const QUALITY = {
   special: "特殊红", red: "红", gold: "金", purple: "紫",
   blue: "蓝", green: "绿", white: "白",
@@ -74,7 +75,7 @@ function forgetSeat() {
 async function enter(joining) {
   const path = joining ? "/api/rooms/" + encodeURIComponent(get("join-code").value.trim()) + "/join" : "/api/rooms";
   const result = await api(path, {
-    name: get("name").value, role: get("role").value, kit: get("kit").value, bots: Number(get("bots").value),
+    name: get("name").value, bots: Number(get("bots").value),
   });
   session = {code: result.state.code, token: result.token};
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -121,6 +122,7 @@ function render(next) {
   }
   get("lobby").hidden = Boolean(state);
   get("waiting").hidden = !state?.waiting;
+  get("reference").hidden = Boolean(state && !state.waiting);
   get("match").hidden = !state || !!state.waiting;
   get("leave").hidden = !state;
   get("room-label").textContent = state ? "房间 " + state.code : "";
@@ -132,13 +134,36 @@ function render(next) {
   }
   if (!state) return;
   if (state.waiting) {
-    get("waiting-text").textContent = state.names.join("、") + " · 已到 " + state.names.length + " / " + state.required + " 人";
+    renderWaiting(old);
     return;
   }
   renderMatchHeader();
   renderControls(old);
   renderClues();
   renderBoard();
+}
+
+function renderWaiting(old) {
+  const {role, kit, ready} = state.setup;
+  if (!old?.waiting || old.code !== state.code || old.setup.role !== role || old.setup.kit !== kit) {
+    get("role").value = role;
+    get("kit").value = kit;
+    setupDetails();
+    if (referenceView === "packs") renderReference();
+  }
+  if (!old?.waiting || old.code !== state.code) get("copy-code").textContent = "复制房间码";
+  const prepared = state.roster.filter(player => player.ready).length;
+  get("waiting-text").textContent = "已入座 " + state.roster.length + " / " + state.required
+    + " 人 · 已准备 " + prepared + " / " + state.required + " 人";
+  get("ready-roster").replaceChildren(...state.roster.map((seat, index) => {
+    const line = node("li");
+    const status = node("span", seat.ready ? "已准备" : "未准备");
+    status.dataset.ready = String(seat.ready);
+    line.append(node("span", seat.name + (index === state.you ? "（你）" : "")), status);
+    return line;
+  }));
+  get("role").disabled = get("kit").disabled = ready;
+  get("room-ready").textContent = ready ? "取消准备" : "准备";
 }
 
 function renderMatchHeader() {
@@ -197,7 +222,7 @@ function renderControls(old) {
       node("small", "对局种子 " + state.seed),
     ];
     if (state.host) {
-      const button = node("button", "再开一局", "primary");
+      const button = node("button", "准备下一局", "primary");
       button.onclick = () => once(() => action("again"));
       details.push(button);
     }
@@ -299,10 +324,24 @@ function clueTile(item, target, scope) {
   return tile;
 }
 
+function categoryScans(clues) {
+  return clues.filter(clue => clue.scanned_category).map(clue => ({
+    id: clue.id, category: clue.scanned_category, positions: new Set(clue.targets.map(anchor)),
+  }));
+}
+
+function excludedCategories(item, scans) {
+  const position = anchor(item);
+  return new Set(scans.filter(scan => !scan.positions.has(position)).map(scan => scan.category));
+}
+
 function renderBoard() {
   get("grid-title").textContent = state.result ? "完整货仓" : "货仓情报";
-  get("known-value").textContent = fmt(state.visible.reduce((total, item) => total + minimumKnownPrice(item, state.visible), 0));
+  const scans = categoryScans(state.clues);
+  const total = state.visible.reduce((sum, item) => sum + minimumKnownPrice(item, state.visible, excludedCategories(item, scans)), 0);
+  get("known-value").textContent = fmt(total);
   const clue = state.clues.find(clue => clue.id === selectedClue);
+  const historicalScans = clue ? scans.filter(scan => scan.id <= clue.id) : scans;
   const targets = new Map(clue?.targets.map(target => [anchor(target), target]) || []);
   const preview = new Map(state.visible.flatMap(item => {
     const position = anchor(item);
@@ -351,7 +390,10 @@ function renderBoard() {
       tile.dataset.focus = clueFocus(target).join(" ");
     }
     tile.setAttribute("aria-label", ["第 " + (item.y + 1) + " 行第 " + (item.x + 1) + " 列", label || "轮廓", dimensions].filter(Boolean).join(" · "));
-    tile.onclick = () => openCandidates(item, target ? preview.values() : state.visible, Boolean(target));
+    tile.onclick = () => {
+      const excluded = excludedCategories(item, target ? historicalScans : scans);
+      openCandidates(item, target ? preview.values() : state.visible, Boolean(target), excluded);
+    };
     return tile;
   }));
 }
@@ -411,8 +453,9 @@ function renderHistory(ended) {
   get("history").replaceChildren(table);
 }
 
-function matchesCandidate(item, clue, layout) {
+function matchesCandidate(item, clue, layout, excluded) {
   if (clue.id !== undefined) return item.id === clue.id;
+  if (excluded.has(item.category)) return false;
   const sameAttributes = (clue.quality === undefined || item.quality === clue.quality)
     && (clue.w === undefined || item.w === clue.w && item.h === clue.h)
     && (clue.category === undefined || item.category === clue.category)
@@ -423,8 +466,8 @@ function matchesCandidate(item, clue, layout) {
     && clue.y < other.y + (other.h || 1) && other.y < clue.y + item.h);
 }
 
-function minimumKnownPrice(item, layout) {
-  return item.value ?? catalogByPrice.find(candidate => matchesCandidate(candidate, item, layout))?.value ?? 0;
+function minimumKnownPrice(item, layout, excluded) {
+  return item.value ?? catalogByPrice.find(candidate => matchesCandidate(candidate, item, layout, excluded))?.value ?? 0;
 }
 
 function artwork(art) {
@@ -446,7 +489,7 @@ function instrumentIcon(name) {
   return icon;
 }
 
-function itemCard(item) {
+function itemCard(item, probability) {
   const card = node("article", undefined, "item-card rarity-" + item.quality);
   card.dataset.quality = item.quality;
   card.dataset.value = item.value;
@@ -454,6 +497,12 @@ function itemCard(item) {
   const info = node("div", undefined, "item-info");
   info.append(node("h3", item.name), node("p", QUALITY[item.quality] + "品 · " + fmt(item.value)),
     node("small", item.category + " · " + item.w + " × " + item.h));
+  if (probability !== undefined) {
+    const display = probability > 0 && probability < .0001 ? "<0.01%" : percent.format(probability);
+    const chance = node("p", "概率 " + display, "candidate-probability");
+    chance.title = "该藏品的掉率权重 ÷ 当前所有候选的掉率权重之和";
+    info.append(chance);
+  }
   if (item.reference_url) {
     const link = node("a", "查看原图 ↗", "item-reference");
     link.href = item.reference_url;
@@ -466,14 +515,15 @@ function itemCard(item) {
   return card;
 }
 
-function openCandidates(clue, knownTiles, previewing) {
+function openCandidates(clue, knownTiles, previewing, excluded) {
   const layout = Array.from(knownTiles);
-  const possible = catalog.filter(item => matchesCandidate(item, clue, layout));
+  const possible = catalog.filter(item => matchesCandidate(item, clue, layout, excluded));
+  const totalWeight = possible.reduce((sum, item) => sum + item.weight, 0);
   get("candidate-title").textContent = byItem.get(clue.id)?.name || "候选藏品";
   const properties = [clue.quality && QUALITY[clue.quality] + "品",
     clue.w && clue.w + " × " + clue.h, clue.category, clue.value !== undefined && "价值 " + fmt(clue.value)].filter(Boolean);
   get("candidate-summary").textContent = ["第 " + (clue.y + 1) + " 行第 " + (clue.x + 1) + " 列",
-    ...properties, "共 " + possible.length + " 件"].join(" · ");
+    ...properties, excluded.size && "排除 " + [...excluded].join("、"), "共 " + possible.length + " 件"].filter(Boolean).join(" · ");
   const sources = [];
   if (!state.result || previewing) {
     if (clue.public_fields.length) sources.push(scopeBadge("public", " · " + clue.public_fields.map(field => FIELD[field]).join("、")));
@@ -481,7 +531,8 @@ function openCandidates(clue, knownTiles, previewing) {
   }
   get("candidate-source").replaceChildren(...sources);
   get("candidate-source").hidden = !sources.length;
-  get("candidate-items").replaceChildren(...(possible.length ? possible.map(itemCard) : [node("p", "没有符合当前线索的藏品。", "muted")]));
+  const cards = possible.map(item => itemCard(item, totalWeight ? item.weight / totalWeight : undefined));
+  get("candidate-items").replaceChildren(...(cards.length ? cards : [node("p", "没有符合当前线索的藏品。", "muted")]));
   const dialog = get("candidate-dialog");
   dialog.showModal();
   dialog.scrollTop = 0;
@@ -520,7 +571,7 @@ function renderReference() {
       const query = search.value.trim().toLowerCase().replaceAll("×", "x").replaceAll(" ", "");
       const found = catalog.filter(item => [item.name, QUALITY[item.quality] + "品", item.category, item.w + "x" + item.h]
         .some(value => value.toLowerCase().includes(query)));
-      list.replaceChildren(...(found.length ? found.map(itemCard) : [node("p", "没有匹配的藏品。", "muted")]));
+      list.replaceChildren(...(found.length ? found.map(item => itemCard(item)) : [node("p", "没有匹配的藏品。", "muted")]));
     };
     search.oninput = filter;
     container.replaceChildren(search, list);
@@ -552,6 +603,9 @@ function renderReference() {
 
 get("create").onclick = () => once(() => enter(false));
 get("join").onsubmit = event => { event.preventDefault(); once(() => enter(true)); };
+get("room-ready").onclick = () => once(() => action("ready", {
+  ready: !state.setup.ready, role: get("role").value, kit: get("kit").value,
+}));
 get("bid-form").onsubmit = event => {
   event.preventDefault();
   once(() => action("bid", {amount: get("bid").valueAsNumber}));

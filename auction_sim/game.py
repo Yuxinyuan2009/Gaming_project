@@ -68,7 +68,7 @@ class Auction:
                     observation = self.observation(i)
                 self.pending[i] = strategy.choose_bid(observation, MAX_BID, self.rng)
 
-    def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None):
+    def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None, scanned_category=None):
         """Record the exact anchors and attributes each recipient learned."""
         if copied is None:
             fields = (fields,) if isinstance(fields, str) else fields
@@ -94,6 +94,8 @@ class Auction:
                     "scope": "public" if seat is None else "private", "targets": targets}
             if instrument_label is not None:
                 clue["instrument"] = instrument_label
+            if scanned_category is not None:
+                clue["scanned_category"] = scanned_category
             recipient.clues.append(clue)
 
     def ready(self, index):

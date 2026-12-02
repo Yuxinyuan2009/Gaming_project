@@ -105,7 +105,7 @@ def role_clue(game, seat_index, snapshot):
         seat.seen_categories.add(category)
         ids = [i for i in game.ids if game.lot[i].item.category == category]
         game.clue(f"时间长河 · 揭示 {len(ids)} 件{CATEGORY[category]}类藏品的轮廓。",
-                  ids, ("category", "shape"), seat=seat_index)
+                  ids, ("category", "shape"), seat=seat_index, scanned_category=CATEGORY[category])
     elif role == "category" and turn == 5:
         ids = [i for i, info in seat.knowledge.items() if "quality" in info]
         game.clue("时间长河 · 补齐已知品质的藏品轮廓。", ids, "shape", seat=seat_index)
@@ -162,8 +162,7 @@ def instrument_info(tool):
     verb = {"quality": "品质", "shape": "轮廓", "full": "名称、类别、品质、轮廓与价格",
             "avg": "平均价格（向下取整）", "count": "总件数", "cells": "占格总数", "total": "总价值"}[kind]
     if target == "all":
-        pool = "从轮廓尚未知晓的藏品中" if kind == "shape" else "从全仓"
-        description = f"{pool}随机选取最多 {n} 件，揭示{verb}。"
+        description = f"从全仓随机选取最多 {n} 件，揭示{verb}。可能与已有情报重复。"
     elif target == "largest":
         description = f"揭示占格数最多的一件藏品的{verb}。相同面积时随机选择。"
     elif target == "top":
@@ -192,8 +191,6 @@ def instrument(game, index, slot):
     elif isinstance(target, int):
         pool = [i for i in pool if game.lot[i].item.area == target]
     if n:
-        if target == "all" and kind == "shape":
-            pool = [i for i in pool if "shape" not in seat.knowledge.get(i, ())]
         ids = random_items(game, pool, n)
         fields = (kind, "category") if target in CATEGORY else kind
         observed = FIELDS.get(kind, "完整资料")

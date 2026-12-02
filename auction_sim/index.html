@@ -30,19 +30,26 @@
           <h2 id="setup-title">开始对局</h2>
           <div class="form-grid">
             <label>昵称<input id="name" maxlength="20" value="玩家" autocomplete="nickname"></label>
-            <label>竞拍帮手<select id="role"></select></label>
-          </div>
-          <div class="selection-note"><strong id="role-skill"></strong><p id="role-detail"></p></div>
-          <div class="form-grid">
-            <label>仪器组<select id="kit"></select></label>
             <label>Bot 数量<select id="bots"><option value="3">3 · 单人试玩</option><option value="2">2</option><option value="1">1</option><option value="0">0 · 四人联网</option></select></label>
           </div>
-          <p id="pack-detail" class="muted"></p>
           <button id="create" class="primary" disabled>创建房间</button>
           <form id="join" class="inline-form"><label>加入房间<input id="join-code" maxlength="5" placeholder="5 位房间码" required></label><button id="join-button" disabled>加入</button></form>
         </section>
       </div>
-      <section class="panel reference" aria-labelledby="reference-title">
+    </div>
+    <section id="waiting" class="panel waiting" hidden>
+      <div class="section-head"><h1>对局准备</h1><button id="copy-code" type="button">复制房间码</button></div>
+      <p id="waiting-text" class="muted"></p>
+      <ul id="ready-roster"></ul>
+      <div class="form-grid">
+        <label>竞拍帮手<select id="role"></select></label>
+        <label>仪器组<select id="kit"></select></label>
+      </div>
+      <div class="selection-note"><strong id="role-skill"></strong><p id="role-detail"></p></div>
+      <p id="pack-detail" class="muted"></p>
+      <button id="room-ready" class="primary" type="button">准备</button>
+    </section>
+    <section id="reference" class="panel reference" aria-labelledby="reference-title">
         <div class="section-head"><h2 id="reference-title">对局资料</h2>
           <div id="reference-tabs" class="segments" aria-label="切换对局资料">
             <button data-view="roles" aria-pressed="false">角色手册</button>
@@ -51,9 +58,7 @@
           </div>
         </div>
         <div id="reference-content"></div>
-      </section>
-    </div>
-    <section id="waiting" class="panel waiting" hidden><h1>等待玩家入座</h1><p id="waiting-text"></p><button id="copy-code" class="primary">复制房间码</button></section>
+    </section>
     <div id="match" hidden>
       <section class="panel match-header">
         <div class="match-summary"><p class="eyebrow">真珠场</p><h1 id="turn"></h1><p id="rule" class="muted"></p></div>

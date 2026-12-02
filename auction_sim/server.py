@@ -52,19 +52,38 @@ class Room:
     bot_count: int
     humans: list = field(default_factory=list)
     credentials: dict = field(default_factory=dict)
+    ready: set = field(default_factory=set)
     game: Auction | None = None
     seed: int | None = None
     match: int = 0
 
-    def add(self, seat, factory, rng):
+    def add(self, seat):
         if self.game is not None:
             raise ValueError("房间已经开局。")
+        if len(self.humans) >= 4 - self.bot_count:
+            raise ValueError("房间已满。")
         token = token_urlsafe(24)
         self.credentials[token] = len(self.humans)
         self.humans.append(seat)
-        if len(self.humans) == 4 - self.bot_count:
-            self.start(factory, rng)
         return token
+
+    def prepare(self, index, data, factory, rng):
+        if self.game is not None or data.get("match") != self.match:
+            raise ValueError("当前不在这一局的准备阶段。")
+        ready = data.get("ready")
+        if type(ready) is not bool:
+            raise ValueError("无效的准备状态。")
+        if not ready:
+            self.ready.discard(index)
+            return
+        role, kit = data.get("role"), data.get("kit")
+        if not isinstance(role, str) or not isinstance(kit, str) or role not in ROLES or kit not in PACKS:
+            raise ValueError("请选择有效的竞拍帮手和仪器组。")
+        seat = self.humans[index]
+        seat.role, seat.kit = role, kit
+        self.ready.add(index)
+        if len(self.ready) == 4 - self.bot_count:
+            self.start(factory, rng)
 
     def start(self, factory, rng):
         self.seed = rng.getrandbits(64)
@@ -82,6 +101,7 @@ class Room:
         """Reindex retained seats when no active game needs their original positions."""
         retained = sorted(self.credentials.items(), key=lambda entry: entry[1])
         self.humans = [self.humans[index] for _, index in retained]
+        self.ready = {current for current, (_, previous) in enumerate(retained) if previous in self.ready}
         self.credentials = {token: index for index, (token, _) in enumerate(retained)}
 
     def remove(self, index):
@@ -92,11 +112,10 @@ class Room:
         else:
             self.game.leave(index)
 
-    def rematch(self, factory, rng):
+    def rematch(self):
         self.compact()
         self.game = None
-        if len(self.humans) == 4 - self.bot_count:
-            self.start(factory, rng)
+        self.ready.clear()
 
     def is_host(self, index):
         return index == min(self.credentials.values())
@@ -104,7 +123,10 @@ class Room:
     def view(self, index):
         body = {"code": self.code, "host": self.is_host(index), "bot_count": self.bot_count, "match": self.match}
         if self.game is None:
-            return {**body, "waiting": True, "names": [s.name for s in self.humans],
+            seat = self.humans[index]
+            return {**body, "waiting": True, "you": index,
+                    "roster": [{"name": player.name, "ready": i in self.ready} for i, player in enumerate(self.humans)],
+                    "setup": {"role": seat.role, "kit": seat.kit, "ready": index in self.ready},
                     "required": 4 - self.bot_count}
         body.update(self.game.observation(index))
         if self.game.result is not None:
@@ -128,7 +150,7 @@ class AuctionServer(ThreadingHTTPServer):
             name: atlas_art(art["atlases"], placement) for name, placement in art.get("instruments", {}).items()
         }
         self.catalog = [
-            {**{k: item[k] for k in ("id", "name", "quality", "value", "w", "h")},
+            {**{k: item[k] for k in ("id", "name", "quality", "value", "w", "h", "weight")},
              "category": CATEGORY[item["category"]],
              "reference_url": REFERENCE_CATALOG + references[item["name"]] if item["name"] in references else None,
              "art": atlas_art(art["atlases"], art["items"].get(item["name"]))}
@@ -253,11 +275,9 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, path, data):
         factory, rng = self.server.factory, self.server.rng
         if path == ["api", "rooms"] or (len(path) == 4 and path[:2] == ["api", "rooms"] and path[3] == "join"):
-            name, role, kit = data.get("name"), data.get("role"), data.get("kit")
+            name = data.get("name")
             if not isinstance(name, str) or not 0 < len(name.strip()) <= 20:
                 raise ValueError("请输入 1–20 个字符的昵称。")
-            if not isinstance(role, str) or not isinstance(kit, str) or role not in ROLES or kit not in PACKS:
-                raise ValueError("未知的技能或仪器组。")
             if path == ["api", "rooms"]:
                 bots = data.get("bots")
                 if type(bots) is not int or not 0 <= bots <= 3:
@@ -265,7 +285,7 @@ class Handler(BaseHTTPRequestHandler):
                 room = self.server.new_room(bots)
             else:
                 room = self.room(path[2])
-            token = room.add(Seat(name.strip(), role, kit), factory, rng)
+            token = room.add(Seat(name.strip(), next(iter(ROLES))))
             return {"token": token, "state": room.view(room.credentials[token])}
         if len(path) == 4 and path[:2] == ["api", "rooms"]:
             room = self.room(path[2])
@@ -276,6 +296,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not room.credentials:
                     del self.server.rooms[room.code]
                 return {"left": True}
+            if action == "ready":
+                room.prepare(index, data, factory, rng)
+                return room.view(index)
             if room.game is None:
                 raise ValueError("等待其他玩家加入。")
             if data.get("match") != room.match or data.get("round") != room.game.round:
@@ -287,7 +310,7 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "again":
                 if not room.is_host(index) or room.game.result is None:
                     raise ValueError("房主可在结算后开始下一局。")
-                room.rematch(factory, rng)
+                room.rematch()
                 index = self.session(room)
             else:
                 raise ValueError("未知操作。")
