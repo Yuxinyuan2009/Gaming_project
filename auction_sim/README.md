@@ -52,7 +52,11 @@ Bot 每局各自随机抽取一个角色和一套仪器。结算后，房主点 
 
 批跑使用原生多核引擎。第一次运行需要 PATH 中的 C++20 编译器（例如 Windows 上的 MSYS2 UCRT64 `g++`），服务会自动编译并缓存到 `build/`。界面显示实际使用的引擎及局/秒。缺少兼容编译器或策略时回到 Python 引擎。批跑按固定大小分块，只保留汇总统计，内存用量不随总局数增加。
 
-改动拍卖规则或内置 Bot 后，运行 `python -m unittest test_battle_native`，用相同种子对照原生和 Python 引擎的完整统计。
+改动拍卖规则或内置 Bot 后，在仓库根目录运行以下命令，用相同种子对照原生和 Python 引擎的完整统计：
+
+```bash
+python -m unittest discover -s auction_sim -p test_battle_native.py
+```
 
 ## 局域网房间
 
