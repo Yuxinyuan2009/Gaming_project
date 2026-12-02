@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from battle import BattleConfig, simulate_battle
-from battle_native import BLOCK_SIZE, NativeBattle
+from battle.native import BLOCK_SIZE, NativeBattle
 from warehouse import WarehouseFactory
 
 

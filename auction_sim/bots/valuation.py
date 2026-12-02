@@ -7,16 +7,6 @@ from statistics import median
 from effects import CATEGORY, PACKS
 
 
-BOT_MODES = {
-    "estimate": ("估值竞价", "根据掉率、自己的线索和已公开报价估值。按预算选用仪器。"),
-    "fixed": ("固定轮转", "报价在 666、667、668、669 之间循环。每个常规轮随机用一件未用过的仪器。"),
-}
-
-
-def default_bot_modes(count):
-    return ["estimate" if offset == 0 else "fixed" for offset in range(count)]
-
-
 @lru_cache(maxsize=4)
 def weighted_catalog(factory):
     return tuple((item, weight) for item, weight in zip(factory.items, factory.weights) if weight > 0)
@@ -137,20 +127,3 @@ class BotStrategy:
                 # React to revealed bids without chasing a single high bidder above our ceiling.
                 bid = max(bid, int(median(opponents) * rng.uniform(1.01, 1.06)))
         return max(minimum, min(ceiling, bid))
-
-
-class FixedBidStrategy:
-    """Original practice opponent with a seat-specific offset."""
-
-    BIDS = (666, 667, 668, 669)
-
-    def __init__(self, offset):
-        self.offset = offset
-
-    def choose_instrument(self, observation, kit, rng):
-        slots = [tool["slot"] for tool in observation["tools"] if tool["enabled"]]
-        return rng.choice(slots) if slots else None
-
-    def choose_bid(self, observation, max_bid, rng):
-        offset = observation["round"] - 1 + self.offset
-        return max(observation["minimum"], self.BIDS[offset % len(self.BIDS)])

@@ -14,11 +14,15 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from battle import BotStats, KIT_PRESET, ROLE_PRESET, Totals
-from bot_strategy import BotStrategy, FixedBidStrategy
+from bots.fixed_bid import FixedBidStrategy
+from bots.valuation import BotStrategy
 from effects import CATEGORY, QUALITY, PACKS, ROLES
 from game import ENTRY_FEE, MAX_BID, RATIOS
 from warehouse import HEIGHT, WIDTH
+
+
+from .config import KIT_PRESET, ROLE_PRESET
+from .stats import BotStats, Totals
 
 
 HERE = Path(__file__).resolve().parent
@@ -86,7 +90,7 @@ def library():
         flags += ["-fPIC"]
     identity = f"{sys.platform}:{machine()}:{c.sizeof(c.c_void_p)}:{flags}".encode()
     version = sha256(SOURCE.read_bytes() + HEADER.read_bytes() + identity).hexdigest()[:16]
-    folder = HERE / "build"
+    folder = HERE.parent / "build"
     extension = ".dll" if os.name == "nt" else ".so"
     output = folder / f"battle-{version}{extension}"
     if not output.is_file():

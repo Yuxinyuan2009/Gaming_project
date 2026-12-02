@@ -3,7 +3,9 @@
 from dataclasses import dataclass, field
 from random import Random
 
-from bot_strategy import BOT_MODES, BotStrategy, FixedBidStrategy, default_bot_modes
+from bots import BOT_MODES, default_bot_modes
+from bots.fixed_bid import FixedBidStrategy
+from bots.valuation import BotStrategy
 from effects import CATEGORY, FULL, PACKS, ROLES, clue_units, instrument, instrument_info, public_clue, role_clue
 from warehouse import WarehouseFactory
 

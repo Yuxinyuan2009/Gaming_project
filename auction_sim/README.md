@@ -2,6 +2,38 @@
 
 课程项目的四人真珠场暗拍模拟器。货仓、货值、出价和私人情报由房主电脑上的服务端管理。
 
+## 代码结构
+
+```text
+auction_sim/
+├── play.bat                         Windows 启动入口
+├── server.py                        HTTP 服务、静态资源和 API 路由
+├── room.py                          房间席位、准备状态和再开一局
+├── game.py                          暗拍回合、报价、结算和席位视图
+├── effects.py                       角色、仪器和情报规则
+├── warehouse.py                     货仓抽样与摆放
+├── calibrate.py / model.json         模型校准脚本和生成的模型
+├── bots/
+│   ├── __init__.py                   可选策略和房间默认配置
+│   ├── valuation.py                 估值竞价
+│   └── fixed_bid.py                  固定轮转
+├── battle/
+│   ├── config.py                     批跑配置校验与角色、仪器组分布
+│   ├── job.py                        批跑任务、进度、取消和引擎选择
+│   ├── reference.py                  复用 game.py 的 Python 批跑引擎
+│   ├── native.py                     C++ 动态库的编译、绑定与并行调度
+│   ├── battle_native.cpp             C++ 批跑引擎
+│   ├── battle_rng.h                  原生引擎的随机数兼容实现
+│   └── stats.py                       两种引擎共用的报告结构
+├── test_battle_native.py             Python 和 C++ 引擎的同种子对照测试
+├── index.html / app.js               大厅和试玩界面
+├── bot-battle.html / bot-battle.js   四 Bot 对战界面
+├── app.css                          两个页面的共用样式
+└── art/ / catalog_links.json        本地图鉴插图和外部详情链接
+```
+
+改 Bot 的 Python 策略时从 `bots/` 入手。如果策略或拍卖规则的改动也需要用于 C++ 批跑，同步修改 `battle/battle_native.cpp`，再运行对照测试。首次使用原生引擎生成的动态库位于 `build/`。
+
 ## 单人试局
 
 双击 [play.bat](play.bat)，保留默认的 **3 · 单人试玩** 并创建房间，入座后选择角色和仪器组，点击 **准备**。如果浏览器没有自动打开，访问试玩窗口显示的地址。默认端口是 8765，已占用时本次启动会自动选择一个可用端口。运行需要 Python 3.10 或更新版本。
