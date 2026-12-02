@@ -2690,7 +2690,7 @@
     },
     {
       "id": "L225",
-      "quality": "special",
+      "quality": "red",
       "category": "antique",
       "value": 11235813,
       "w": 2,
@@ -2702,7 +2702,7 @@
     },
     {
       "id": "L226",
-      "quality": "special",
+      "quality": "red",
       "category": "tech",
       "value": 5121024,
       "w": 2,
@@ -2714,7 +2714,7 @@
     },
     {
       "id": "L227",
-      "quality": "special",
+      "quality": "red",
       "category": "household",
       "value": 20171210,
       "w": 5,
@@ -2726,7 +2726,7 @@
     },
     {
       "id": "L228",
-      "quality": "special",
+      "quality": "red",
       "category": "anomaly",
       "value": 22668888,
       "w": 4,
@@ -2738,7 +2738,7 @@
     },
     {
       "id": "L229",
-      "quality": "special",
+      "quality": "red",
       "category": "gem",
       "value": 8989898,
       "w": 3,
@@ -2750,7 +2750,7 @@
     },
     {
       "id": "L230",
-      "quality": "special",
+      "quality": "red",
       "category": "food",
       "value": 16800000,
       "w": 3,

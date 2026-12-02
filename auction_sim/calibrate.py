@@ -23,11 +23,11 @@ SOURCE = PROJECT / "达芙计算器"
 RECORDS = SOURCE / "分析工具1.5" / "分析工具"
 CATALOG_14 = RECORDS / "items.xlsx"
 CATALOG_15 = SOURCE / "旧版" / "达芙计算器v5.3.4.zip"
-ETERNAL = ("红色", "永恒之心")
+ETERNAL = ("red", "永恒之心")
 ROUND = re.compile(r"^----- 第 \d+ 局 -----[^\n]*\n", re.MULTILINE)
 LAYOUT = re.compile(r"(\d+),(\d+),(\d+)x(\d+),([^/]+)/(.+)")
 QUALITIES = dict(zip(("白色", "绿色", "蓝色", "紫色", "金色", "红色", "特殊红色"),
-                     ("white", "green", "blue", "purple", "gold", "red", "special")))
+                     ("white", "green", "blue", "purple", "gold", "red", "red")))
 CATEGORIES = dict(zip(("古董", "宝石", "科技", "食品", "日用", "异象"),
                       ("antique", "gem", "tech", "food", "household", "anomaly")))
 
@@ -39,18 +39,14 @@ def read_catalog(filename):
         for quality, category, name, value, size in list(workbook.active.values)[1:]:
             if name:
                 width, height = map(int, size.strip().split("x"))
-                result[quality, name] = (CATEGORIES[category], int(value), width, height)
+                result[item_key(quality, name)] = (CATEGORIES[category], int(value), width, height)
         return result
     finally:
         workbook.close()
 
 
-def item_key(quality, name, catalog):
-    clean = name.strip().rstrip("!").strip()
-    key = (quality, clean)
-    if key not in catalog and ("特殊红色", clean) in catalog:
-        key = ("特殊红色", clean)
-    return key
+def item_key(quality, name):
+    return QUALITIES.get(quality, quality), name.strip().rstrip("!").strip()
 
 
 def load_matches(path, catalog):
@@ -78,7 +74,7 @@ def load_matches(path, catalog):
                     audits["unnamed_layout_slots"] += 1
                     continue
                 x, y, w, h, quality, name = match.groups()
-                key = item_key(quality, name, catalog)
+                key = item_key(quality, name)
                 counts[key] += 1
                 rectangles.append(tuple(map(int, (x, y, w, h))))
         else:
@@ -87,7 +83,7 @@ def load_matches(path, catalog):
                     continue
                 kind, qty = record.rsplit("×", 1)
                 quality, name = kind.split("/", 1)
-                counts[item_key(quality, name, catalog)] += int(qty)
+                counts[item_key(quality, name)] += int(qty)
             audits["inventory_only_rounds"] += 1
         if rectangles and sum(w * h for x, y, w, h in rectangles) == area:
             occupied = {(i, j) for x, y, w, h in rectangles
@@ -240,7 +236,7 @@ def main():
         latest_only = key not in old or key == ETERNAL
         if latest_only:
             exceptions[key[1]] = {"id": f"L{i:03}", "v14": v14, "v15": v15}
-        items.append(dict(id=f"L{i:03}", name=key[1], quality=QUALITIES[key[0]], category=category,
+        items.append(dict(id=f"L{i:03}", name=key[1], quality=key[0], category=category,
                           value=value, w=w, h=h, v14=v14, v15=v15,
                           weight=v15 if latest_only else v14 + v15))
     areas = areas14 + areas15

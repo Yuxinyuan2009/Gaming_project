@@ -2,9 +2,9 @@
 
 const get = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("zh-CN");
-const percent = new Intl.NumberFormat("zh-CN", {style: "percent", maximumFractionDigits: 2});
+const percent = new Intl.NumberFormat("zh-CN", {style: "percent", maximumFractionDigits: 4});
 const QUALITY = {
-  special: "特殊红", red: "红", gold: "金", purple: "紫",
+  red: "红", gold: "金", purple: "紫",
   blue: "蓝", green: "绿", white: "白",
 };
 const FIELD = {quality: "品质", shape: "轮廓", category: "类别", identity: "名称", value: "价值"};
@@ -22,6 +22,7 @@ try {
 }
 let state = null;
 let options, catalog = [], catalogByPrice = [], byItem = new Map(), byInstrument = new Map();
+let catalogWeight = 0;
 let inFlight = false, polling = false, revision = 0;
 let referenceView = "packs", clueFilter = "all", selectedClue = null;
 let selectedTool = null;
@@ -522,7 +523,11 @@ function instrumentIcon(name) {
   return icon;
 }
 
-function itemCard(item, probability) {
+function formatProbability(probability) {
+  return probability > 0 && probability < 0.000001 ? "<0.0001%" : percent.format(probability);
+}
+
+function itemCard(item, candidateWeight) {
   const card = node("article", undefined, "item-card rarity-" + item.quality);
   card.dataset.quality = item.quality;
   card.dataset.value = item.value;
@@ -530,11 +535,13 @@ function itemCard(item, probability) {
   const info = node("div", undefined, "item-info");
   info.append(node("h3", item.name), node("p", QUALITY[item.quality] + "品 · " + fmt(item.value)),
     node("small", item.category + " · " + item.w + " × " + item.h));
-  if (probability !== undefined) {
-    const display = probability > 0 && probability < .0001 ? "<0.01%" : percent.format(probability);
-    const chance = node("p", "概率 " + display, "candidate-probability");
+  if (candidateWeight !== undefined) {
+    const initial = node("p", "初始概率 " + formatProbability(item.weight / catalogWeight), "candidate-prior");
+    initial.title = "该藏品的掉率权重 ÷ 全部藏品的掉率权重之和";
+    const normalized = candidateWeight ? formatProbability(item.weight / candidateWeight) : "—";
+    const chance = node("p", "归一化概率 " + normalized, "candidate-probability");
     chance.title = "该藏品的掉率权重 ÷ 当前所有候选的掉率权重之和";
-    info.append(chance);
+    info.append(initial, chance);
   }
   if (item.reference_url) {
     const link = node("a", "查看原图 ↗", "item-reference");
@@ -551,7 +558,7 @@ function itemCard(item, probability) {
 function openCandidates(clue, knownTiles, previewing, excluded) {
   const layout = Array.from(knownTiles);
   const possible = catalog.filter(item => matchesCandidate(item, clue, layout, excluded));
-  const totalWeight = possible.reduce((sum, item) => sum + item.weight, 0);
+  const candidateWeight = possible.reduce((sum, item) => sum + item.weight, 0);
   get("candidate-title").textContent = byItem.get(clue.id)?.name || "候选藏品";
   const properties = [clue.quality && QUALITY[clue.quality] + "品",
     clue.w && clue.w + " × " + clue.h, clue.category, clue.value !== undefined && "价值 " + fmt(clue.value)].filter(Boolean);
@@ -564,7 +571,7 @@ function openCandidates(clue, knownTiles, previewing, excluded) {
   }
   get("candidate-source").replaceChildren(...sources);
   get("candidate-source").hidden = !sources.length;
-  const cards = possible.map(item => itemCard(item, totalWeight ? item.weight / totalWeight : undefined));
+  const cards = possible.map(item => itemCard(item, candidateWeight));
   get("candidate-items").replaceChildren(...(cards.length ? cards : [node("p", "没有符合当前线索的藏品。", "muted")]));
   const dialog = get("candidate-dialog");
   dialog.showModal();
@@ -704,6 +711,7 @@ Promise.all([api("/api/options"), api("/api/catalog")]).then(([loaded, items]) =
   byInstrument = new Map(options.packs.flatMap(pack => pack.tools.map(tool => [tool.label, tool])));
   catalog = items.sort((a, b) => RANK.indexOf(a.quality) - RANK.indexOf(b.quality)
     || b.value - a.value || ORDER.compare(a.name, b.name));
+  catalogWeight = catalog.reduce((sum, item) => sum + item.weight, 0);
   catalogByPrice = [...catalog].sort((a, b) => a.value - b.value);
   byItem = new Map(catalog.map(item => [item.id, item]));
   optionList(get("role"), options.roles);

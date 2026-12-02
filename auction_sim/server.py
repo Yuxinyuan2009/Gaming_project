@@ -16,7 +16,7 @@ import webbrowser
 from bot_strategy import BOT_MODES, default_bot_modes
 from effects import CATEGORY, PACKS, ROLES, instrument_info
 from game import Auction, Seat
-from warehouse import DATA_FILE, WarehouseFactory
+from warehouse import WarehouseFactory, load_model
 
 
 HERE = Path(__file__).resolve().parent
@@ -156,7 +156,7 @@ class AuctionServer(ThreadingHTTPServer):
     def __init__(self, address, seed=None):
         self.rooms = {}
         self.factory = WarehouseFactory()
-        items = json.loads(DATA_FILE.read_text(encoding="utf-8"))["items"]
+        items = load_model()["items"]
         references = json.loads(CATALOG_LINKS.read_text(encoding="utf-8"))
         index = ART_DIR / "index.json"
         art = json.loads(index.read_text(encoding="utf-8")) if index.exists() else {"items": {}, "atlases": {}}

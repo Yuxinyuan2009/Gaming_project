@@ -1,14 +1,14 @@
 """Information revealed by the seven roles and eleven instrument packs."""
 
-QUALITY = dict(zip(("white", "green", "blue", "purple", "gold", "red", "special"),
-                   ("白", "绿", "蓝", "紫", "金", "红", "特殊红")))
+QUALITY = dict(zip(("white", "green", "blue", "purple", "gold", "red"),
+                   ("白", "绿", "蓝", "紫", "金", "红")))
 CATEGORY = dict(zip(("antique", "gem", "tech", "food", "household", "anomaly"),
                     ("古董", "宝石", "科技", "食品", "日用", "异象")))
 ROLES = {
     "survey": ("哈尼娅", "抽牌", "第 1 轮随机显示 5 件藏品的品质和轮廓。第 2–5 轮分别从完全未知的藏品中随机挑最多 2 件，显示其品质。"),
     "followup": ("小吱", "下午茶", "第 1 轮随机记录 8 件藏品的位置和轮廓。第 3 轮认出同一批藏品，补齐名称、类别、品质和价格。"),
     "spectrum": ("哈索尔", "上膛", "第 5 轮开始时显示全仓每件藏品的品质。若此前已知某件藏品的轮廓，品质会合并显示在同一格。"),
-    "counter": ("达芙蒂尔", "千眼其一", "第 1 轮获得一条总数情报，数值是紫品、金品和红品（含特殊红品）的合计件数。"),
+    "counter": ("达芙蒂尔", "千眼其一", "第 1 轮获得一条总数情报，数值是紫品、金品和红品的合计件数。"),
     "category": ("浔", "时间长河", "第 1–3 轮各抽一个此前未探查的藏品类别，显示该类全部藏品的轮廓。第 5 轮为已知品质的藏品补齐轮廓。"),
     "random": ("黑羽", "未卜先知", "第 1、3、5 轮各抽一条线索。可能得到全仓件数、最高品质藏品中随机一件的轮廓或价格、随机 3 件的完整信息、随机 6 件的品质或随机 6 件的轮廓。"),
     "observer": ("曳尔沐", "追踪观察", "第 1–5 轮从完全未知的藏品中标出最多 4 件轮廓。第 2 轮起，上一轮未报最高价时，从对手掌握的情报中追加最多 3 条。浔的类别和轮廓合算一条，只有两项都未知时才能取得。并列最高也算最高。"),
@@ -98,7 +98,7 @@ def role_clue(game, seat_index, snapshot):
     elif role == "spectrum" and turn == 5:
         game.clue("上膛 · 揭示全仓藏品的品质。", game.ids, "quality", seat=seat_index)
     elif role == "counter" and turn == 1:
-        n = sum(p.item.quality in ("purple", "gold", "red", "special") for p in game.lot)
+        n = sum(p.item.quality in ("purple", "gold", "red") for p in game.lot)
         game.clue(f"千眼其一 · 紫、金、红品合计 {n} 件。", seat=seat_index)
     elif role == "category" and turn <= 3:
         category = game.rng.choice(sorted(set(CATEGORY) - seat.seen_categories))

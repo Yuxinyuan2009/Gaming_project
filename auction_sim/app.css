@@ -214,7 +214,6 @@ input, select { width: 100%; }
 .rarity-purple { --rarity: #c39af5; --tile-fill: #654791; }
 .rarity-gold { --rarity: #eac677; --tile-fill: #806225; }
 .rarity-red { --rarity: #f58481; --tile-fill: #853e48; }
-.rarity-special { --rarity: #ff99bc; --tile-fill: #983a63; }
 .tile-caption { width: 100%; padding: 1px 2px; color: #fff; line-height: 1.3; font-size: clamp(.59rem, .92vw, .76rem); overflow: hidden; text-overflow: ellipsis; }
 .tile-dimensions { display: block; font-size: .84em; line-height: 1; white-space: nowrap; }
 .tile.illustrated { container-type: size; }
@@ -250,6 +249,7 @@ div.clue { cursor: default; }
 .item-art { display: block; width: 100%; aspect-ratio: var(--art-ratio); background: #101925 no-repeat; }
 .item-info { display: grid; gap: 3px; padding: 9px; }
 .item-info p { color: var(--rarity, var(--text)); font-size: .8rem; }
+.item-info .candidate-prior { color: var(--muted); }
 .item-info .candidate-probability { color: var(--public); }
 .item-reference { justify-self: start; margin-top: 4px; color: var(--public); font-size: .78rem; text-underline-offset: 3px; }
 .item-reference:hover { color: #bdfff7; }

@@ -9,6 +9,14 @@ WIDTH, HEIGHT = 10, 25
 DATA_FILE = Path(__file__).with_name("model.json")
 
 
+def load_model(filename=DATA_FILE):
+    data = json.loads(Path(filename).read_text(encoding="utf-8"))
+    for row in data["items"]:
+        if row["quality"] == "special":
+            row["quality"] = "red"
+    return data
+
+
 @dataclass(frozen=True)
 class Item:
     code: str
@@ -59,7 +67,7 @@ def place_shapes(shapes, height=HEIGHT):
 
 class WarehouseFactory:
     def __init__(self, filename=DATA_FILE):
-        data = json.loads(Path(filename).read_text(encoding="utf-8"))
+        data = load_model(filename)
         self.items = [
             Item(row["id"], row["quality"], row["category"], row["value"], row["w"], row["h"])
             for row in data["items"]
