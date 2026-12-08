@@ -1,3 +1,35 @@
 # Gaming_project
 
 四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。
+
+## 训练估价 Bot
+
+在仓库根目录，用安装了 `numpy` 的 Python 运行：
+
+```bash
+python bot_training/train_value.py --train-matches 2000 --test-matches 500 --seed 42
+```
+
+脚本使用 Python 拍卖引擎，先按局采集训练数据，再在后续独立模拟的货仓上评估。默认输出到 `auction_sim/build/training/`，可用 `--output` 更改。
+
+- `train.jsonl` 每行记录一局中第 1 席某轮出价前的可见特征和真实货值。特征顺序见 `model.json`。
+- `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
+- `report.json` 记录按轮估价误差、局均净收益、拍得率和拍得后的出价超值比例。
+
+网页房间的 Bot 策略和 **4 Bot 对战** 都可以选 **训练版估值竞价**，两者都读取 `auction_sim/bots/learned_value.json`。当前部署的是 `auction_sim/build/training-v2/model.json` 的副本。需要在网页试用自己训练的模型时，把训练输出的 `model.json` 复制到该位置，再开始对局。
+
+## 自动训练出价
+
+从仓库根目录运行 `python bot_training/train_bid.py`。默认冻结随项目附带的估价模型，可用 `--model auction_sim/build/training-v2/model.json` 改用 v2。程序从原出价规则出发，随机搜索约 ±15% 范围内的出价调整，保留原规则的弃权决定。它使用轮次、冻结估价、上一轮最高对手报价、已知藏品价格和合法最低报价来决定调整幅度。
+
+每代候选使用同一批货仓，入选的候选还要在独立验证局里超过原版才能成为下一代的搜索起点。程序最终用独立测试局比较入选策略和原版。两边使用同一个冻结估价模型，收益包含输掉和流拍的局。默认输出在 `auction_sim/build/bid-training/`，`policy.json` 保存参数和估价模型指纹，`report.json` 保存逐代结果、按对手组合的测试表现和配对收益差的近似 95% 置信区间。`conclusion` 为 `inconclusive` 表示测试结果还无法区分哪套规则更赚钱，为 `kept_original_after_validation` 表示验证阶段保留了原版。
+
+继续优化时，把已有的 `policy.json` 传给 `--start-policy`，并用 `--model` 指定同一个估价模型。换一个 `--seed` 和 `--output` 可保留先前结果，并用新货仓评估。报告会同时比较新候选、起始策略和手写规则。`promote_candidate` 只有在新候选对两个对照的独立测试收益差置信区间下界都大于零时才为 `true`。
+
+对手组包含 1、2 或 3 个手写估值 Bot，空余席位使用固定轮转。搜索阶段混合这三组，测试报告按阵容给出收益差。Bot 可以使用已经揭晓的对手报价，包括最高价、中位数、价差和相邻两轮中位数的变化。当轮未揭晓报价和对手策略标签都不会传入出价公式。
+
+若只想测新增的中位数、价差和报价变化是否有用，可把 `--opponent-only` 与 `--start-policy` 搭配使用。新候选只调整这三个系数，测试仍同时输出起始策略和手写规则的对照结果。
+
+`bot_training/diagnose_bid.py --model MODEL --policy POLICY` 重跑同种子对战，按两套规则各自是否拍得、是否盈利和成交轮次拆分收益差。针对一个手写估值对手与两个固定轮转对手，可用 `train_bid.py --trajectory-only --model MODEL --benchmark-policy POLICY`。它交换实验 Bot 和手写对手的席位，只训练逐席报价轨迹的系数，首轮沿用原出价，并单独报告两种席位上的表现。
+
+评估的两组对战使用相同的货仓、席位配置和随机种子。第 1 席分别用手写估价或模型估价出价，两组共用出价公式和基于手写估价的仪器选择规则。第 2、3 席使用手写估值策略，第 4 席使用固定轮转。报价变化可能改变后续轮次和可见情报，所以按轮估价误差在手写策略实际看到的同一批情报上计算。净收益统计包含所有测试局。

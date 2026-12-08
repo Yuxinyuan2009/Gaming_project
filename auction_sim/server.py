@@ -5,14 +5,17 @@ from errno import EADDRINUSE
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 from random import Random
 from secrets import choice, token_urlsafe
+from shutil import copyfileobj
 import socket
 from threading import Lock, Thread, Timer
 from urllib.parse import urlsplit
 import webbrowser
 
 from battle import BattleConfig, BattleJob, KIT_PRESET, ROLE_PRESET
+from battle.config import BATTLE_MODES
 from bots import BOT_MODES, default_bot_modes
 from effects import CATEGORY, PACKS, ROLES, instrument_info
 from game import Seat
@@ -21,6 +24,7 @@ from warehouse import WarehouseFactory, load_model
 
 
 HERE = Path(__file__).resolve().parent
+REPORT_DIR = HERE / "build" / "battle-reports"
 PAGE = HERE / "index.html"
 CATALOG_LINKS = HERE / "catalog_links.json"
 REFERENCE_CATALOG = "https://ddangcalc.com/zh/items/"
@@ -97,7 +101,8 @@ class AuctionServer(ThreadingHTTPServer):
             if len(self.battles) >= 8:
                 del self.battles[next(iter(self.battles))]
             token = token_urlsafe(24)
-            job = BattleJob(config)
+            report_path = REPORT_DIR / f"{token}.json" if config.save_report else None
+            job = BattleJob(config, report_path)
             self.battles[token] = job
             Thread(target=job.run, args=(self.factory,), daemon=True).start()
         return {"id": token, **job.view()}
@@ -132,6 +137,26 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             raise ValueError("无效请求体。")
         return data
+
+    def download_report(self, token):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{32}", token):
+            self.respond({"error": "找不到对战报告。"}, 404)
+            return
+        path = REPORT_DIR / f"{token}.json"
+        try:
+            source = path.open("rb")
+        except FileNotFoundError:
+            self.respond({"error": "找不到对战报告。"}, 404)
+            return
+        with source:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(path.stat().st_size))
+            self.send_header("Content-Disposition", f'attachment; filename="battle-{token}.json"')
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            copyfileobj(source, self.wfile)
 
     def room(self, code):
         room = self.server.rooms.get(code.upper())
@@ -173,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
                                     for key, (name, skill, detail) in ROLES.items()],
                           "bot_modes": [{"id": key, "name": name, "detail": detail}
                                         for key, (name, detail) in BOT_MODES.items()],
+                          "battle_modes": [{"id": key, "name": name, "detail": detail}
+                                           for key, (name, detail) in BATTLE_MODES.items()],
                           "battle_presets": {"role": ROLE_PRESET, "kit": KIT_PRESET},
                           "packs": [{"id": key, "name": name, "fee": sum(t[-1] for t in tools),
                                      "tools": [{**instrument_info(t), "art": self.server.instrument_art.get(t[0])}
@@ -183,6 +210,9 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(self.server.catalog)
             return
         parts = path.strip("/").split("/")
+        if len(parts) == 4 and parts[:2] == ["api", "bot-battles"] and parts[3] == "report":
+            self.download_report(parts[2])
+            return
         if len(parts) == 3 and parts[:2] == ["api", "bot-battles"]:
             job = self.server.battle(parts[2])
             if job is not None:

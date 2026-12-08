@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from math import isclose
 from secrets import randbits
 
-from bots import BOT_MODES
+from bots import BOT_MODES, LEARNED_MODE
+
+
+BATTLE_MODES = BOT_MODES
 
 
 ROLE_PRESET = {
@@ -62,6 +65,7 @@ class BattleConfig:
     matches: int
     seed: int
     bots: tuple
+    save_report: bool = False
 
     @classmethod
     def parse(cls, data):
@@ -79,11 +83,14 @@ class BattleConfig:
         configs = []
         for index, bot in enumerate(bots, start=1):
             strategy = bot.get("strategy") if isinstance(bot, dict) else None
-            if not isinstance(strategy, str) or strategy not in BOT_MODES:
+            if not isinstance(strategy, str) or strategy not in BATTLE_MODES:
                 raise ValueError(f"请选择 Bot {index} 的有效策略。")
             configs.append(BotConfig(
                 strategy,
                 distribution(bot.get("role"), ROLE_PRESET, f"Bot {index} 的角色"),
                 distribution(bot.get("kit"), KIT_PRESET, f"Bot {index} 的仪器组"),
             ))
-        return cls(matches, seed, tuple(configs))
+        save_report = data.get("save_report", False)
+        if type(save_report) is not bool:
+            raise ValueError("无效的对战报告保存选项。")
+        return cls(matches, seed, tuple(configs), save_report)

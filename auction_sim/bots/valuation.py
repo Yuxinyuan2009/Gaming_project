@@ -13,8 +13,10 @@ def weighted_catalog(factory):
 
 
 class BotStrategy:
-    def __init__(self, factory):
+    def __init__(self, factory, *, bid_estimator=None, bid_policy=None):
         self.factory = factory
+        self.bid_estimator = bid_estimator
+        self.bid_policy = bid_policy
         self.catalog = weighted_catalog(factory)
         self.mean_value, mean_area = self.item_means(self.catalog)
         target_area = sum(k * w for k, w in zip(factory.thresholds, factory.threshold_weights))
@@ -107,8 +109,13 @@ class BotStrategy:
         """Return a legal bid, with zero denoting withdrawal."""
         if not observation["ready"]:
             return 0
+        baseline = self.estimate(observation)
+        estimate = self.bid_estimator(observation, baseline) if self.bid_estimator else baseline
+        bid = self.bid_from_estimate(observation, estimate, max_bid, rng)
+        return self.bid_policy(observation, estimate, max_bid, bid) if self.bid_policy else bid
+
+    def bid_from_estimate(self, observation, estimate, max_bid, rng):
         round_number = observation["round"]
-        estimate = self.estimate(observation)
         ceiling = min(max_bid, int(estimate * (0.84 if round_number < 5 else 0.90)))
         minimum = observation["minimum"]
         if ceiling < minimum:

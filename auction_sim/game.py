@@ -3,8 +3,9 @@
 from dataclasses import dataclass, field
 from random import Random
 
-from bots import BOT_MODES, default_bot_modes
+from bots import BOT_MODES, LEARNED_MODE, default_bot_modes
 from bots.fixed_bid import FixedBidStrategy
+from bots.learned import default_estimator
 from bots.valuation import BotStrategy
 from effects import CATEGORY, FULL, PACKS, ROLES, clue_units, instrument, instrument_info, public_clue, role_clue
 from warehouse import WarehouseFactory
@@ -32,7 +33,8 @@ class Seat:
 
 
 class Auction:
-    def __init__(self, warehouse, players, rng: Random, factory=None, bot_modes=None):
+    def __init__(self, warehouse, players, rng: Random, factory=None, bot_modes=None, *,
+                 bid_estimators=None, bid_policies=None):
         if len(players) != 4 or not warehouse:
             raise ValueError("对局需要四个席位和一个有藏品的货仓。")
         self.lot = warehouse
@@ -49,10 +51,19 @@ class Auction:
         modes = default_bot_modes(len(bot_seats)) if bot_modes is None else bot_modes
         if len(modes) != len(bot_seats) or any(mode not in BOT_MODES for mode in modes):
             raise ValueError("Bot 策略与席位不匹配。")
-        if "estimate" in modes and factory is None:
+        valuing_modes = ("estimate", LEARNED_MODE)
+        if any(mode in valuing_modes for mode in modes) and factory is None:
             factory = WarehouseFactory()
+        bid_estimators = {} if bid_estimators is None else dict(bid_estimators)
+        bid_policies = {} if bid_policies is None else bid_policies
+        learned = [index for index, mode in zip(bot_seats, modes) if mode == LEARNED_MODE]
+        if learned:
+            predict = default_estimator()
+            for index in learned:
+                bid_estimators.setdefault(index, predict)
         self.bot_strategies = {
-            index: BotStrategy(factory) if mode == "estimate" else FixedBidStrategy(offset)
+            index: BotStrategy(factory, bid_estimator=bid_estimators.get(index), bid_policy=bid_policies.get(index))
+            if mode in valuing_modes else FixedBidStrategy(offset)
             for offset, (index, mode) in enumerate(zip(bot_seats, modes))
         }
         self.open_round()

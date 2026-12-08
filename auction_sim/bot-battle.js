@@ -103,7 +103,7 @@ function distributionEditor(title, choices, preset) {
   };
 }
 
-function setup({roles, packs, bot_modes: strategies, battle_presets: presets}) {
+function setup({roles, packs, battle_modes: strategies, battle_presets: presets}) {
   const kits = [...packs.filter(pack => pack.id !== "none"), packs.find(pack => pack.id === "none")];
   const names = entries => new Map(entries.map(entry => [entry.id, entry.name]));
   roleNames = names(roles);
@@ -143,7 +143,8 @@ function readConfig() {
   if (seedInput.validity.badInput || (seedInput.value && (!Number.isInteger(seed) || seed < 0 || seed > 4294967295))) {
     throw new Error("随机种子须为 0 至 4,294,967,295 的整数。");
   }
-  return {matches, seed: seedInput.value ? seed : null, bots: bots.map(read => read())};
+  return {matches, seed: seedInput.value ? seed : null, bots: bots.map(read => read()),
+    save_report: get("battle-save-report").checked};
 }
 
 function statsTable(target, label, rows) {
@@ -223,6 +224,9 @@ function remember(id) {
 
 function renderJob(snapshot) {
   const {status, completed, matches, engine, elapsed} = snapshot;
+  const download = get("battle-download");
+  download.hidden = !snapshot.report_ready;
+  if (snapshot.report_ready) download.href = apiPath + "/" + encodeURIComponent(jobId) + "/report";
   setBusy(status === "running");
   get("battle-progress").hidden = false;
   get("battle-meter").max = matches;

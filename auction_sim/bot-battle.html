@@ -29,10 +29,12 @@
           <label>随机种子（选填）<input id="battle-seed" type="number" min="0" max="4294967295" step="1" placeholder="留空自动生成"></label>
         </div>
         <div id="battle-bots" class="battle-bots"></div>
+        <label><input id="battle-save-report" type="checkbox"> 保存对战报告</label>
       </fieldset>
       <div class="battle-actions">
         <button id="battle-start" type="submit" class="primary" disabled>开始对战</button>
         <button id="battle-cancel" type="button" class="quiet-button" hidden>停止对战</button>
+        <a id="battle-download" class="quiet-button" hidden>下载对战报告（JSON）</a>
         <div id="battle-progress" class="battle-progress" hidden>
           <progress id="battle-meter" aria-label="对战进度"></progress>
           <p id="battle-status" role="status" class="muted"></p>
