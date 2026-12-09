@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from random import Random
 
 from bots import BOT_MODES, LEARNED_MODE, default_bot_modes
+from bots.bid_policy import default_bid_policy
 from bots.fixed_bid import FixedBidStrategy
 from bots.learned import default_estimator
 from bots.valuation import BotStrategy
@@ -55,12 +56,14 @@ class Auction:
         if any(mode in valuing_modes for mode in modes) and factory is None:
             factory = WarehouseFactory()
         bid_estimators = {} if bid_estimators is None else dict(bid_estimators)
-        bid_policies = {} if bid_policies is None else bid_policies
+        bid_policies = {} if bid_policies is None else dict(bid_policies)
         learned = [index for index, mode in zip(bot_seats, modes) if mode == LEARNED_MODE]
         if learned:
             predict = default_estimator()
+            adjust = default_bid_policy()
             for index in learned:
                 bid_estimators.setdefault(index, predict)
+                bid_policies.setdefault(index, adjust)
         self.bot_strategies = {
             index: BotStrategy(factory, bid_estimator=bid_estimators.get(index), bid_policy=bid_policies.get(index))
             if mode in valuing_modes else FixedBidStrategy(offset)
