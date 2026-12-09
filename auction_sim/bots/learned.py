@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 import json
+import logging
 from pathlib import Path
 
 from effects import QUALITY
@@ -46,9 +47,28 @@ def estimator(model):
     return predict
 
 
-CHECKPOINT = Path(__file__).with_name("learned_value.json")
+HERE = Path(__file__).resolve().parent
+CHECKPOINT = HERE / "learned_value.json"
+
+
+def estimator_for(filename):
+    return estimator(json.loads((HERE / filename).read_text(encoding="utf-8")))
+
+
+@lru_cache(maxsize=None)
+def safe_estimator(filename):
+    """Load a valuation model, falling back to the hand-written estimate.
+
+    A broken or missing checkpoint must not make a room impossible to start;
+    the auction still works with the baseline valuation.
+    """
+    try:
+        return estimator_for(filename)
+    except Exception as error:
+        logging.warning("训练版估值模型 %s 加载失败，回退到手写估价：%s", filename, error)
+        return None
 
 
 @lru_cache(maxsize=1)
 def default_estimator():
-    return estimator(json.loads(CHECKPOINT.read_text(encoding="utf-8")))
+    return estimator_for(CHECKPOINT.name)

@@ -1,7 +1,6 @@
 """Search for a bidding policy with a frozen value estimator."""
 
 import argparse
-from hashlib import sha256
 import json
 from math import sqrt
 from pathlib import Path
@@ -9,7 +8,8 @@ from random import Random
 from statistics import fmean, stdev
 
 from train_value import PRESET, ROOT, BattleConfig, WarehouseFactory, play, scenarios, summarize
-from bots.bid_policy import AGGREGATE_PARAMETERS, BASE_PARAMETERS, PARAMETERS, policy
+from bots.bid_policy import (AGGREGATE_PARAMETERS, BASE_PARAMETERS, PARAMETERS, policy,
+                             valuation_fingerprint)
 from bots.learned import CHECKPOINT, estimator
 
 
@@ -93,7 +93,7 @@ def make_cases(lineups, rng, count, *, swap=False):
 def load_policy(path, fingerprint):
     saved = json.loads(path.read_bytes())
     parameters = saved.get("parameters", {})
-    if (saved.get("type") != "original_bid_adjustment" or saved.get("valuation_sha256") != fingerprint
+    if (saved.get("type") not in (None, "original_bid_adjustment") or saved.get("valuation_sha256") != fingerprint
             or set(parameters) not in (set(BASE_PARAMETERS), set(AGGREGATE_PARAMETERS), set(PARAMETERS))):
         raise ValueError("policy format or frozen valuation model does not match")
     return tuple(parameters.get(name, 0) for name in PARAMETERS)
@@ -136,7 +136,7 @@ def main():
         parser.error("--trajectory-only starts from the hand-written bid rule; use --benchmark-policy for comparisons")
 
     checkpoint = args.model.read_bytes()
-    fingerprint = sha256(checkpoint).hexdigest()
+    fingerprint = valuation_fingerprint(args.model)
     original = (0.0,) * len(PARAMETERS)
     start = original
     try:

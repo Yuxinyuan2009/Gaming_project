@@ -16,7 +16,9 @@ import webbrowser
 
 from battle import BattleConfig, BattleJob, KIT_PRESET, ROLE_PRESET
 from battle.config import BATTLE_MODES
-from bots import BOT_MODES, default_bot_modes
+from bots import BOT_MODES, LEARNED_VERSIONS, default_bot_modes
+from bots.bid_policy import safe_bid_policy
+from bots.learned import safe_estimator
 from effects import CATEGORY, PACKS, ROLES, instrument_info
 from game import Seat
 from room import Room
@@ -62,6 +64,12 @@ class AuctionServer(ThreadingHTTPServer):
         self.battles = {}
         self.battle_lock = Lock()
         self.factory = WarehouseFactory()
+        # Load every deployable training checkpoint now, so a broken or
+        # mismatched file is reported at startup and never blocks Ready.
+        for version in LEARNED_VERSIONS.values():
+            safe_estimator(version.value)
+            if version.bid:
+                safe_bid_policy(version.bid, version.value)
         items = load_model()["items"]
         references = json.loads(CATALOG_LINKS.read_text(encoding="utf-8"))
         index = ART_DIR / "index.json"

@@ -1,0 +1,21 @@
+{
+  "type": "original_bid_adjustment",
+  "valuation_sha256": "126137525ea1b9c800a685f2f70f8fbd6a59e26083a5052cbf5980414e5545a7",
+  "parameters": {
+    "round_1": 0.0,
+    "round_2": 0.0,
+    "round_3": 0.0,
+    "round_4": 0.0,
+    "round_5": 0.0,
+    "round_6": 0.0,
+    "last_high_ratio": 0.0,
+    "known_price_ratio": 0.0,
+    "minimum_ratio": 0.0,
+    "opponent_median_ratio": 0.0,
+    "opponent_spread_ratio": 0.0,
+    "opponent_change_ratio": 0.0,
+    "leading_rival_pressure": -0.027010246238794076,
+    "leading_rival_growth": -0.06153597420013776,
+    "runner_up_pressure": 0.0466221062734549
+  }
+}

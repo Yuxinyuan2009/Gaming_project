@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import isclose
 from secrets import randbits
 
-from bots import BOT_MODES, LEARNED_MODE
+from bots import BOT_MODES
 
 
 BATTLE_MODES = BOT_MODES

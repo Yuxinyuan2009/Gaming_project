@@ -16,9 +16,16 @@ python bot_training/train_value.py --train-matches 2000 --test-matches 500 --see
 - `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
 - `report.json` 记录按轮估价误差、局均净收益、拍得率和拍得后的出价超值比例。
 
-网页房间的 Bot 策略和 **4 Bot 对战** 都可以选 **训练版估值竞价**：估值读取 `auction_sim/bots/learned_value.json`（当前是 `auction_sim/build/training-v2/model.json` 的副本），出价读取 `auction_sim/bots/learned_bid.json`（当前是 `auction_sim/build/bid-training-v4/policy.json` 的副本）。需要在网页试用自己训练的模型时，把训练输出的 `model.json` 复制到对应位置，再开始对局。
+网页房间的 Bot 策略和 **4 Bot 对战** 都可以选择多个训练版：
 
-`learned_bid.json` 记录了训练时冻结的估值模型指纹。更换 `learned_value.json` 后，需要让 `train_bid.py` 用新模型重新训练出价策略，并把新的 `policy.json` 复制到 `learned_bid.json`；否则训练版会提示出价策略与估值模型不匹配。
+- **训练版估值竞价（最新：v2 估值 + v4 出价）**：`bots/learned_value.json` + `bots/learned_bid.json`，当前对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
+- **v2 估值 + 手写竞价**：`bots/learned_value_v2.json`。
+- **v1 估值 + 手写竞价**：`bots/learned_value_v1.json`。
+- **v2 估值 + 各版训练出价**：`bots/learned_bid_v1.json` 到 `learned_bid_v5.json`，以及 `learned_bid_opponent.json`、`learned_bid_trajectory.json`。
+
+每个版本的估值和出价文件都在 `auction_sim/bots/`。想试用自己训练的模型时，把 `model.json` 和对应的 `policy.json` 复制进去，并在 `bots/__init__.py` 的 `LEARNED_VERSIONS` 里登记。
+
+出价文件记录了训练时冻结的估值模型指纹。校验会忽略 LF/CRLF 差异；如果估值模型和出价策略仍然不匹配，网页会记录警告并回退到手写出价，房间不会因为单个模型文件损坏而无法开局。更换估值模型后，仍应让 `train_bid.py` 用新模型重新训练出价策略。
 
 ## 自动训练出价
 

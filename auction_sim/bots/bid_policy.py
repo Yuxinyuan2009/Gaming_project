@@ -3,6 +3,7 @@
 from functools import lru_cache
 from hashlib import sha256
 import json
+import logging
 from math import exp
 from pathlib import Path
 from statistics import fmean, median
@@ -17,7 +18,8 @@ BASE_PARAMETERS = (
 AGGREGATE_PARAMETERS = (*BASE_PARAMETERS, "opponent_median_ratio", "opponent_spread_ratio", "opponent_change_ratio")
 PARAMETERS = (*AGGREGATE_PARAMETERS, "leading_rival_pressure", "leading_rival_growth", "runner_up_pressure")
 
-CHECKPOINT = Path(__file__).with_name("learned_bid.json")
+HERE = Path(__file__).resolve().parent
+CHECKPOINT = HERE / "learned_bid.json"
 
 
 def policy(weights):
@@ -68,14 +70,17 @@ def policy(weights):
     return bid
 
 
-@lru_cache(maxsize=1)
-def default_bid_policy():
-    data = json.loads(CHECKPOINT.read_text(encoding="utf-8"))
-    if data.get("type") != "original_bid_adjustment":
+def valuation_fingerprint(path):
+    """Hash a valuation file without depending on LF/CRLF checkout style."""
+    return sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def load_policy(path, valuation_path):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if data.get("type") not in (None, "original_bid_adjustment"):
         raise ValueError("出价策略文件格式不正确。")
-    expected = sha256(VALUATION_CHECKPOINT.read_bytes()).hexdigest()
-    if data.get("valuation_sha256") != expected:
-        raise ValueError("出价策略与当前估值模型不匹配，请重新训练或更新 learned_bid.json。")
+    if data.get("valuation_sha256") != valuation_fingerprint(valuation_path):
+        raise ValueError("出价策略与当前估值模型不匹配，请重新训练或更新出价策略文件。")
     parameters = data.get("parameters")
     if not isinstance(parameters, dict):
         raise ValueError("出价策略缺少参数。")
@@ -83,3 +88,23 @@ def default_bid_policy():
     if missing:
         raise ValueError(f"出价策略缺少参数：{', '.join(missing)}")
     return policy(tuple(float(parameters.get(name, 0.0)) for name in PARAMETERS))
+
+
+@lru_cache(maxsize=None)
+def safe_bid_policy(filename, valuation_filename):
+    """Load a bid policy, falling back to the hand-written bid rule.
+
+    Besides a missing or malformed policy, this also covers the common case of
+    a valuation checkpoint that was replaced locally: the room must still be
+    playable instead of failing at the ready step.
+    """
+    try:
+        return load_policy(HERE / filename, HERE / valuation_filename)
+    except Exception as error:
+        logging.warning("训练版出价策略 %s 加载失败，回退到手写出价：%s", filename, error)
+        return None
+
+
+@lru_cache(maxsize=1)
+def default_bid_policy():
+    return load_policy(CHECKPOINT, VALUATION_CHECKPOINT)

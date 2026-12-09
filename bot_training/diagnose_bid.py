@@ -7,8 +7,8 @@ from pathlib import Path
 
 from train_bid import BASE_PARAMETERS, policy
 from train_value import BattleConfig, PRESET, ROOT, WarehouseFactory, play, scenarios
+from bots.bid_policy import valuation_fingerprint
 from bots.learned import estimator
-from hashlib import sha256
 from random import Random
 
 
@@ -45,7 +45,7 @@ def main():
     args = parser.parse_args()
     model = args.model.read_bytes()
     saved = json.loads(args.policy.read_bytes())
-    if saved["valuation_sha256"] != sha256(model).hexdigest():
+    if saved["valuation_sha256"] != valuation_fingerprint(args.model):
         parser.error("policy and valuation model do not match")
     predict = estimator(json.loads(model))
     adjust = policy(tuple(saved["parameters"][name] for name in BASE_PARAMETERS))
