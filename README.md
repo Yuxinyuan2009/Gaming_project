@@ -2,6 +2,29 @@
 
 四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。
 
+## Bot 代码位置
+
+**初始手写 Bot**
+
+- `auction_sim/bots/valuation.py`：手写估值和手写出价规则（`BotStrategy.estimate`、`bid_from_estimate`）。
+- `auction_sim/bots/fixed_bid.py`：固定轮转 Bot。
+- `auction_sim/game.py`：按房间或对战配置创建对应的 Bot。
+
+**训练版 Bot**
+
+- 运行时推理：
+  - `auction_sim/bots/learned.py`：加载训练估值模型并修正手写估价。
+  - `auction_sim/bots/bid_policy.py`：加载训练出价策略并调整报价。
+  - `auction_sim/bots/__init__.py`：`LEARNED_VERSIONS` / `BOT_MODES`，登记所有可选训练版。
+  - `auction_sim/game.py`：为训练版席位挂载估值和出价。
+- 模型文件：`auction_sim/bots/learned_value*.json`、`auction_sim/bots/learned_bid*.json`。
+- 训练脚本：
+  - `bot_training/train_value.py`：训练估值修正。
+  - `bot_training/train_bid.py`：在冻结估值上训练出价策略。
+  - `bot_training/diagnose_bid.py`：按成交、盈利和轮次拆分出价策略的收益差。
+
+训练脚本默认把输出写到 `auction_sim/build/training*/model.json` 和 `auction_sim/build/bid-training*/policy.json`。`build/` 不进入 Git；部署时把训练产物复制到 `auction_sim/bots/`，并在 `auction_sim/bots/__init__.py` 的 `LEARNED_VERSIONS` 里登记。
+
 ## 训练估价 Bot
 
 在仓库根目录，用安装了 `numpy` 的 Python 运行：
