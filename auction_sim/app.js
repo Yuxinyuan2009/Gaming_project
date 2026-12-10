@@ -800,12 +800,23 @@ get("reference-tabs").querySelectorAll("button").forEach(button => {
   };
 });
 get("role").onchange = setupDetails;
+get("bot-versions-button").onclick = () => {
+  const dialog = get("bot-versions-dialog");
+  dialog.showModal();
+  dialog.scrollTop = 0;
+};
 get("kit").onchange = () => {
   setupDetails();
   if (referenceView === "packs") renderReference();
 };
 Promise.all([api("/api/options"), api("/api/catalog")]).then(([loaded, items]) => {
   options = loaded;
+  get("bot-versions-list").replaceChildren(...options.bot_modes.map(({name, detail}) => {
+    const entry = node("div");
+    entry.append(node("dt", name), node("dd", detail, "muted"));
+    return entry;
+  }));
+  get("bot-versions-button").disabled = false;
   byInstrument = new Map(options.packs.flatMap(pack => pack.tools.map(tool => [tool.label, tool])));
   catalog = items.sort((a, b) => RANK.indexOf(a.quality) - RANK.indexOf(b.quality)
     || b.value - a.value || ORDER.compare(a.name, b.name));
