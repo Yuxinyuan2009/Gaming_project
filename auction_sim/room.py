@@ -1,8 +1,13 @@
 """Room membership, readiness, and match lifecycle."""
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import json
+import logging
+from pathlib import Path
 from random import Random
 from secrets import token_urlsafe
+from tempfile import TemporaryDirectory
 
 from bots import BOT_MODES, default_bot_modes
 from effects import PACKS, ROLES
@@ -22,6 +27,9 @@ class Room:
     game: Auction | None = None
     seed: int | None = None
     match: int = 0
+    records_path: Path | None = None
+    records: list = field(default_factory=list, init=False)
+    records_save_failed: bool = field(default=False, init=False)
     bot_modes: list = field(init=False)
 
     def __post_init__(self):
@@ -90,17 +98,60 @@ class Room:
             self.compact()
         else:
             self.game.leave(index)
+            self.record_finished()
 
     def rematch(self):
+        self.record_finished()
         self.compact()
         self.game = None
         self.ready.clear()
+
+    def bid(self, index, amount):
+        self.game.bid(index, amount)
+        self.record_finished()
+
+    def record_finished(self):
+        game = self.game
+        if game is None or game.result is None or (self.records and self.records[-1]["match"] == self.match):
+            return
+        self.records.append({
+            "match": self.match, "seed": str(self.seed), "finished_at": datetime.now(timezone.utc).isoformat(),
+            "seats": [{"name": player.name, "role": player.role, "role_name": ROLES[player.role][0],
+                       "bot": player.bot, "left": player.left} for player in game.players],
+            "rounds": list(game.history),
+            "public_clues": [{"round": clue["round"], "text": clue["text"],
+                              "targets": [{key: value for key, value in target.items() if key != "key"}
+                                          for target in clue["targets"]]}
+                             for clue in game.players[0].clues if clue["scope"] == "public"],
+            "warehouse": [{"id": p.item.code, "x": p.x, "y": p.y, "w": p.item.width, "h": p.item.height,
+                           "quality": p.item.quality, "category": p.item.category, "value": p.item.value}
+                          for p in game.lot],
+            "result": game.result,
+        })
+        if self.records_path is None:
+            return
+        try:
+            self.records_path.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=self.records_path.parent) as folder:
+                pending = Path(folder) / self.records_path.name
+                payload = json.dumps(self.records_view(), ensure_ascii=False, indent=2)
+                pending.write_text(payload + "\n", encoding="utf-8")
+                pending.replace(self.records_path)
+        except OSError:
+            self.records_save_failed = True
+            logging.exception("Room %s could not save its match archive", self.code)
+        else:
+            self.records_save_failed = False
+
+    def records_view(self):
+        return {"room": self.code, "completed": len(self.records), "matches": list(self.records)}
 
     def is_host(self, index):
         return index == min(self.credentials.values())
 
     def view(self, index):
-        body = {"code": self.code, "host": self.is_host(index), "bot_count": self.bot_count, "match": self.match}
+        body = {"code": self.code, "host": self.is_host(index), "bot_count": self.bot_count, "match": self.match,
+                "record_count": len(self.records), "records_save_failed": self.records_save_failed}
         if self.game is None:
             seat = self.humans[index]
             return {**body, "waiting": True, "you": index,

@@ -27,6 +27,7 @@ from warehouse import WarehouseFactory, load_model
 
 HERE = Path(__file__).resolve().parent
 REPORT_DIR = HERE / "build" / "battle-reports"
+ROOM_RECORD_DIR = HERE / "build" / "room-records"
 PAGE = HERE / "index.html"
 CATALOG_LINKS = HERE / "catalog_links.json"
 REFERENCE_CATALOG = "https://ddangcalc.com/zh/items/"
@@ -94,11 +95,12 @@ class AuctionServer(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()
 
-    def new_room(self, bots):
+    def new_room(self, bots, save_records=False):
         while True:
             code = "".join(choice(CODE_ALPHABET) for _ in range(5))
             if code not in self.rooms:
-                room = Room(code, bots)
+                records_path = ROOM_RECORD_DIR / f"{code}-{token_urlsafe(8)}.json" if save_records else None
+                room = Room(code, bots, records_path=records_path)
                 self.rooms[code] = room
                 return room
 
@@ -228,11 +230,12 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.respond({"error": "找不到这场 Bot 对战。"}, 404)
             return
-        if len(parts) == 3 and parts[:2] == ["api", "rooms"]:
+        if parts[:2] == ["api", "rooms"] and (len(parts) == 3 or (len(parts) == 4 and parts[3] == "records")):
             try:
                 with self.server.lock:
                     room = self.room(parts[2])
-                    snapshot = room.view(self.session(room))
+                    index = self.session(room)
+                    snapshot = room.records_view() if len(parts) == 4 else room.view(index)
                 self.respond(snapshot)
             except PermissionError as error:
                 self.respond({"error": str(error)}, 403)
@@ -273,7 +276,10 @@ class Handler(BaseHTTPRequestHandler):
                 bots = data.get("bots")
                 if type(bots) is not int or not 0 <= bots <= 3:
                     raise ValueError("Bot 数量必须在 0 到 3 之间。")
-                room = self.server.new_room(bots)
+                save_records = data.get("save_records", False)
+                if type(save_records) is not bool:
+                    raise ValueError("无效的对局记录保存选项。")
+                room = self.server.new_room(bots, save_records)
             else:
                 room = self.room(path[2])
             token = room.add(Seat(name.strip(), next(iter(ROLES))))
@@ -295,7 +301,7 @@ class Handler(BaseHTTPRequestHandler):
             if data.get("match") != room.match or data.get("round") != room.game.round:
                 raise ValueError("回合已经更新，请刷新后再提交。")
             if action == "bid":
-                room.game.bid(index, data.get("amount"))
+                room.bid(index, data.get("amount"))
             elif action == "instrument":
                 room.game.use_instrument(index, data.get("slot"))
             elif action == "again":

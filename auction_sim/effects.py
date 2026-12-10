@@ -5,13 +5,13 @@ QUALITY = dict(zip(("white", "green", "blue", "purple", "gold", "red"),
 CATEGORY = dict(zip(("antique", "gem", "tech", "food", "household", "anomaly"),
                     ("古董", "宝石", "科技", "食品", "日用", "异象")))
 ROLES = {
-    "survey": ("哈尼娅", "抽牌", "第 1 轮随机显示 5 件藏品的品质和轮廓。第 2–5 轮分别从完全未知的藏品中随机挑最多 2 件，显示其品质。"),
+    "survey": ("哈尼娅", "抽牌！", "第 1 轮随机显示 5 件藏品的品质和轮廓。此后每个常规回合随机显示最多 2 件完全未知藏品的品质。"),
     "followup": ("小吱", "下午茶", "第 1 轮随机记录 8 件藏品的位置和轮廓。第 3 轮认出同一批藏品，补齐名称、类别、品质和价格。"),
     "spectrum": ("哈索尔", "上膛", "第 5 轮开始时显示全仓每件藏品的品质。若此前已知某件藏品的轮廓，品质会合并显示在同一格。"),
     "counter": ("达芙蒂尔", "千眼其一", "第 1 轮获得一条总数情报，数值是紫品、金品和红品的合计件数。"),
     "category": ("浔", "时间长河", "第 1–3 轮各抽一个此前未探查的藏品类别，显示该类全部藏品的轮廓。第 5 轮为已知品质的藏品补齐轮廓。"),
-    "random": ("黑羽", "未卜先知", "第 1、3、5 轮各抽一条线索。可能得到全仓件数、最高品质藏品中随机一件的轮廓或价格、随机 3 件的完整信息、随机 6 件的品质或随机 6 件的轮廓。仅揭示品质时，在藏品占格内随机标记一格，重复揭示沿用该格。"),
-    "observer": ("曳尔沐", "追踪观察", "第 1–5 轮从完全未知的藏品中标出最多 4 件轮廓。第 2 轮起，上一轮未报最高价时，从对手掌握的情报中追加最多 3 条。浔的类别和轮廓合算一条，只有两项都未知时才能取得。并列最高也算最高。"),
+    "random": ("黑羽", "未卜先知", "第 1、3、5 轮各抽一条命运的启言。启言 1–5 各占 17%，依次为全仓件数、随机一件最高品质藏品的轮廓、随机 3 件藏品的完整信息、随机 6 件藏品的品质、随机 6 件藏品的轮廓。启言 6 占 15%，只显示随机一件最高品质藏品的价值。品质或价值单独揭示时，会标在藏品占格内的一格。"),
+    "observer": ("曳尔沐", "神秘来电", "每个常规回合随机显示最多 4 件完全未知藏品的轮廓。上一轮未报最高价时，场外来电随机选最多 3 件不同的藏品，各复制一条对手已知而自己未知的情报。浔的类别和轮廓作为一组，只有两项都未知时才能复制。并列最高也算最高。"),
 }
 FULL = frozenset(("quality", "shape", "value", "identity", "category"))
 FIELDS = {"quality": "品质", "shape": "轮廓", "category": "类别", "identity": "藏品", "value": "价值"}
@@ -70,15 +70,35 @@ def public_clue(game):
 
 def observer_copy(game, seat_index, snapshot):
     known = game.players[seat_index].knowledge
-    pool = {(item, unit) for opponent, evidence in enumerate(snapshot) if opponent != seat_index
-            for item, units in evidence.items() for unit in units if known.get(item, set()).isdisjoint(unit)}
-    copied = []
-    while pool and len(copied) < 3:
-        item, unit = game.rng.choice(sorted(pool))
-        copied.append((item, unit))
-        revealed = FULL if "identity" in unit else set(unit)
-        pool = {candidate for candidate in pool if candidate[0] != item or revealed.isdisjoint(candidate[1])}
-    game.clue(f"追踪观察 · 追加 {len(copied)} 条私人线索。", seat=seat_index, copied=copied)
+    pool = {}
+    for opponent, evidence in enumerate(snapshot):
+        if opponent == seat_index:
+            continue
+        for item, units in evidence.items():
+            already_known = known.get(item, ())
+            eligible = [unit for unit in units if not any(field in already_known for field in unit)]
+            if eligible:
+                pool.setdefault(item, set()).update(eligible)
+    items = random_items(game, sorted(pool), 3)
+    copied = [(item, game.rng.choice(sorted(pool[item]))) for item in items]
+    game.clue(f"场外来电 · 获得 {len(copied)} 件藏品的情报。", seat=seat_index, copied=copied)
+
+
+def fortune_clue(game, seat_index):
+    # Five 17-point ranges followed by the 15-point value range.
+    number = game.rng.randrange(100) // 17 + 1
+    title = f"命运的启言 {number}"
+    if number == 1:
+        count = len(game.lot)
+        game.clue(f"{title} · 全仓共 {count} 件藏品。", seat=seat_index, lot_count=count)
+        return
+    kind, count, top = (("shape", 1, True), ("full", 3, False), ("quality", 6, False),
+                        ("shape", 6, False), ("value", 1, True))[number - 2]
+    ids = random_items(game, strongest(game, game.ids) if top else game.ids, count)
+    label = FIELDS.get(kind, "完整信息")
+    reading = (f"最高品质藏品中随机一件的价值为 {game.lot[ids[0]].item.value:,}。"
+               if kind == "value" else f"揭示 {len(ids)} 件藏品的{label}。")
+    game.clue(f"{title} · {reading}", ids, kind, seat=seat_index)
 
 
 def role_clue(game, seat_index, snapshot):
@@ -88,7 +108,7 @@ def role_clue(game, seat_index, snapshot):
         pool = game.ids if turn == 1 else [i for i in game.ids if i not in seat.knowledge]
         ids = random_items(game, pool, 5 if turn == 1 else 2)
         label = "品质和轮廓" if turn == 1 else "品质"
-        game.clue(f"抽牌 · 揭示 {len(ids)} 件藏品的{label}。", ids,
+        game.clue(f"抽牌！ · 揭示 {len(ids)} 件藏品的{label}。", ids,
                   ("quality", "shape") if turn == 1 else "quality", seat=seat_index)
     elif role == "followup" and turn == 1:
         seat.first_samples = random_items(game, game.ids, 8)
@@ -111,19 +131,11 @@ def role_clue(game, seat_index, snapshot):
         ids = [i for i, info in seat.knowledge.items() if "quality" in info]
         game.clue("时间长河 · 补齐已知品质的藏品轮廓。", ids, "shape", seat=seat_index)
     elif role == "random" and turn in (1, 3, 5):
-        choice = game.rng.randrange(6)
-        if choice == 0:
-            game.clue(f"未卜先知 · 全仓共 {len(game.lot)} 件藏品。", seat=seat_index, lot_count=len(game.lot))
-        else:
-            kind, n, top = (("shape", 1, True), ("full", 3, False), ("quality", 6, False),
-                            ("shape", 6, False), ("value", 1, True))[choice - 1]
-            ids = random_items(game, strongest(game, game.ids) if top else game.ids, n)
-            label = FIELDS.get(kind, "完整信息")
-            game.clue(f"未卜先知 · 揭示 {len(ids)} 件藏品的{label}。", ids, kind, seat=seat_index)
+        fortune_clue(game, seat_index)
     elif role == "observer":
         unknown = [i for i in game.ids if i not in seat.knowledge]
         ids = random_items(game, unknown, 4)
-        game.clue(f"追踪观察 · 揭示 {len(ids)} 件未知藏品的轮廓。", ids, "shape", seat=seat_index)
+        game.clue(f"神秘来电 · 揭示 {len(ids)} 件未知藏品的轮廓。", ids, "shape", seat=seat_index)
         if turn > 1:
             bids = game.history[-1]["bids"]
             if bids[seat_index] != max(b for b in bids if b is not None):

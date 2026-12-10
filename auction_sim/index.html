@@ -12,11 +12,16 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>拍卖实验室<small>AUCTION LAB</small></span></div>
-      <div class="room-actions"><span id="room-label"></span><button id="leave" class="quiet-button" hidden>退出房间</button></div>
+      <div class="room-actions">
+        <span id="room-label"></span>
+        <button id="room-records" class="quiet-button" hidden>下载对局记录</button>
+        <button id="leave" class="quiet-button" hidden>退出房间</button>
+      </div>
     </div>
   </header>
   <main>
     <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+    <p id="room-record-error" class="message" role="status" hidden>房主电脑自动保存失败，可用「下载对局记录」导出已结算的对局。</p>
     <div id="lobby">
       <div class="lobby-grid">
         <section class="hero" aria-labelledby="lobby-title">
@@ -32,6 +37,7 @@
             <label>昵称<input id="name" maxlength="20" value="玩家" autocomplete="nickname"></label>
             <label>Bot 数量<select id="bots"><option value="3">3 · 单人试玩</option><option value="2">2</option><option value="1">1</option><option value="0">0 · 四人联网</option></select></label>
           </div>
+          <label class="room-save-option"><input id="save-room-records" type="checkbox">自动保存整房对局记录到房主电脑</label>
           <button id="create" class="primary" disabled>创建房间</button>
           <form id="join" class="inline-form"><label>加入房间<input id="join-code" maxlength="5" placeholder="5 位房间码" required></label><button id="join-button" disabled>加入</button></form>
           <a href="/bot-battle" class="battle-entry">4 Bot 对战 <span aria-hidden="true">→</span></a>

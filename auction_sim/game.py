@@ -54,7 +54,7 @@ class Auction:
         self.ids = list(range(len(warehouse)))
         self.round = 1
         self.public_knowledge = {}
-        self.quality_cells = {}
+        self.marker_cells = {}
         self.marker_rng = None
         self.pending = {}
         self.instrument_turn = {}
@@ -136,8 +136,8 @@ class Auction:
         for i, fields, units in updates:
             if targets is not None:
                 targets[i] = {**self.clue_position(i, fields), "fields": sorted(fields)}
-            elif "quality" in fields and "shape" not in fields:
-                self.quality_cell(i)
+            elif "shape" not in fields and ("quality" in fields or "value" in fields):
+                self.marker_cell(i)
             for recipient in recipients:
                 if self.track_evidence:
                     recipient.evidence.setdefault(i, set()).update(units)
@@ -168,21 +168,21 @@ class Auction:
 
     def clue_position(self, index, fields):
         placed = self.lot[index]
-        if "quality" not in fields or "shape" in fields:
+        if "shape" in fields or ("quality" not in fields and "value" not in fields):
             return {"x": placed.x, "y": placed.y}
-        x, y = self.quality_cell(index)
-        return {"x": x, "y": y, "quality_marker": True}
+        x, y = self.marker_cell(index)
+        return {"x": x, "y": y, "point_marker": True}
 
-    def quality_cell(self, index):
-        if index not in self.quality_cells:
+    def marker_cell(self, index):
+        if index not in self.marker_cells:
             if self.marker_rng is None:
                 # Keep marker draws independent of later gameplay draws and reproducible by seed.
                 self.marker_rng = Random(hash(self.rng.getstate()[1]) ^ 0xA76C26D4)
             placed = self.lot[index]
             item = placed.item
             offset = self.marker_rng.randrange(item.area)
-            self.quality_cells[index] = (placed.x + offset % item.width, placed.y + offset // item.width)
-        return self.quality_cells[index]
+            self.marker_cells[index] = (placed.x + offset % item.width, placed.y + offset // item.width)
+        return self.marker_cells[index]
 
     def ready(self, index):
         return self.result is None and self.players[index].active and index not in self.pending

@@ -38,6 +38,9 @@ small, .muted { color: var(--muted); }
 .topbar-inner, main { max-width: 1440px; padding-inline: clamp(14px, 3.5vw, 50px); margin-inline: auto; }
 .topbar-inner { min-height: 66px; display: flex; gap: 16px; align-items: center; justify-content: space-between; }
 .brand, .room-actions { display: flex; align-items: center; gap: 12px; }
+.room-actions { flex-wrap: wrap; justify-content: flex-end; }
+.room-save-option { display: flex; align-items: center; gap: 8px; }
+.room-save-option input { width: auto; min-height: 0; margin: 0; accent-color: var(--public); }
 .brand { font-weight: 700; letter-spacing: .11em; }
 .brand small { display: block; letter-spacing: .17em; font-size: .58rem; }
 .brand-mark {
@@ -319,6 +322,9 @@ dialog::backdrop { background: #071019bd; backdrop-filter: blur(3px); }
   #warehouse { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (max-width: 690px) {
+  .topbar-inner { padding-block: 6px; }
+  .room-actions { gap: 4px 8px; }
+  .room-actions button { font-size: .8rem; padding-inline: 8px; }
   main { padding-top: 12px; }
   .lobby-grid, .match-grid, .side, .book-grid { grid-template-columns: 1fr; }
   .hero { min-height: 220px; }
