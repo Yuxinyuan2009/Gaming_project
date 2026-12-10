@@ -12,7 +12,11 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>拍卖实验室<small>AUCTION LAB</small></span></div>
-      <div class="room-actions"><span id="room-label"></span><button id="leave" class="quiet-button" hidden>退出房间</button></div>
+      <div class="room-actions">
+        <button id="bot-versions-button" type="button" class="quiet-button" aria-haspopup="dialog" disabled>Bot 版本说明</button>
+        <span id="room-label"></span>
+        <button id="leave" class="quiet-button" hidden>退出房间</button>
+      </div>
     </div>
   </header>
   <main>
@@ -112,6 +116,13 @@
       </div>
     </div>
   </main>
+  <dialog id="bot-versions-dialog" class="bot-versions-dialog" aria-labelledby="bot-versions-title">
+    <div class="dialog-head">
+      <h2 id="bot-versions-title">Bot 版本说明</h2>
+      <form method="dialog"><button class="quiet-button" autofocus>关闭</button></form>
+    </div>
+    <dl id="bot-versions-list"></dl>
+  </dialog>
   <dialog id="candidate-dialog" class="candidate-dialog">
     <div class="dialog-head">
       <div><h2 id="candidate-title">候选藏品</h2><p class="muted" id="candidate-summary"></p></div>

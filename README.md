@@ -39,9 +39,9 @@ python bot_training/train_value.py --train-matches 2000 --test-matches 500 --see
 - `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
 - `report.json` 记录按轮估价误差、局均净收益、拍得率和拍得后的出价超值比例。
 
-网页房间的 Bot 策略和 **4 Bot 对战** 都可以选择多个训练版：
+网页房间和 **4 Bot 对战** 可以选择多个训练版。各版的估价、出价和实验说明见[Bot 版本说明](auction_sim/README.md#bot-版本说明)。
 
-- **训练版估值竞价（最新：v2 估值 + v4 出价）**：`bots/learned_value.json` + `bots/learned_bid.json`，当前对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
+- **训练版估值竞价（默认组合 · v2 估值 + v4 出价）**：`bots/learned_value.json` + `bots/learned_bid.json`，当前对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
 - **v2 估值 + 手写竞价**：`bots/learned_value_v2.json`。
 - **v1 估值 + 手写竞价**：`bots/learned_value_v1.json`。
 - **v2 估值 + 各版训练出价**：`bots/learned_bid_v1.json` 到 `learned_bid_v5.json`，以及 `learned_bid_opponent.json`、`learned_bid_trajectory.json`。

@@ -38,6 +38,8 @@ small, .muted { color: var(--muted); }
 .topbar-inner, main { max-width: 1440px; padding-inline: clamp(14px, 3.5vw, 50px); margin-inline: auto; }
 .topbar-inner { min-height: 66px; display: flex; gap: 16px; align-items: center; justify-content: space-between; }
 .brand, .room-actions { display: flex; align-items: center; gap: 12px; }
+.room-actions { flex-wrap: wrap; justify-content: end; }
+#bot-versions-button { white-space: nowrap; }
 .brand { font-weight: 700; letter-spacing: .11em; }
 .brand small { display: block; letter-spacing: .17em; font-size: .58rem; }
 .brand-mark {
@@ -258,6 +260,12 @@ dialog { color: var(--text); border: 1px solid #536b83; background: var(--panel)
 dialog::backdrop { background: #071019bd; backdrop-filter: blur(3px); }
 .candidate-dialog { width: min(850px, calc(100% - 26px)); max-height: 84dvh; padding: 0; }
 .dialog-head { position: sticky; top: 0; z-index: 2; padding: 15px 18px; display: flex; justify-content: space-between; align-items: start; gap: 10px; background: #162536; border-bottom: 1px solid var(--line); }
+.bot-versions-dialog { width: min(620px, calc(100% - 26px)); max-height: 84dvh; padding: 0; }
+#bot-versions-list { margin: 0; padding: 0 18px; }
+#bot-versions-list > div { padding-block: 12px; }
+#bot-versions-list > div + div { border-top: 1px solid var(--line); }
+#bot-versions-list dt { font-weight: 650; }
+#bot-versions-list dd { margin: 4px 0 0; }
 #candidate-source, #candidate-items { padding: 10px 18px; }
 #candidate-source { display: flex; flex-wrap: wrap; gap: 7px; }
 .small-dialog { max-width: 430px; padding: 20px; width: calc(100% - 26px); }
