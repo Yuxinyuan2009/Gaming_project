@@ -7,30 +7,59 @@ from game import Auction, Seat
 from .stats import BotStats
 
 
-def simulate_battle(factory, config, *, stopped, progress):
-    seeds = Random(config.seed)
-    modes = [bot.strategy for bot in config.bots]
-    stats = [BotStats() for _ in modes]
-    completed = sold = rounds = 0
+class BattleTotals:
+    def __init__(self, config):
+        self.completed = self.sold = self.rounds = 0
+        self.modes = [bot.strategy for bot in config.bots]
+        self.bots = [BotStats() for _ in self.modes]
+
+    def record(self, auction):
+        result = auction.result
+        self.completed += 1
+        self.sold += result["winner"] is not None
+        self.rounds += len(auction.history)
+        for index, seat in enumerate(auction.players):
+            self.bots[index].record(seat, result["winner"] == index, result["net"][index])
+
+    def merge(self, other):
+        self.completed += other.completed
+        self.sold += other.sold
+        self.rounds += other.rounds
+        for bot, part in zip(self.bots, other.bots):
+            bot.merge(part)
+
+    def report(self):
+        return {
+            "completed": self.completed, "sold": self.sold, "rounds": self.rounds,
+            "bots": [bot.report(mode) for bot, mode in zip(self.bots, self.modes)],
+        }
+
+
+def match_seeds(config):
+    rng = Random(config.seed)
     for _ in range(config.matches):
-        if stopped():
+        yield rng.getrandbits(64), rng.getrandbits(64)
+
+
+def play_matches(factory, config, seeds, totals, *, stopped=None, progress=None):
+    names = [f"Bot {index}" for index in range(1, len(config.bots) + 1)]
+    for auction_seed, loadout_seed in seeds:
+        if stopped is not None and stopped():
             break
         # Keep future warehouses independent of these strategies' decisions and match lengths.
-        auction_rng = Random(seeds.getrandbits(64))
-        loadout_rng = Random(seeds.getrandbits(64))
+        auction_rng = Random(auction_seed)
+        loadout_rng = Random(loadout_seed)
         _, lot = factory.draw(auction_rng)
-        seats = [Seat(f"Bot {i}", bot.role.draw(loadout_rng), bot.kit.draw(loadout_rng), bot=True)
-                 for i, bot in enumerate(config.bots, start=1)]
-        auction = Auction(lot, seats, auction_rng, factory=factory, bot_modes=modes)
+        seats = [Seat(name, bot.role.draw(loadout_rng), bot.kit.draw(loadout_rng), bot=True)
+                 for name, bot in zip(names, config.bots)]
+        auction = Auction(lot, seats, auction_rng, factory=factory, bot_modes=totals.modes, record_clues=False)
         auction.advance()
-        result = auction.result
-        sold += result["winner"] is not None
-        rounds += len(auction.history)
-        for index, seat in enumerate(seats):
-            stats[index].record(seat, result["winner"] == index, result["net"][index])
-        completed += 1
-        progress(completed)
-    return {
-        "completed": completed, "sold": sold, "rounds": rounds,
-        "bots": [bot.report(mode) for bot, mode in zip(stats, modes)],
-    }
+        totals.record(auction)
+        if progress is not None:
+            progress(totals.completed)
+
+
+def simulate_battle(factory, config, *, stopped, progress):
+    totals = BattleTotals(config)
+    play_matches(factory, config, match_seeds(config), totals, stopped=stopped, progress=progress)
+    return totals.report()

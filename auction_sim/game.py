@@ -1,6 +1,7 @@
 """Four-seat sealed-bid auction with per-seat observations."""
 
 from dataclasses import dataclass, field
+from operator import itemgetter
 from random import Random
 
 from bots import BOT_MODES, LEARNED_VERSIONS, default_bot_modes
@@ -25,28 +26,40 @@ class Seat:
     active: bool = True
     left: bool = False
     knowledge: dict = field(default_factory=dict)
+    tile_keys: dict = field(default_factory=dict)
     evidence: dict = field(default_factory=dict)
     clues: list = field(default_factory=list)
     used: set = field(default_factory=set)
     cost: int = 0
     first_samples: list = field(default_factory=list)
     seen_categories: set = field(default_factory=set)
+    lot_count: int | None = None
+    lot_area: int | None = None
+    bot_tiles: dict = field(default_factory=dict)
+    changed_tiles: set = field(default_factory=set)
+    bot_visible: tuple = ()
+    bot_facts: tuple | None = None
 
 
 class Auction:
     def __init__(self, warehouse, players, rng: Random, factory=None, bot_modes=None, *,
-                 bid_estimators=None, bid_policies=None):
+                 bid_estimators=None, bid_policies=None, record_clues=True):
         if len(players) != 4 or not warehouse:
             raise ValueError("对局需要四个席位和一个有藏品的货仓。")
         self.lot = warehouse
         self.players = players
         self.rng = rng
+        self.record_clues = record_clues
+        self.track_evidence = record_clues or any(seat.role == "observer" for seat in players)
         self.ids = list(range(len(warehouse)))
         self.round = 1
         self.public_knowledge = {}
+        self.quality_cells = {}
+        self.marker_rng = None
         self.pending = {}
         self.instrument_turn = {}
         self.history = []
+        self.recent_bot_bids = ()
         self.result = None
         bot_seats = [i for i, seat in enumerate(players) if seat.bot]
         modes = default_bot_modes(len(bot_seats)) if bot_modes is None else bot_modes
@@ -77,48 +90,99 @@ class Auction:
         if self.round in (1, 3):
             public_clue(self)
         if self.round <= 5:
-            snapshot = [{i: set(units) for i, units in s.evidence.items()} for s in self.players]
+            snapshot = ()
+            if self.round > 1 and any(s.active and s.role == "observer" for s in self.players):
+                snapshot = [{i: units.copy() for i, units in s.evidence.items()} for s in self.players]
             for i, seat in enumerate(self.players):
                 if seat.active:
                     role_clue(self, i, snapshot)
         for i, strategy in self.bot_strategies.items():
             if self.ready(i):
-                observation = self.observation(i)
-                slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng)
+                values_items = isinstance(strategy, BotStrategy)
+                observation = self.bot_observation(i, values_items)
+                if values_items:
+                    baseline = strategy.estimate(observation)
+                    slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng, baseline=baseline)
+                else:
+                    slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng)
                 if slot is not None:
                     self.use_instrument(i, slot)
-                    observation = self.observation(i)
-                self.pending[i] = strategy.choose_bid(observation, MAX_BID, self.rng)
+                    if values_items:
+                        updated = self.bot_observation(i, True)
+                        if (updated["visible"] is not observation["visible"]
+                                or updated.get("lot_count") != observation.get("lot_count")
+                                or updated.get("lot_area") != observation.get("lot_area")):
+                            baseline = strategy.estimate(updated)
+                        observation = updated
+                self.pending[i] = (strategy.choose_bid(observation, MAX_BID, self.rng, baseline=baseline)
+                                   if values_items else strategy.choose_bid(observation, MAX_BID, self.rng))
 
-    def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None, scanned_category=None):
+    def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None, scanned_category=None,
+             lot_count=None, lot_area=None):
         """Record the exact anchors and attributes each recipient learned."""
         if copied is None:
-            fields = (fields,) if isinstance(fields, str) else fields
+            fields = (fields,) if isinstance(fields, str) else tuple(fields)
             units = clue_units(fields)
-            copied = [(i, unit) for i in ids for unit in units]
-        targets = []
+            revealed = FULL if ("full" in fields or "identity" in fields) else frozenset(fields)
+            updates = ((i, revealed, units) for i in dict.fromkeys(ids)) if units else ()
+        else:
+            grouped = {}
+            for i, unit in copied:
+                grouped.setdefault(i, []).append(unit)
+            updates = ((i, frozenset(field for unit in units for field in (FULL if "identity" in unit else unit)),
+                        units) for i, units in grouped.items())
+        targets = {} if self.record_clues else None
         recipients = self.players if seat is None else [self.players[seat]]
-        updates = {}
-        for i, unit in copied:
-            updates.setdefault(i, set()).update(FULL if "identity" in unit else unit)
+        for i, fields, units in updates:
+            if targets is not None:
+                targets[i] = {**self.clue_position(i, fields), "fields": sorted(fields)}
+            elif "quality" in fields and "shape" not in fields:
+                self.quality_cell(i)
             for recipient in recipients:
-                recipient.evidence.setdefault(i, set()).add(unit)
-        for i, fields in updates.items():
-            placed = self.lot[i]
-            targets.append({"x": placed.x, "y": placed.y, "fields": sorted(fields)})
-            for recipient in recipients:
-                recipient.knowledge.setdefault(i, set()).update(fields)
+                if self.track_evidence:
+                    recipient.evidence.setdefault(i, set()).update(units)
+                if targets is not None:
+                    recipient.tile_keys.setdefault(i, len(recipient.tile_keys))
+                known = recipient.knowledge.setdefault(i, set())
+                if recipient.bot and not fields <= known:
+                    recipient.changed_tiles.add(i)
+                known.update(fields)
             if seat is None:
                 self.public_knowledge.setdefault(i, set()).update(fields)
         # Private ids are consecutive per recipient, so gaps do not reveal other seats' clue counts.
         for recipient in recipients:
+            if lot_count is not None:
+                recipient.lot_count = lot_count
+            if lot_area is not None:
+                recipient.lot_area = lot_area
+            if targets is None:
+                continue
             clue = {"id": len(recipient.clues) + 1, "round": self.round, "text": text,
-                    "scope": "public" if seat is None else "private", "targets": targets}
+                    "scope": "public" if seat is None else "private",
+                    "targets": [{**target, "key": recipient.tile_keys[i]} for i, target in targets.items()]}
             if instrument_label is not None:
                 clue["instrument"] = instrument_label
             if scanned_category is not None:
                 clue["scanned_category"] = scanned_category
             recipient.clues.append(clue)
+
+    def clue_position(self, index, fields):
+        placed = self.lot[index]
+        if "quality" not in fields or "shape" in fields:
+            return {"x": placed.x, "y": placed.y}
+        x, y = self.quality_cell(index)
+        return {"x": x, "y": y, "quality_marker": True}
+
+    def quality_cell(self, index):
+        if index not in self.quality_cells:
+            if self.marker_rng is None:
+                # Keep marker draws independent of later gameplay draws and reproducible by seed.
+                self.marker_rng = Random(hash(self.rng.getstate()[1]) ^ 0xA76C26D4)
+            placed = self.lot[index]
+            item = placed.item
+            offset = self.marker_rng.randrange(item.area)
+            self.quality_cells[index] = (placed.x + offset % item.width, placed.y + offset // item.width)
+        return self.quality_cells[index]
 
     def ready(self, index):
         return self.result is None and self.players[index].active and index not in self.pending
@@ -157,6 +221,7 @@ class Auction:
             bids = [self.pending.get(i) for i in range(4)]
             self.history.append({"round": self.round, "bids": bids,
                                  "instruments": [self.instrument_turn.get(i) for i in range(4)]})
+            self.recent_bot_bids = (*self.recent_bot_bids[-2:], {"bids": tuple(bids)})
             positive = sorted((b for b in bids if b), reverse=True)
             if not positive:
                 self.settle(None, 0)
@@ -187,6 +252,49 @@ class Auction:
                     for i, s in enumerate(self.players)],
         }
 
+    def bot_observation(self, index, values_items):
+        """Return just the revealed data used for instrument and bid decisions."""
+        seat = self.players[index]
+        ready = self.ready(index)
+        slots = (tuple(i for i, _ in enumerate(PACKS[seat.kit][1]) if i not in seat.used)
+                 if ready and self.round <= 5 and index not in self.instrument_turn else ())
+        observation = {"round": self.round, "ready": ready, "minimum": self.minimum(index) if ready else 1,
+                       "tool_slots": slots}
+        if not values_items:
+            return observation
+        if seat.changed_tiles:
+            strategy = self.bot_strategies.get(index)
+            measure = strategy.measure_clue if isinstance(strategy, BotStrategy) else None
+            for i in seat.changed_tiles:
+                fields = seat.knowledge[i]
+                position = self.clue_position(i, fields)
+                order = position["y"], position["x"]
+                tile = self.item_fields(self.lot[i].item, fields)
+                seat.bot_tiles[i] = order, tile, measure(tile) if measure else None
+            seat.changed_tiles.clear()
+            tiles = sorted(seat.bot_tiles.values(), key=itemgetter(0))
+            seat.bot_visible = tuple(entry[1] for entry in tiles)
+            if measure:
+                seat.bot_facts = strategy.summarize_clues(entry[2] for entry in tiles)
+        observation.update(you=index, visible=seat.bot_visible, lot_count=seat.lot_count, lot_area=seat.lot_area,
+                           history=self.recent_bot_bids, facts=seat.bot_facts)
+        return observation
+
+    @staticmethod
+    def item_fields(item, fields):
+        info = {}
+        if "shape" in fields:
+            info.update(w=item.width, h=item.height)
+        if "quality" in fields:
+            info["quality"] = item.quality
+        if "value" in fields:
+            info["value"] = item.value
+        if "category" in fields:
+            info["category"] = CATEGORY[item.category]
+        if "identity" in fields:
+            info["id"] = item.code
+        return info
+
     def observation(self, index):
         seat = self.players[index]
         board = []
@@ -196,18 +304,11 @@ class Auction:
                 continue
             item = placed.item
             pub = self.public_knowledge.get(i, set())
-            info = {"x": placed.x, "y": placed.y,
+            if i not in seat.tile_keys:
+                seat.tile_keys[i] = len(seat.tile_keys)
+            info = {**self.clue_position(i, fields), "key": seat.tile_keys[i],
                     "public_fields": sorted(pub), "private_fields": sorted(seat.knowledge.get(i, set()) - pub)}
-            if "shape" in fields:
-                info.update(w=item.width, h=item.height)
-            if "quality" in fields:
-                info["quality"] = item.quality
-            if "value" in fields:
-                info["value"] = item.value
-            if "category" in fields:
-                info["category"] = CATEGORY[item.category]
-            if "identity" in fields:
-                info["id"] = item.code
+            info.update(self.item_fields(item, fields))
             board.append(info)
         board.sort(key=lambda info: (info["y"], info["x"]))
         ready = self.ready(index)

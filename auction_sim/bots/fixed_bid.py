@@ -10,7 +10,9 @@ class FixedBidStrategy:
         self.offset = offset
 
     def choose_instrument(self, observation, kit, rng):
-        slots = [tool["slot"] for tool in observation["tools"] if tool["enabled"]]
+        slots = observation.get("tool_slots")
+        if slots is None:
+            slots = [tool["slot"] for tool in observation["tools"] if tool["enabled"]]
         return rng.choice(slots) if slots else None
 
     def choose_bid(self, observation, max_bid, rng):

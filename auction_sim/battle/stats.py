@@ -1,4 +1,4 @@
-"""Report aggregation and serialization shared by both engines."""
+"""Batch report aggregation and serialization."""
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass
@@ -23,25 +23,38 @@ class Totals:
         self.profitable += net > 0
         self.fees += fees
 
+    def merge(self, other):
+        self.games += other.games
+        self.wins += other.wins
+        self.net += other.net
+        self.profitable += other.profitable
+        self.fees += other.fees
+
 
 class BotStats:
     def __init__(self):
-        self.overall = Totals()
-        self.by_role = defaultdict(Totals)
-        self.by_kit = defaultdict(Totals)
         self.by_combo = defaultdict(Totals)
 
     def record(self, seat, won, net):
-        for group in (self.overall, self.by_role[seat.role], self.by_kit[seat.kit],
-                      self.by_combo[seat.role, seat.kit]):
-            group.record(won, net, seat.cost)
+        self.by_combo[seat.role, seat.kit].record(won, net, seat.cost)
+
+    def merge(self, other):
+        for key, totals in other.by_combo.items():
+            self.by_combo[key].merge(totals)
 
     def report(self, strategy):
+        overall = Totals()
+        by_role = defaultdict(Totals)
+        by_kit = defaultdict(Totals)
+        for (role, kit), totals in self.by_combo.items():
+            overall.merge(totals)
+            by_role[role].merge(totals)
+            by_kit[kit].merge(totals)
         return {
             "strategy": strategy,
-            "overall": asdict(self.overall),
-            "by_role": [{"role": role, **asdict(self.by_role[role])} for role in ROLES if role in self.by_role],
-            "by_kit": [{"kit": kit, **asdict(self.by_kit[kit])} for kit in KIT_PRESET if kit in self.by_kit],
+            "overall": asdict(overall),
+            "by_role": [{"role": role, **asdict(by_role[role])} for role in ROLES if role in by_role],
+            "by_kit": [{"kit": kit, **asdict(by_kit[kit])} for kit in KIT_PRESET if kit in by_kit],
             "by_combo": [{"role": role, "kit": kit, **asdict(self.by_combo[role, kit])}
                          for role in ROLES for kit in KIT_PRESET if (role, kit) in self.by_combo],
         }

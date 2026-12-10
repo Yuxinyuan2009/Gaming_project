@@ -31,7 +31,8 @@ def policy(weights):
         opponents = ([amount for index, amount in enumerate(history[-1]["bids"])
                       if index != observation["you"] and amount] if history else [])
         previous = max(opponents, default=0)
-        known = sum(item.get("value", 0) for item in observation["visible"])
+        facts = observation.get("facts")
+        known = facts.known_value if facts is not None else sum(item.get("value", 0) for item in observation["visible"])
         minimum = observation["minimum"]
         ratio = weights[observation["round"] - 1]
         ratio += sum(weight * min(2, amount / scale)

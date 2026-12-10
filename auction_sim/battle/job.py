@@ -1,4 +1,4 @@
-"""Batch job lifecycle and engine selection."""
+"""Batch job lifecycle and report persistence."""
 
 from dataclasses import asdict
 import json
@@ -8,8 +8,7 @@ from tempfile import TemporaryDirectory
 from threading import Event, Lock
 from time import perf_counter
 
-from .native import NativeBattle, NativeUnavailable
-from .reference import simulate_battle
+from .parallel import simulate_parallel
 
 
 class BattleJob:
@@ -22,26 +21,22 @@ class BattleJob:
         self.completed = 0
         self.report = None
         self.report_saved = False
-        self.engine = None
+        self.engine = "python"
         self.started = None
         self.elapsed = None
 
     def update_progress(self, completed):
+        if completed % 128:
+            return
         with self.lock:
             self.completed = completed
 
     def run(self, factory):
         callbacks = {"stopped": self.stop.is_set, "progress": self.update_progress}
         try:
-            try:
-                native = NativeBattle(factory, self.config)
-            except NativeUnavailable as error:
-                logging.warning("Python batch engine: %s", error)
-                native = None
             with self.lock:
-                self.engine = "native" if native else "python"
                 self.started = perf_counter()
-            report = native.run(**callbacks) if native else simulate_battle(factory, self.config, **callbacks)
+            report = simulate_parallel(factory, self.config, **callbacks)
             status = "complete" if report["completed"] == self.config.matches else "cancelled"
             elapsed = perf_counter() - self.started
             if self.report_path and report["completed"]:
@@ -53,6 +48,7 @@ class BattleJob:
                 self.status = "failed"
             return
         with self.lock:
+            self.completed = report["completed"]
             self.elapsed = elapsed
             self.report = report
             self.status = status

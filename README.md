@@ -30,10 +30,12 @@
 在仓库根目录，用安装了 `numpy` 的 Python 运行：
 
 ```bash
-python bot_training/train_value.py --train-matches 2000 --test-matches 500 --seed 42
+python bot_training/train_value.py --train-matches 100000 --test-matches 5000 --seed 1210
 ```
 
 脚本使用 Python 拍卖引擎，先按局采集训练数据，再在后续独立模拟的货仓上评估。默认输出到 `auction_sim/build/training/`，可用 `--output` 更改。
+
+采集和评估会自动分块使用多个 Python 进程。估值拟合按种子顺序读取样本。可以用 `--workers 1` 跑单进程对照，也可以用 `--workers 8` 手动指定进程数。
 
 - `train.jsonl` 每行记录一局中第 1 席某轮出价前的可见特征和真实货值。特征顺序见 `model.json`。
 - `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
@@ -41,7 +43,8 @@ python bot_training/train_value.py --train-matches 2000 --test-matches 500 --see
 
 网页房间的 Bot 策略和 **4 Bot 对战** 都可以选择多个训练版：
 
-- **训练版估值竞价（最新：v2 估值 + v4 出价）**：`bots/learned_value.json` + `bots/learned_bid.json`，当前对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
+- **10 万局估值 + 出价**：`bots/learned_value_100k.json` + `bots/learned_bid_100k.json`。也可单独选择 10 万局估值配手写出价。
+- **v2 估值 + v4 出价**：`bots/learned_value.json` + `bots/learned_bid.json`，对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
 - **v2 估值 + 手写竞价**：`bots/learned_value_v2.json`。
 - **v1 估值 + 手写竞价**：`bots/learned_value_v1.json`。
 - **v2 估值 + 各版训练出价**：`bots/learned_bid_v1.json` 到 `learned_bid_v5.json`，以及 `learned_bid_opponent.json`、`learned_bid_trajectory.json`。
@@ -50,11 +53,23 @@ python bot_training/train_value.py --train-matches 2000 --test-matches 500 --see
 
 出价文件记录了训练时冻结的估值模型指纹。校验会忽略 LF/CRLF 差异；如果估值模型和出价策略仍然不匹配，网页会记录警告并回退到手写出价，房间不会因为单个模型文件损坏而无法开局。更换估值模型后，仍应让 `train_bid.py` 用新模型重新训练出价策略。
 
+10 万局估值训练使用种子 1210，另取 5,000 局测试，按测试轮次样本加权的平均绝对误差从 603,440 降到 558,172，局均净收益比手写估值高约 19,823 金贝铢。对应的出价训练使用种子 8128，比同一估值模型搭配手写出价的局均净收益高约 3,821 金贝铢，95% 置信区间跨过 0。[估值报告](bot_training/reports/value_100k.json) · [出价报告](bot_training/reports/bid_100k.json)
+
+复现出价训练时，使用已发布的估值文件作为冻结模型。
+
+```bash
+python bot_training/train_bid.py --model auction_sim/bots/learned_value_100k.json --generations 8 --population 10 --train-matches 1250 --validation-matches 2000 --test-matches 5000 --seed 8128
+```
+
 ## 自动训练出价
 
 从仓库根目录运行 `python bot_training/train_bid.py`。默认冻结随项目附带的估价模型，可用 `--model auction_sim/build/training-v2/model.json` 改用 v2。程序从原出价规则出发，随机搜索约 ±15% 范围内的出价调整，保留原规则的弃权决定。它使用轮次、冻结估价、上一轮最高对手报价、已知藏品价格和合法最低报价来决定调整幅度。
 
+默认搜索规模为 8 代，每代 10 个候选，每个候选 1,250 局，共 100,000 局候选对战。验证和最终测试另计。`--train-matches` 指每个候选在一代里的场次。
+
 每代候选使用同一批货仓，入选的候选还要在独立验证局里超过原版才能成为下一代的搜索起点。程序最终用独立测试局比较入选策略和原版。两边使用同一个冻结估价模型，收益包含输掉和流拍的局。默认输出在 `auction_sim/build/bid-training/`，`policy.json` 保存参数和估价模型指纹，`report.json` 保存逐代结果、按对手组合的测试表现和配对收益差的近似 95% 置信区间。`conclusion` 为 `inconclusive` 表示测试结果还无法区分哪套规则更赚钱，为 `kept_original_after_validation` 表示验证阶段保留了原版。
+
+训练、验证和最终测试共用一组 Python 工作进程。同一局的候选策略共享货仓、席位配置和起始随机状态，每个候选独立竞拍。也可以用 `--workers` 手动调整进程数。
 
 继续优化时，把已有的 `policy.json` 传给 `--start-policy`，并用 `--model` 指定同一个估价模型。换一个 `--seed` 和 `--output` 可保留先前结果，并用新货仓评估。报告会同时比较新候选、起始策略和手写规则。`promote_candidate` 只有在新候选对两个对照的独立测试收益差置信区间下界都大于零时才为 `true`。
 

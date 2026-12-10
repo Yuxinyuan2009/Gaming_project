@@ -1,0 +1,159 @@
+{
+  "seed": 8128,
+  "population": 10,
+  "train_matches_per_candidate": 1250,
+  "train_matches_total": 100000,
+  "opponent_only": false,
+  "trajectory_only": false,
+  "validation_matches": 2000,
+  "validation_baseline_mean_net": 62353.6995,
+  "generations": [
+    {
+      "generation": 1,
+      "best_training_mean_net": 17033.944,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66016.489,
+      "selected_original": false
+    },
+    {
+      "generation": 2,
+      "best_training_mean_net": 48014.3136,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66016.489,
+      "selected_original": false
+    },
+    {
+      "generation": 3,
+      "best_training_mean_net": 39397.2776,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66016.489,
+      "selected_original": false
+    },
+    {
+      "generation": 4,
+      "best_training_mean_net": 77743.3656,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66016.489,
+      "selected_original": false
+    },
+    {
+      "generation": 5,
+      "best_training_mean_net": 22141.2152,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66465.125,
+      "selected_original": false
+    },
+    {
+      "generation": 6,
+      "best_training_mean_net": 60471.5768,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66465.125,
+      "selected_original": false
+    },
+    {
+      "generation": 7,
+      "best_training_mean_net": 54962.2584,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66465.125,
+      "selected_original": false
+    },
+    {
+      "generation": 8,
+      "best_training_mean_net": 87339.5304,
+      "train_matches": 12500,
+      "best_validation_mean_net": 66860.7045,
+      "selected_original": false
+    }
+  ],
+  "selected_generation": 8,
+  "held_out_test": {
+    "matches": 5000,
+    "baseline": {
+      "mean_net": 37025.6208,
+      "win_rate": 0.2402,
+      "overpriced_win_rate": 0.4546211490424646
+    },
+    "learned_bid": {
+      "mean_net": 40846.5334,
+      "win_rate": 0.2468,
+      "overpriced_win_rate": 0.4554294975688817
+    },
+    "mean_paired_net_gain": 3820.9126,
+    "approx_95pct_ci": [
+      -5814.471936624937,
+      13456.297136624937
+    ],
+    "by_lineup": [
+      {
+        "opponents": [
+          "estimate",
+          "fixed",
+          "fixed"
+        ],
+        "matches": 1667,
+        "baseline": {
+          "mean_net": 74407.17936412718,
+          "win_rate": 0.34433113377324537,
+          "overpriced_win_rate": 0.3641114982578397
+        },
+        "learned_bid": {
+          "mean_net": 72061.55548890222,
+          "win_rate": 0.3797240551889622,
+          "overpriced_win_rate": 0.39968404423380727
+        },
+        "mean_paired_net_gain": -2345.623875224955,
+        "approx_95pct_ci": [
+          -8966.749618723346,
+          4275.501868273437
+        ]
+      },
+      {
+        "opponents": [
+          "estimate",
+          "estimate",
+          "fixed"
+        ],
+        "matches": 1667,
+        "baseline": {
+          "mean_net": 17146.765446910616,
+          "win_rate": 0.21595680863827235,
+          "overpriced_win_rate": 0.5194444444444445
+        },
+        "learned_bid": {
+          "mean_net": 31670.343131373724,
+          "win_rate": 0.20935812837432513,
+          "overpriced_win_rate": 0.49570200573065903
+        },
+        "mean_paired_net_gain": 14523.577684463107,
+        "approx_95pct_ci": [
+          -9287.925451384584,
+          38335.0808203108
+        ]
+      },
+      {
+        "opponents": [
+          "estimate",
+          "estimate",
+          "estimate"
+        ],
+        "matches": 1666,
+        "baseline": {
+          "mean_net": 19512.41176470588,
+          "win_rate": 0.1602641056422569,
+          "overpriced_win_rate": 0.5617977528089888
+        },
+        "learned_bid": {
+          "mean_net": 18794.472989195678,
+          "win_rate": 0.15126050420168066,
+          "overpriced_win_rate": 0.5396825396825397
+        },
+        "mean_paired_net_gain": -717.9387755102041,
+        "approx_95pct_ci": [
+          -15704.899151109787,
+          14269.02160008938
+        ]
+      }
+    ]
+  },
+  "conclusion": "inconclusive"
+}

@@ -10,7 +10,7 @@ ROLES = {
     "spectrum": ("哈索尔", "上膛", "第 5 轮开始时显示全仓每件藏品的品质。若此前已知某件藏品的轮廓，品质会合并显示在同一格。"),
     "counter": ("达芙蒂尔", "千眼其一", "第 1 轮获得一条总数情报，数值是紫品、金品和红品的合计件数。"),
     "category": ("浔", "时间长河", "第 1–3 轮各抽一个此前未探查的藏品类别，显示该类全部藏品的轮廓。第 5 轮为已知品质的藏品补齐轮廓。"),
-    "random": ("黑羽", "未卜先知", "第 1、3、5 轮各抽一条线索。可能得到全仓件数、最高品质藏品中随机一件的轮廓或价格、随机 3 件的完整信息、随机 6 件的品质或随机 6 件的轮廓。"),
+    "random": ("黑羽", "未卜先知", "第 1、3、5 轮各抽一条线索。可能得到全仓件数、最高品质藏品中随机一件的轮廓或价格、随机 3 件的完整信息、随机 6 件的品质或随机 6 件的轮廓。仅揭示品质时，在藏品占格内随机标记一格，重复揭示沿用该格。"),
     "observer": ("曳尔沐", "追踪观察", "第 1–5 轮从完全未知的藏品中标出最多 4 件轮廓。第 2 轮起，上一轮未报最高价时，从对手掌握的情报中追加最多 3 条。浔的类别和轮廓合算一条，只有两项都未知时才能取得。并列最高也算最高。"),
 }
 FULL = frozenset(("quality", "shape", "value", "identity", "category"))
@@ -57,7 +57,8 @@ def public_clue(game):
         return
     if choice < 5:
         kind, label = ("count", "件数") if choice == 3 else ("cells", "占格")
-        game.clue(f"全仓{label} {statistic(game, game.ids, kind):,}。")
+        value = statistic(game, game.ids, kind)
+        game.clue(f"全仓{label} {value:,}。", **{"lot_count" if choice == 3 else "lot_area": value})
         return
     kind, label = (("count", "件数"), ("cells", "占格"), ("avg", "均价"))[choice - 5]
     q = game.rng.choice(list(QUALITY)[:4 if kind == "count" else 5])
@@ -83,9 +84,9 @@ def observer_copy(game, seat_index, snapshot):
 def role_clue(game, seat_index, snapshot):
     seat = game.players[seat_index]
     turn, role = game.round, seat.role
-    unknown = [i for i in game.ids if i not in seat.knowledge]
     if role == "survey":
-        ids = random_items(game, game.ids if turn == 1 else unknown, 5 if turn == 1 else 2)
+        pool = game.ids if turn == 1 else [i for i in game.ids if i not in seat.knowledge]
+        ids = random_items(game, pool, 5 if turn == 1 else 2)
         label = "品质和轮廓" if turn == 1 else "品质"
         game.clue(f"抽牌 · 揭示 {len(ids)} 件藏品的{label}。", ids,
                   ("quality", "shape") if turn == 1 else "quality", seat=seat_index)
@@ -96,7 +97,7 @@ def role_clue(game, seat_index, snapshot):
     elif role == "followup" and turn == 3:
         game.clue("下午茶 · 鉴定首轮记录的藏品。", seat.first_samples, "full", seat=seat_index)
     elif role == "spectrum" and turn == 5:
-        game.clue("上膛 · 揭示全仓藏品的品质。", game.ids, "quality", seat=seat_index)
+        game.clue("上膛 · 揭示全仓藏品的品质。", game.ids, "quality", seat=seat_index, lot_count=len(game.lot))
     elif role == "counter" and turn == 1:
         n = sum(p.item.quality in ("purple", "gold", "red") for p in game.lot)
         game.clue(f"千眼其一 · 紫、金、红品合计 {n} 件。", seat=seat_index)
@@ -112,7 +113,7 @@ def role_clue(game, seat_index, snapshot):
     elif role == "random" and turn in (1, 3, 5):
         choice = game.rng.randrange(6)
         if choice == 0:
-            game.clue(f"未卜先知 · 全仓共 {len(game.lot)} 件藏品。", seat=seat_index)
+            game.clue(f"未卜先知 · 全仓共 {len(game.lot)} 件藏品。", seat=seat_index, lot_count=len(game.lot))
         else:
             kind, n, top = (("shape", 1, True), ("full", 3, False), ("quality", 6, False),
                             ("shape", 6, False), ("value", 1, True))[choice - 1]
@@ -120,6 +121,7 @@ def role_clue(game, seat_index, snapshot):
             label = FIELDS.get(kind, "完整信息")
             game.clue(f"未卜先知 · 揭示 {len(ids)} 件藏品的{label}。", ids, kind, seat=seat_index)
     elif role == "observer":
+        unknown = [i for i in game.ids if i not in seat.knowledge]
         ids = random_items(game, unknown, 4)
         game.clue(f"追踪观察 · 揭示 {len(ids)} 件未知藏品的轮廓。", ids, "shape", seat=seat_index)
         if turn > 1:

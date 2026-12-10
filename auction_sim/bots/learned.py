@@ -17,13 +17,30 @@ FEATURES = (
 
 def features(observation, baseline):
     visible = observation["visible"]
+    facts = observation.get("facts")
+    if facts is not None:
+        return (baseline, facts.known_value, len(visible), facts.known_prices, facts.known_cells,
+                *facts.quality_counts, *(int(observation["round"] == number) for number in range(2, 7)))
+    known_value = known_price_count = known_cells = 0
+    quality_counts = dict.fromkeys(QUALITY, 0)
+    for item in visible:
+        price = item.get("value")
+        if price is not None:
+            known_value += price
+            known_price_count += 1
+        width = item.get("w")
+        if width is not None:
+            known_cells += width * item["h"]
+        quality = item.get("quality")
+        if quality in quality_counts:
+            quality_counts[quality] += 1
     return (
         baseline,
-        sum(item.get("value", 0) for item in visible),
+        known_value,
         len(visible),
-        sum("value" in item for item in visible),
-        sum(item["w"] * item["h"] for item in visible if "w" in item),
-        *(sum(item.get("quality") == quality for item in visible) for quality in QUALITY),
+        known_price_count,
+        known_cells,
+        *quality_counts.values(),
         *(int(observation["round"] == number) for number in range(2, 7)),
     )
 

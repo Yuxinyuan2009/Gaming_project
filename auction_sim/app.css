@@ -170,8 +170,13 @@ input, select { width: 100%; }
 .grid {
   display: grid; position: relative; grid-template: repeat(25,minmax(0,1fr))/repeat(10,minmax(0,1fr));
   aspect-ratio: 10/25; background: linear-gradient(to right,#2d4050 1px,transparent 1px),linear-gradient(to bottom,#2d4050 1px,transparent 1px);
-  background-size: 10% 4%; min-width: 262px;
+  background-size: 10% 4%; min-width: 262px; user-select: none;
 }
+.board-selection {
+  z-index: 4; pointer-events: none; border: 2px solid var(--public); border-radius: 3px;
+  background: color-mix(in srgb, var(--public) 18%, transparent);
+}
+#selection-status { padding-top: 7px; font-size: .82rem; }
 .tile {
   --rarity: #74899a;
   --tile-fill: #354553;

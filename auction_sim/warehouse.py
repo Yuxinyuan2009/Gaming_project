@@ -1,6 +1,8 @@
 """Independent weighted draws and top-left rectangle placement."""
 
 from dataclasses import dataclass
+from functools import lru_cache
+from itertools import accumulate
 import json
 from pathlib import Path
 from random import Random
@@ -38,30 +40,35 @@ class Placed:
     y: int
 
 
+@lru_cache(maxsize=256)
+def placement_masks(w, h, height):
+    row = (1 << (WIDTH + 1 - w)) - 1
+    valid = sum(row << (WIDTH * y) for y in range(height - h + 1))
+    occupied_row = (1 << w) - 1
+    footprint = sum(occupied_row << (WIDTH * y) for y in range(h))
+    return valid, footprint
+
+
 def place_shapes(shapes, height=HEIGHT):
-    """Return each input rectangle's top-left cell, or None if one will not fit."""
-    rows = [0] * height
+    """Return the first available anchor for each rectangle in row-major order."""
+    occupied = 0
     positions = []
     for w, h in shapes:
-        valid_columns = (1 << (WIDTH + 1 - w)) - 1
-        for y in range(height + 1 - h):
-            occupancy = 0
-            for row in range(y, y + h):
-                occupancy |= rows[row]
-            blocked = occupancy
-            for offset in range(1, w):
-                blocked |= occupancy >> offset
-            free = valid_columns & ~blocked
-            if free:
-                bit = free & -free
-                x = bit.bit_length() - 1
-                mask = ((1 << w) - 1) << x
-                for row in range(y, y + h):
-                    rows[row] |= mask
-                positions.append((x, y))
-                break
-        else:
+        valid, footprint = placement_masks(w, h, height)
+        # Shift occupied cells back to the anchors whose footprints would cover them.
+        horizontal = occupied
+        for offset in range(1, w):
+            horizontal |= occupied >> offset
+        blocked = horizontal
+        for offset in range(WIDTH, h * WIDTH, WIDTH):
+            blocked |= horizontal >> offset
+        free = valid & ~blocked
+        if not free:
             return None
+        anchor = (free & -free).bit_length() - 1
+        y, x = divmod(anchor, WIDTH)
+        positions.append((x, y))
+        occupied |= footprint << anchor
     return positions
 
 
@@ -75,17 +82,19 @@ class WarehouseFactory:
         self.weights = [row["weight"] for row in data["items"]]
         self.thresholds = [row[0] for row in data["thresholds"]]
         self.threshold_weights = [row[1] for row in data["thresholds"]]
+        self.item_cdf = tuple(accumulate(self.weights))
+        self.threshold_cdf = tuple(accumulate(self.threshold_weights))
         self.shuffle = data["placement"] == "reshuffle"
 
     def draw(self, rng: Random):
-        threshold = rng.choices(self.thresholds, self.threshold_weights)[0]
+        threshold = rng.choices(self.thresholds, cum_weights=self.threshold_cdf)[0]
         for attempt in range(100):
             drawn = []
             area = 0
             # Drawing slightly ahead is just an optimization. The first crossing
             # determines the warehouse, and all unused independent draws are discarded.
             while area < threshold:
-                for item in rng.choices(self.items, self.weights, k=min(32, threshold - area)):
+                for item in rng.choices(self.items, cum_weights=self.item_cdf, k=min(32, threshold - area)):
                     drawn.append(item)
                     area += item.area
                     if area >= threshold:

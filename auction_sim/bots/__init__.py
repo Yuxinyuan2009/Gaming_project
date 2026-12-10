@@ -17,8 +17,16 @@ class LearnedVersion:
 # this folder; ``bid`` is the matching bid-adjustment policy, or None to use the
 # original hand-written bidding rule.
 LEARNED_VERSIONS = {
+    "learned-100k": LearnedVersion(
+        "训练版估值竞价（10 万局估值 + 出价）",
+        "10 万局估值模型，搭配同一估值模型上训练的出价策略。",
+        "learned_value_100k.json", "learned_bid_100k.json"),
+    "learned-100k-value": LearnedVersion(
+        "训练版估值竞价（10 万局估值 + 手写竞价）",
+        "10 万局估值模型，搭配原始手写出价，便于比较出价策略。",
+        "learned_value_100k.json"),
     "learned": LearnedVersion(
-        "训练版估值竞价（最新：v2 估值 + v4 出价）",
+        "训练版估值竞价（v2 估值 + v4 出价）",
         "v2 估值修正 + v4 训练出价。独立测试里局均净收益高于手写出价。",
         "learned_value.json", "learned_bid.json"),
     "learned-v2": LearnedVersion(

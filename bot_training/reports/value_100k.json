@@ -1,0 +1,52 @@
+{
+  "test_matches": 5000,
+  "mean_paired_net_gain": 19822.7118,
+  "bidding_results": {
+    "baseline": {
+      "mean_net": -12566.7862,
+      "win_rate": 0.3242,
+      "overpriced_win_rate": 0.6317088217149908
+    },
+    "learned": {
+      "mean_net": 7255.9256,
+      "win_rate": 0.2046,
+      "overpriced_win_rate": 0.5395894428152492
+    }
+  },
+  "valuation_on_baseline_observations": {
+    "1": {
+      "samples": 5000,
+      "baseline_mae": 710684.8974,
+      "learned_mae": 694389.7958
+    },
+    "2": {
+      "samples": 4978,
+      "baseline_mae": 629558.8318601848,
+      "learned_mae": 595542.065287264
+    },
+    "3": {
+      "samples": 4880,
+      "baseline_mae": 555502.3426229508,
+      "learned_mae": 499066.4618852459
+    },
+    "4": {
+      "samples": 4255,
+      "baseline_mae": 541124.5414806111,
+      "learned_mae": 473200.98707403056
+    },
+    "5": {
+      "samples": 2187,
+      "baseline_mae": 527003.9323273891,
+      "learned_mae": 458894.0434385002
+    }
+  },
+  "seed": 1210,
+  "train_matches": 100000,
+  "train_rows": 425484,
+  "strategies": [
+    "estimate",
+    "estimate",
+    "estimate",
+    "fixed"
+  ]
+}

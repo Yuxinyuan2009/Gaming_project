@@ -7,33 +7,56 @@ from pathlib import Path
 from random import Random
 from statistics import fmean, stdev
 
-from train_value import PRESET, ROOT, BattleConfig, WarehouseFactory, play, scenarios, summarize
+from train_value import PRESET, ROOT, BattleConfig, WarehouseFactory, draw_case, play_case, scenarios, summarize
 from bots.bid_policy import (AGGREGATE_PARAMETERS, BASE_PARAMETERS, PARAMETERS, policy,
                              valuation_fingerprint)
 from bots.learned import CHECKPOINT, estimator
+from workers import TrainingPool
 
 
-def trials(factory, cases, predict, weights=None):
-    bid_policy = policy(weights) if weights is not None else None
+def trial_block(factory, cases, model, candidates, scores_only):
+    predict = estimator(model)
+    policies = [policy(weights) if any(weights) else None for weights in candidates]
+    totals = [0] * len(candidates)
+    results = [[] for _ in candidates]
 
     def value(observation, baseline, _actual):
         return predict(observation, baseline)
 
-    return [play(factory, config, scenario, value, bid_policy=bid_policy, seat=seat)
-            for config, scenario, seat in cases]
+    for config, scenario, seat in cases:
+        case = draw_case(factory, config, scenario)
+        state = case.rng.getstate()
+        for index, bid_policy in enumerate(policies):
+            if index:
+                case.rng.setstate(state)
+            result = play_case(factory, config, case, value, bid_policy=bid_policy, seat=seat)
+            if scores_only:
+                totals[index] += result["net"][0]
+            else:
+                results[index].append(result)
+    return totals if scores_only else results
 
 
-def score(results):
-    return fmean(result["net"][0] for result in results)
+def run_trials(pool, cases, model, candidates, *, scores_only=False):
+    candidates = tuple(dict.fromkeys(candidates))
+    size = min(128, max(8, (len(cases) + pool.workers - 1) // (2 * pool.workers)))
+    results = [0] * len(candidates) if scores_only else [[] for _ in candidates]
+    for part in pool.blocks(trial_block, cases, model, candidates, scores_only, size=size):
+        for index, values in enumerate(part):
+            if scores_only:
+                results[index] += values
+            else:
+                results[index].extend(values)
+    if scores_only:
+        return {weights: float(total) / len(cases) for weights, total in zip(candidates, results)}
+    return dict(zip(candidates, results))
 
 
-def search(factory, lineups, predict, train_rng, search_rng, validation_cases, args, start):
+def search(pool, lineups, model, train_rng, search_rng, validation_cases, args, start):
     original = (0.0,) * len(PARAMETERS)
-    validation_baseline = score(trials(factory, validation_cases, predict))
-    validation_scores = {original: validation_baseline}
-    if start != original:
-        validation_scores[start] = score(trials(factory, validation_cases, predict, start))
     anchors = list(dict.fromkeys((original, start)))
+    validation_scores = run_trials(pool, validation_cases, model, anchors, scores_only=True)
+    validation_baseline = validation_scores[original]
     parents = anchors[:]
     selected = max(anchors, key=validation_scores.__getitem__)
     selected_generation = 0
@@ -61,14 +84,13 @@ def search(factory, lineups, predict, train_rng, search_rng, validation_cases, a
                 population.append(tuple(child))
             else:
                 population.append(tuple(weight + search_rng.gauss(0, noise) for weight in parent))
-        ranked = sorted(
-            ((score(trials(factory, cases, predict, weights)), weights) for weights in population),
-            key=lambda candidate: candidate[0], reverse=True,
-        )
+        scores = run_trials(pool, cases, model, population, scores_only=True)
+        ranked = sorted(((scores[weights], weights) for weights in population),
+                        key=lambda candidate: candidate[0], reverse=True)
         shortlisted = [weights for _, weights in ranked if weights not in anchors][:max(1, args.population // 4)]
-        for weights in shortlisted:
-            if weights not in validation_scores:
-                validation_scores[weights] = score(trials(factory, validation_cases, predict, weights))
+        unseen = [weights for weights in shortlisted if weights not in validation_scores]
+        if unseen:
+            validation_scores.update(run_trials(pool, validation_cases, model, unseen, scores_only=True))
         champion = max([selected, *shortlisted], key=validation_scores.__getitem__)
         if validation_scores[champion] > validation_scores[selected]:
             selected = champion
@@ -76,6 +98,7 @@ def search(factory, lineups, predict, train_rng, search_rng, validation_cases, a
         parents = list(dict.fromkeys((*anchors, selected)))[:args.population - 1]
         history.append({
             "generation": generation + 1, "best_training_mean_net": ranked[0][0],
+            "train_matches": len(cases) * len(scores),
             "best_validation_mean_net": validation_scores[champion],
             "selected_original": champion == original,
         })
@@ -123,9 +146,11 @@ def main():
     parser.add_argument("--seed", type=int, default=8128)
     parser.add_argument("--generations", type=int, default=8)
     parser.add_argument("--population", type=int, default=10)
-    parser.add_argument("--train-matches", type=int, default=160, help="matches per candidate per generation")
+    parser.add_argument("--train-matches", type=int, default=1250,
+                        help="matches per candidate per generation (default: 100,000 total search matches)")
     parser.add_argument("--validation-matches", type=int, default=400)
     parser.add_argument("--test-matches", type=int, default=2000)
+    parser.add_argument("--workers", type=int, help="Python processes (default: auto, 1: serial)")
     args = parser.parse_args()
     if (args.generations < 1 or min(args.train_matches, args.validation_matches, args.test_matches) < 3
             or args.population < 3 or not 0 <= args.seed < 2**32):
@@ -134,6 +159,8 @@ def main():
         parser.error("--opponent-only requires --start-policy")
     if args.trajectory_only and (args.start_policy or args.opponent_only):
         parser.error("--trajectory-only starts from the hand-written bid rule; use --benchmark-policy for comparisons")
+    if args.workers is not None and not 1 <= args.workers <= 60:
+        parser.error("--workers must be between 1 and 60")
 
     checkpoint = args.model.read_bytes()
     fingerprint = valuation_fingerprint(args.model)
@@ -145,7 +172,8 @@ def main():
         benchmark = load_policy(args.benchmark_policy, fingerprint) if args.benchmark_policy else None
     except ValueError as error:
         parser.error(str(error))
-    predict = estimator(json.loads(checkpoint))
+    model = json.loads(checkpoint)
+    estimator(model)
     factory = WarehouseFactory()
     modes = [
         ("estimate", "estimate", "fixed", "fixed"),
@@ -162,16 +190,17 @@ def main():
     training, validation, testing, search_rng = (Random(seeds.getrandbits(64)) for _ in range(4))
 
     validation_cases = list(make_cases(lineups, validation, args.validation_matches, swap=args.trajectory_only))
-    weights, selected, validation_scores, history = search(
-        factory, lineups, predict, training, search_rng, validation_cases, args, start
-    )
-
-    test_cases = list(make_cases(lineups, testing, args.test_matches, swap=args.trajectory_only))
-    baseline = trials(factory, test_cases, predict)
-    incumbent = trials(factory, test_cases, predict, start) if start != original else baseline
-    learned = baseline if weights == original else (
-        incumbent if weights == start else trials(factory, test_cases, predict, weights)
-    )
+    workload = max(args.train_matches * args.population, args.validation_matches, args.test_matches)
+    with TrainingPool(factory, args.workers, workload) as pool:
+        weights, selected, validation_scores, history = search(
+            pool, lineups, model, training, search_rng, validation_cases, args, start
+        )
+        test_cases = list(make_cases(lineups, testing, args.test_matches, swap=args.trajectory_only))
+        candidates = [original, start, weights]
+        if benchmark is not None:
+            candidates.append(benchmark)
+        tested = run_trials(pool, test_cases, model, candidates)
+    baseline, incumbent, learned = tested[original], tested[start], tested[weights]
     test = paired_report(baseline, learned)
     def by_lineup(before, after):
         return [
@@ -191,6 +220,7 @@ def main():
                   "lower_test_profit" if ci[1] < 0 else "inconclusive")
     report = {
         "seed": args.seed, "population": args.population, "train_matches_per_candidate": args.train_matches,
+        "train_matches_total": sum(generation["train_matches"] for generation in history),
         "opponent_only": args.opponent_only, "trajectory_only": args.trajectory_only,
         "validation_matches": args.validation_matches,
         "validation_baseline_mean_net": validation_scores[original],
@@ -207,7 +237,7 @@ def main():
             "promote_candidate": weights != start and ci[0] > 0 and against_start["approx_95pct_ci"][0] > 0,
         }
     if benchmark is not None:
-        benchmark_results = trials(factory, test_cases, predict, benchmark)
+        benchmark_results = tested[benchmark]
         report["benchmark_policy"] = {
             "path": str(args.benchmark_policy),
             "against_original": paired_report(baseline, benchmark_results),

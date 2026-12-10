@@ -1,6 +1,8 @@
 """Batch battle configuration and loadout distributions."""
 
 from dataclasses import dataclass
+from functools import cached_property
+from itertools import accumulate
 from math import isclose
 from secrets import randbits
 
@@ -25,8 +27,12 @@ class Distribution:
     choices: tuple
     weights: tuple
 
+    @cached_property
+    def cumulative_weights(self):
+        return tuple(accumulate(self.weights))
+
     def draw(self, rng):
-        return rng.choices(self.choices, self.weights)[0]
+        return rng.choices(self.choices, cum_weights=self.cumulative_weights)[0]
 
 
 def distribution(data, preset, label):

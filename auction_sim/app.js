@@ -26,6 +26,7 @@ let catalogWeight = 0;
 let inFlight = false, polling = false, revision = 0;
 let referenceView = "packs", clueFilter = "all", selectedClue = null;
 let selectedTool = null;
+let boardDrag = null;
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -128,6 +129,8 @@ function render(next) {
   get("leave").hidden = !state;
   get("room-label").textContent = state ? "房间 " + state.code : "";
   if (!old || !state || old.code !== state.code || old.match !== state.match || state.waiting) {
+    clearBoardDrag();
+    get("selection-status").hidden = true;
     selectedClue = null;
     clueFilter = "all";
     get("candidate-dialog").close();
@@ -350,7 +353,8 @@ function clueFocus(target) {
 }
 
 function clueTile(item, target, scope) {
-  const tile = {x: item.x, y: item.y, public_fields: [], private_fields: []};
+  const tile = {x: target.x, y: target.y, key: item.key, quality_marker: target.quality_marker,
+    public_fields: [], private_fields: []};
   for (const field of target.fields) {
     for (const property of TILE_PROPERTIES[field]) tile[property] = item[property];
   }
@@ -360,13 +364,12 @@ function clueTile(item, target, scope) {
 
 function categoryScans(clues) {
   return clues.filter(clue => clue.scanned_category).map(clue => ({
-    id: clue.id, category: clue.scanned_category, positions: new Set(clue.targets.map(anchor)),
+    id: clue.id, category: clue.scanned_category, keys: new Set(clue.targets.map(target => target.key)),
   }));
 }
 
 function excludedCategories(item, scans) {
-  const position = anchor(item);
-  return new Set(scans.filter(scan => !scan.positions.has(position)).map(scan => scan.category));
+  return new Set(scans.filter(scan => !scan.keys.has(item.key)).map(scan => scan.category));
 }
 
 function renderBoard() {
@@ -376,10 +379,10 @@ function renderBoard() {
   get("known-value").textContent = fmt(total);
   const clue = state.clues.find(clue => clue.id === selectedClue);
   const historicalScans = clue ? scans.filter(scan => scan.id <= clue.id) : scans;
-  const targets = new Map(clue?.targets.map(target => [anchor(target), target]) || []);
+  const targets = new Map(clue?.targets.map(target => [target.key, target]) || []);
   const preview = new Map(state.visible.flatMap(item => {
-    const position = anchor(item);
-    return targets.has(position) ? [[position, clueTile(item, targets.get(position), clue.scope)]] : [];
+    const target = targets.get(item.key);
+    return target ? [[item.key, clueTile(item, target, clue.scope)]] : [];
   }));
   get("board-note").hidden = !clue;
   if (clue) {
@@ -397,16 +400,15 @@ function renderBoard() {
   }
   get("grid").classList.toggle("highlighting", Boolean(clue));
   get("grid").replaceChildren(...state.visible.map(known => {
-    const position = anchor(known);
-    const target = targets.get(position);
-    const item = preview.get(position) || known;
+    const target = targets.get(known.key);
+    const item = preview.get(known.key) || known;
     const identified = byItem.get(item.id);
     const label = identified?.name || [item.quality && QUALITY[item.quality], item.category,
       item.value !== undefined && fmt(item.value)].filter(Boolean).join(" · ");
     const tile = node("button", undefined, "tile" + (item.quality ? " rarity-" + item.quality : "") + (item.w ? "" : " partial"));
     tile.dataset.position = anchor(item);
-    tile.style.gridColumn = (item.x + 1) + " / span " + (item.w || 1);
-    tile.style.gridRow = (item.y + 1) + " / span " + (item.h || 1);
+    tile.dataset.key = item.key;
+    placeOnGrid(tile, item);
     if (identified?.art) {
       tile.classList.add("illustrated");
       tile.append(artwork(identified.art));
@@ -425,11 +427,95 @@ function renderBoard() {
     }
     tile.setAttribute("aria-label", ["第 " + (item.y + 1) + " 行第 " + (item.x + 1) + " 列", label || "轮廓", dimensions].filter(Boolean).join(" · "));
     tile.onclick = () => {
+      get("selection-status").hidden = true;
       const excluded = excludedCategories(item, target ? historicalScans : scans);
       openCandidates(item, target ? preview.values() : state.visible, Boolean(target), excluded);
     };
     return tile;
   }));
+  if (boardDrag?.rectangle) get("grid").append(boardDrag.overlay);
+}
+
+function placeOnGrid(element, {x, y, w = 1, h = 1}) {
+  element.style.gridColumn = (x + 1) + " / span " + w;
+  element.style.gridRow = (y + 1) + " / span " + h;
+}
+
+function boardCell(event) {
+  const bounds = get("grid").getBoundingClientRect();
+  const viewport = get("grid-scroll").getBoundingClientRect();
+  const x = Math.min(event.clientX, viewport.right - 1) - bounds.left;
+  const y = Math.min(event.clientY, viewport.bottom - 1) - bounds.top;
+  return {x: Math.max(0, Math.min(9, Math.floor(x * 10 / bounds.width))),
+    y: Math.max(0, Math.min(24, Math.floor(y * 25 / bounds.height)))};
+}
+
+function clearBoardDrag() {
+  if (!boardDrag) return;
+  const {pointerId, overlay} = boardDrag;
+  boardDrag = null;
+  overlay.remove();
+  if (get("grid").hasPointerCapture(pointerId)) get("grid").releasePointerCapture(pointerId);
+}
+
+function selectedCandidates(rectangle) {
+  const intersecting = state.visible.filter(item => overlaps(rectangle, item));
+  if (intersecting.length > 1) return false;
+  const known = intersecting[0];
+  // An outline must match the entire selection. A point must lie within it.
+  if (known && !known.quality_marker && (known.x !== rectangle.x || known.y !== rectangle.y)) return false;
+  if (known?.w && (known.w !== rectangle.w || known.h !== rectangle.h)) return false;
+  const clue = {...known, ...rectangle, quality_marker: false,
+    public_fields: known?.public_fields || [], private_fields: known?.private_fields || []};
+  const excluded = excludedCategories(clue, categoryScans(state.clues));
+  return openCandidates(clue, state.visible, false, excluded, true);
+}
+
+get("grid").addEventListener("pointerdown", event => {
+  if (event.pointerType !== "mouse" || event.button !== 0 || !state || state.waiting || state.result) return;
+  clearBoardDrag();
+  const overlay = node("div", undefined, "board-selection");
+  overlay.setAttribute("aria-hidden", "true");
+  boardDrag = {pointerId: event.pointerId, first: boardCell(event), clientX: event.clientX,
+    clientY: event.clientY, overlay};
+});
+
+get("grid").addEventListener("pointermove", event => {
+  if (boardDrag?.pointerId !== event.pointerId) return;
+  if (!(event.buttons & 1)) {
+    clearBoardDrag();
+    return;
+  }
+  const {first, clientX, clientY, overlay} = boardDrag;
+  const last = boardCell(event);
+  if (!boardDrag.rectangle) {
+    const nearStart = Math.hypot(event.clientX - clientX, event.clientY - clientY) < 6;
+    if (nearStart && first.x === last.x && first.y === last.y) return;
+    get("grid").setPointerCapture(event.pointerId);
+    get("selection-status").hidden = true;
+    if (selectedClue !== null) selectClue(null);
+  }
+  const rectangle = {x: Math.min(first.x, last.x), y: Math.min(first.y, last.y),
+    w: Math.abs(first.x - last.x) + 1, h: Math.abs(first.y - last.y) + 1};
+  boardDrag.rectangle = rectangle;
+  placeOnGrid(overlay, rectangle);
+  if (!overlay.isConnected) get("grid").append(overlay);
+});
+
+get("grid").addEventListener("pointerup", event => {
+  if (boardDrag?.pointerId !== event.pointerId) return;
+  const {rectangle} = boardDrag;
+  clearBoardDrag();
+  if (!rectangle || state?.result) return;
+  if (!selectedCandidates(rectangle)) {
+    const status = get("selection-status");
+    status.textContent = "框选区域与当前情报不符，找不到能单独占据该矩形的藏品。";
+    status.hidden = false;
+  }
+});
+
+for (const event of ["pointercancel", "lostpointercapture"]) {
+  get("grid").addEventListener(event, clearBoardDrag);
 }
 
 function renderHistory(ended) {
@@ -494,10 +580,20 @@ function matchesCandidate(item, clue, layout, excluded) {
     && (clue.w === undefined || item.w === clue.w && item.h === clue.h)
     && (clue.category === undefined || item.category === clue.category)
     && (clue.value === undefined || item.value === clue.value);
-  if (!sameAttributes || clue.x + item.w > 10 || clue.y + item.h > 25) return false;
-  return !layout.some(other => (other.x !== clue.x || other.y !== clue.y)
-    && clue.x < other.x + (other.w || 1) && other.x < clue.x + item.w
-    && clue.y < other.y + (other.h || 1) && other.y < clue.y + item.h);
+  if (!sameAttributes) return false;
+  const minX = clue.quality_marker ? Math.max(0, clue.x - item.w + 1) : clue.x;
+  const minY = clue.quality_marker ? Math.max(0, clue.y - item.h + 1) : clue.y;
+  for (let y = minY; y <= Math.min(clue.y, 25 - item.h); y++) {
+    for (let x = minX; x <= Math.min(clue.x, 10 - item.w); x++) {
+      if (!layout.some(other => other.key !== clue.key && overlaps({x, y, w: item.w, h: item.h}, other))) return true;
+    }
+  }
+  return false;
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + (b.w || 1) && b.x < a.x + (a.w || 1)
+    && a.y < b.y + (b.h || 1) && b.y < a.y + (a.h || 1);
 }
 
 function minimumKnownPrice(item, layout, excluded) {
@@ -555,9 +651,10 @@ function itemCard(item, candidateWeight) {
   return card;
 }
 
-function openCandidates(clue, knownTiles, previewing, excluded) {
+function openCandidates(clue, knownTiles, previewing, excluded, requireMatch = false) {
   const layout = Array.from(knownTiles);
   const possible = catalog.filter(item => matchesCandidate(item, clue, layout, excluded));
+  if (requireMatch && !possible.length) return false;
   const candidateWeight = possible.reduce((sum, item) => sum + item.weight, 0);
   get("candidate-title").textContent = byItem.get(clue.id)?.name || "候选藏品";
   const properties = [clue.quality && QUALITY[clue.quality] + "品",
@@ -576,6 +673,7 @@ function openCandidates(clue, knownTiles, previewing, excluded) {
   const dialog = get("candidate-dialog");
   dialog.showModal();
   dialog.scrollTop = 0;
+  return true;
 }
 
 function optionList(select, entries) {
