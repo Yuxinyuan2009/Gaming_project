@@ -2,13 +2,39 @@
 
 四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。
 
+## 批量自我对弈
+
+在仓库根目录运行以下命令。首次创建环境会用 g++ 或 clang++ 自动编译 C++20 扩展，需要 Python 开发头文件。编译缓存位于 `auction_sim/build/`。网页试玩无需安装这些训练依赖。
+
+```bash
+python -m pip install numpy pybind11 torch
+python -m unittest auction_engine.test_batch
+python -m unittest discover -s auction_sim
+python bot_training/self_play.py --envs 256 --steps 16 --updates 3 --seed 42
+```
+
+训练时四个席位共享一套 GRU Actor-Critic 参数，各自保存记忆。模型用两个输出层分别选择仪器和报价，另一个输出层预测净收益。报价可选弃权或 32 档金额。每局结算时将各席净收益除以一百万作为奖励，随后清空该局记忆。PyTorch 检测到 CUDA 时自动使用 GPU，也可指定 `--device cpu`。
+
+`--envs` 是并行房间数，`--steps` 是每次更新前推进的决策阶段数。常规轮分仪器和竞价两个阶段。输出的 `completed` 是累计结算局数，`loss` 用于观察训练过程，对战强弱需要另外评测。每次运行从头训练，默认覆盖 `auction_sim/build/self-play/model.pt`，用 `--output` 区分实验。
+
+| 代码 | 职责 |
+| --- | --- |
+| `auction_engine/auction.h`、`battle_rng.h` | C++ 生成货仓、执行技能和仪器、更新可见信息、推进竞价并结算 |
+| `auction_engine/bindings.cpp`、`__init__.py` | 通过 pybind11 提供批量 NumPy 接口，读取现有图鉴和规则配置 |
+| `bot_training/self_play.py` | PyTorch 批量推理、自我对弈、梯度更新和模型保存 |
+| `auction_sim/bots/base.py`、`controllers.py` | 定义单席动作，装配网页及原有批跑使用的 Bot |
+
+用 `env = AuctionEnvironment(n)` 创建原生环境，执行 `obs = env.reset(seed)` 初始化。每次调用 `obs, rewards, done = env.step(actions)`。观测为 `float32[n, 4, 74]`，包括阶段、角色、仪器、公开报价历史和可见藏品汇总，暂未编码逐件位置和完整棋盘。动作是连续的 `int64[n, 4]` 数组，0 表示跳过仪器或弃权，仪器编号从 1 起，竞价直接填金额。结算时 `rewards[n, 4]` 返回原始净收益，`done[n]` 标记已自动开新局的房间。
+
+网页房间和原有四 Bot 对战继续使用 Python 规则。可用 `Auction(..., controllers={0: bot})` 为第 0 席指定控制器，该席需标记为 Bot。实现 `action, memory = bot.act(observation, memory)`，初始记忆为 `None`。按 `observation["phase"]` 返回 `UseInstrument(slot)` 或 `SkipInstrument()`、`Bid(amount)` 或 `Pass()`。单席接口的仪器槽沿用网页从 0 开始的编号。批量模型使用张量接口，保存的权重不会自动加入网页列表。
+
 ## Bot 代码位置
 
 **初始手写 Bot**
 
 - `auction_sim/bots/valuation.py`：手写估值和手写出价规则（`BotStrategy.estimate`、`bid_from_estimate`）。
 - `auction_sim/bots/fixed_bid.py`：固定轮转 Bot。
-- `auction_sim/game.py`：按房间或对战配置创建对应的 Bot。
+- `auction_sim/bots/controllers.py` 按房间或对战配置创建对应的 Bot。
 
 **训练版 Bot**
 
@@ -16,7 +42,7 @@
   - `auction_sim/bots/learned.py`：加载训练估值模型并修正手写估价。
   - `auction_sim/bots/bid_policy.py`：加载训练出价策略并调整报价。
   - `auction_sim/bots/__init__.py`：`LEARNED_VERSIONS` / `BOT_MODES`，登记所有可选训练版。
-  - `auction_sim/game.py`：为训练版席位挂载估值和出价。
+  - `auction_sim/bots/controllers.py` 为训练版席位挂载估值和出价。
 - 模型文件：`auction_sim/bots/learned_value*.json`、`auction_sim/bots/learned_bid*.json`。
 - 训练脚本：
   - `bot_training/train_value.py`：训练估值修正。
@@ -41,15 +67,7 @@ python bot_training/train_value.py --train-matches 100000 --test-matches 5000 --
 - `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
 - `report.json` 记录按轮估价误差、局均净收益、拍得率和拍得后的出价超值比例。
 
-网页房间和 **4 Bot 对战** 可以选择多个训练版。各版的估价、出价和实验说明见[Bot 版本说明](auction_sim/README.md#bot-版本说明)。
-
-- **10 万局估值 + 出价**：`bots/learned_value_100k.json` + `bots/learned_bid_100k.json`。也可单独选择 10 万局估值配手写出价。
-- **训练版估值竞价（默认组合 · v2 估值 + v4 出价）**：`bots/learned_value.json` + `bots/learned_bid.json`，当前对应 `training-v2/model.json` + `bid-training-v4/policy.json`。
-- **v2 估值 + 手写竞价**：`bots/learned_value_v2.json`。
-- **v1 估值 + 手写竞价**：`bots/learned_value_v1.json`。
-- **v2 估值 + 各版训练出价**：`bots/learned_bid_v1.json` 到 `learned_bid_v5.json`，以及 `learned_bid_opponent.json`、`learned_bid_trajectory.json`。
-
-每个版本的估值和出价文件都在 `auction_sim/bots/`。想试用自己训练的模型时，把 `model.json` 和对应的 `policy.json` 复制进去，并在 `bots/__init__.py` 的 `LEARNED_VERSIONS` 里登记。
+网页房间和 **4 Bot 对战** 提供手写估值竞价、10 万局估值配训练出价、10 万局估值配手写竞价。网页选项由 `auction_sim/bots/__init__.py` 中的 `WEB_MODES` 控制。两个训练版共用 `learned_value_100k.json`，训练出价使用 `learned_bid_100k.json`。各版介绍见[Bot 版本说明](auction_sim/README.md#bot-版本说明)。
 
 出价文件记录了训练时冻结的估值模型指纹。校验会忽略 LF/CRLF 差异；如果估值模型和出价策略仍然不匹配，网页会记录警告并回退到手写出价，房间不会因为单个模型文件损坏而无法开局。更换估值模型后，仍应让 `train_bid.py` 用新模型重新训练出价策略。
 

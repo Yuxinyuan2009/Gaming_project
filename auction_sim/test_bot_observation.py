@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from battle import BattleConfig, BattleJob, simulate_battle
 from battle.parallel import BLOCK_SIZE, simulate_parallel
+from bots.base import Bid, SkipInstrument
 from game import Auction, Seat
 from warehouse import Item, Placed, WarehouseFactory
 
@@ -24,6 +25,30 @@ class BotObservationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.factory = WarehouseFactory()
+
+    def test_custom_controller_memory_and_private_views(self):
+        calls = []
+
+        class Controller:
+            def act(self, view, memory):
+                calls.append((view["you"], view["phase"], memory))
+                if view["history"]:
+                    view["history"][0]["bids"][0] = 99
+                action = SkipInstrument() if view["phase"] == "instrument" else Bid(1)
+                return action, (memory or 0) + 1
+
+        bot = Controller()
+        rng = Random(12)
+        for _ in range(2):
+            calls.clear()
+            seats = [Seat(str(i), "counter", bot=i < 2) for i in range(4)]
+            game = Auction(self.factory.draw(rng)[1], seats, rng, controllers={0: bot, 1: bot})
+            self.assertEqual(calls, [(0, "instrument", None), (0, "bid", 1),
+                                     (1, "instrument", None), (1, "bid", 1)])
+            game.bid(2, 1)
+            game.bid(3, 1)
+            self.assertEqual(game.history[0]["bids"][0], 1)
+            self.assertEqual(game.memories, {0: 4, 1: 4})
 
     def test_revealed_fields_and_view_cache(self):
         item = Item("L001", "red", "tech", 5121024, 2, 1)

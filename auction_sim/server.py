@@ -15,8 +15,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from battle import BattleConfig, BattleJob, KIT_PRESET, ROLE_PRESET
-from battle.config import BATTLE_MODES
-from bots import BOT_MODES, LEARNED_VERSIONS, default_bot_modes
+from bots import LEARNED_VERSIONS, WEB_MODES
 from bots.bid_policy import safe_bid_policy
 from bots.learned import safe_estimator
 from effects import CATEGORY, PACKS, ROLES, instrument_info
@@ -67,7 +66,10 @@ class AuctionServer(ThreadingHTTPServer):
         self.factory = WarehouseFactory()
         # Load every deployable training checkpoint now, so a broken or
         # mismatched file is reported at startup and never blocks Ready.
-        for version in LEARNED_VERSIONS.values():
+        for mode in WEB_MODES:
+            if mode not in LEARNED_VERSIONS:
+                continue
+            version = LEARNED_VERSIONS[mode]
             safe_estimator(version.value)
             if version.bid:
                 safe_bid_policy(version.bid, version.value)
@@ -204,12 +206,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send(204, "image/x-icon", b"")
             return
         if path == "/api/options":
+            modes = [{"id": key, "name": name, "detail": detail}
+                     for key, (name, detail) in WEB_MODES.items()]
             self.respond({"roles": [{"id": key, "name": name, "skill": skill, "detail": detail}
                                     for key, (name, skill, detail) in ROLES.items()],
-                          "bot_modes": [{"id": key, "name": name, "detail": detail}
-                                        for key, (name, detail) in BOT_MODES.items()],
-                          "battle_modes": [{"id": key, "name": name, "detail": detail}
-                                           for key, (name, detail) in BATTLE_MODES.items()],
+                          "bot_modes": modes, "battle_modes": modes,
                           "battle_presets": {"role": ROLE_PRESET, "kit": KIT_PRESET},
                           "packs": [{"id": key, "name": name, "fee": sum(t[-1] for t in tools),
                                      "tools": [{**instrument_info(t), "art": self.server.instrument_art.get(t[0])}
@@ -249,7 +250,10 @@ class Handler(BaseHTTPRequestHandler):
             parts = urlsplit(self.path).path.strip("/").split("/")
             data = self.body()
             if parts == ["api", "bot-battles"]:
-                snapshot = self.server.start_battle(BattleConfig.parse(data))
+                config = BattleConfig.parse(data)
+                if any(bot.strategy not in WEB_MODES for bot in config.bots):
+                    raise ValueError("请选择网页提供的 Bot 策略。")
+                snapshot = self.server.start_battle(config)
             elif len(parts) == 4 and parts[:2] == ["api", "bot-battles"] and parts[3] == "cancel":
                 job = self.server.battle(parts[2])
                 if job is None:

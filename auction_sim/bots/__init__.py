@@ -81,5 +81,8 @@ BOT_MODES = {
 }
 
 
+WEB_MODES = {key: BOT_MODES[key] for key in ("estimate", "learned-100k", "learned-100k-value")}
+
+
 def default_bot_modes(count):
     return ["estimate" if offset == 0 else "fixed" for offset in range(count)]

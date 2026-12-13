@@ -1,16 +1,13 @@
 """Four-seat sealed-bid auction with per-seat observations."""
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from operator import itemgetter
 from random import Random
 
-from bots import BOT_MODES, LEARNED_VERSIONS, default_bot_modes
-from bots.bid_policy import safe_bid_policy
-from bots.fixed_bid import FixedBidStrategy
-from bots.learned import safe_estimator
-from bots.valuation import BotStrategy
+from bots.base import Bid, Pass, SkipInstrument, UseInstrument
+from bots.controllers import build_controllers
 from effects import CATEGORY, FULL, PACKS, ROLES, clue_units, instrument, instrument_info, public_clue, role_clue
-from warehouse import WarehouseFactory
 
 ENTRY_FEE = 20_000
 MAX_BID = 1_000_000_000
@@ -43,14 +40,14 @@ class Seat:
 
 class Auction:
     def __init__(self, warehouse, players, rng: Random, factory=None, bot_modes=None, *,
-                 bid_estimators=None, bid_policies=None, record_clues=True):
+                 bid_estimators=None, bid_policies=None, record_clues=True, controllers=None):
         if len(players) != 4 or not warehouse:
             raise ValueError("对局需要四个席位和一个有藏品的货仓。")
         self.lot = warehouse
         self.players = players
         self.rng = rng
-        self.record_clues = record_clues
-        self.track_evidence = record_clues or any(seat.role == "observer" for seat in players)
+        self.record_clues = record_clues or bool(controllers)
+        self.track_evidence = self.record_clues or any(seat.role == "observer" for seat in players)
         self.ids = list(range(len(warehouse)))
         self.round = 1
         self.public_knowledge = {}
@@ -62,29 +59,32 @@ class Auction:
         self.recent_bot_bids = ()
         self.result = None
         bot_seats = [i for i, seat in enumerate(players) if seat.bot]
-        modes = default_bot_modes(len(bot_seats)) if bot_modes is None else bot_modes
-        if len(modes) != len(bot_seats) or any(mode not in BOT_MODES for mode in modes):
-            raise ValueError("Bot 策略与席位不匹配。")
-        valuing_modes = ("estimate", *LEARNED_VERSIONS)
-        if any(mode in valuing_modes for mode in modes) and factory is None:
-            factory = WarehouseFactory()
-        bid_estimators = {} if bid_estimators is None else dict(bid_estimators)
-        bid_policies = {} if bid_policies is None else dict(bid_policies)
-        learned = [(index, mode) for index, mode in zip(bot_seats, modes) if mode in LEARNED_VERSIONS]
-        for index, mode in learned:
-            version = LEARNED_VERSIONS[mode]
-            predict = bid_estimators.get(index)
-            if predict is None:
-                predict = safe_estimator(version.value)
-                bid_estimators[index] = predict
-            if predict is not None and version.bid:
-                bid_policies.setdefault(index, safe_bid_policy(version.bid, version.value))
-        self.bot_strategies = {
-            index: BotStrategy(factory, bid_estimator=bid_estimators.get(index), bid_policy=bid_policies.get(index))
-            if mode in valuing_modes else FixedBidStrategy(offset)
-            for offset, (index, mode) in enumerate(zip(bot_seats, modes))
-        }
+        self.controllers = build_controllers(bot_seats, bot_modes, factory, rng,
+                                             bid_estimators, bid_policies, controllers or {})
+        self.custom_seats = set(controllers or {})
+        self.memories = dict.fromkeys(bot_seats)
         self.open_round()
+
+    def decide(self, index, phase):
+        if index in self.custom_seats:
+            view = deepcopy(self.observation(index))
+            view["tool_slots"] = tuple(tool["slot"] for tool in view["tools"] if tool["enabled"])
+        else:
+            view = self.bot_observation(index, self.controllers[index].values_items)
+        view.update(phase=phase, kit=self.players[index].kit, max_bid=MAX_BID)
+        action, memory = self.controllers[index].act(view, self.memories[index])
+        if phase == "instrument":
+            if isinstance(action, UseInstrument):
+                self.use_instrument(index, action.slot)
+            elif not isinstance(action, SkipInstrument):
+                raise ValueError("仪器阶段需要使用或跳过仪器。")
+        elif isinstance(action, Pass):
+            self.pending[index] = 0
+        elif isinstance(action, Bid) and type(action.amount) is int and self.minimum(index) <= action.amount <= MAX_BID:
+            self.pending[index] = action.amount
+        else:
+            raise ValueError("竞价阶段需要合法报价或弃权。")
+        self.memories[index] = memory
 
     def open_round(self):
         if self.round in (1, 3):
@@ -96,26 +96,11 @@ class Auction:
             for i, seat in enumerate(self.players):
                 if seat.active:
                     role_clue(self, i, snapshot)
-        for i, strategy in self.bot_strategies.items():
-            if self.ready(i):
-                values_items = isinstance(strategy, BotStrategy)
-                observation = self.bot_observation(i, values_items)
-                if values_items:
-                    baseline = strategy.estimate(observation)
-                    slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng, baseline=baseline)
-                else:
-                    slot = strategy.choose_instrument(observation, self.players[i].kit, self.rng)
-                if slot is not None:
-                    self.use_instrument(i, slot)
-                    if values_items:
-                        updated = self.bot_observation(i, True)
-                        if (updated["visible"] is not observation["visible"]
-                                or updated.get("lot_count") != observation.get("lot_count")
-                                or updated.get("lot_area") != observation.get("lot_area")):
-                            baseline = strategy.estimate(updated)
-                        observation = updated
-                self.pending[i] = (strategy.choose_bid(observation, MAX_BID, self.rng, baseline=baseline)
-                                   if values_items else strategy.choose_bid(observation, MAX_BID, self.rng))
+        for index in self.controllers:
+            if self.ready(index):
+                if self.round <= 5:
+                    self.decide(index, "instrument")
+                self.decide(index, "bid")
 
     def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None, scanned_category=None,
              lot_count=None, lot_area=None):
@@ -263,8 +248,8 @@ class Auction:
         if not values_items:
             return observation
         if seat.changed_tiles:
-            strategy = self.bot_strategies.get(index)
-            measure = strategy.measure_clue if isinstance(strategy, BotStrategy) else None
+            controller = self.controllers.get(index)
+            measure = getattr(controller, "measure_clue", None)
             for i in seat.changed_tiles:
                 fields = seat.knowledge[i]
                 position = self.clue_position(i, fields)
@@ -275,7 +260,7 @@ class Auction:
             tiles = sorted(seat.bot_tiles.values(), key=itemgetter(0))
             seat.bot_visible = tuple(entry[1] for entry in tiles)
             if measure:
-                seat.bot_facts = strategy.summarize_clues(entry[2] for entry in tiles)
+                seat.bot_facts = controller.summarize_clues(entry[2] for entry in tiles)
         observation.update(you=index, visible=seat.bot_visible, lot_count=seat.lot_count, lot_area=seat.lot_area,
                            history=self.recent_bot_bids, facts=seat.bot_facts)
         return observation

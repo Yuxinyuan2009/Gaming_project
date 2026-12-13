@@ -9,7 +9,7 @@ from random import Random
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
-from bots import BOT_MODES, default_bot_modes
+from bots import WEB_MODES
 from effects import PACKS, ROLES
 from game import Auction, Seat
 
@@ -33,7 +33,7 @@ class Room:
     bot_modes: list = field(init=False)
 
     def __post_init__(self):
-        self.bot_modes = default_bot_modes(self.bot_count)
+        self.bot_modes = list(WEB_MODES)[:self.bot_count]
 
     def add(self, seat):
         if self.game is not None:
@@ -56,7 +56,7 @@ class Room:
             if not self.is_host(index):
                 raise ValueError("只有房主可以配置 Bot。")
             if (not isinstance(modes, list) or len(modes) != self.bot_count
-                    or any(not isinstance(mode, str) or mode not in BOT_MODES for mode in modes)):
+                    or any(not isinstance(mode, str) or mode not in WEB_MODES for mode in modes)):
                 raise ValueError("请选择有效的 Bot 策略。")
         if not ready:
             self.ready.discard(index)
