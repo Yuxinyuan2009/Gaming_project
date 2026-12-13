@@ -14,6 +14,7 @@ from threading import Lock, Thread, Timer
 from urllib.parse import urlsplit
 import webbrowser
 
+from arena.service import Arena
 from battle import BattleConfig, BattleJob, KIT_PRESET, ROLE_PRESET
 from bots import LEARNED_VERSIONS, WEB_MODES
 from bots.bid_policy import safe_bid_policy
@@ -32,6 +33,12 @@ CATALOG_LINKS = HERE / "catalog_links.json"
 REFERENCE_CATALOG = "https://ddangcalc.com/zh/items/"
 ART_DIR = HERE / "art"
 STATIC = {
+    "/arena.html": ("arena.html", "text/html; charset=utf-8"),
+    "/arena.css": ("arena.css", "text/css; charset=utf-8"),
+    "/arena.js": ("arena.js", "text/javascript; charset=utf-8"),
+    "/arena/MODELS.md": ("arena/MODELS.md", "text/plain; charset=utf-8"),
+    "/arena/TRANSFER.md": ("arena/TRANSFER.md", "text/plain; charset=utf-8"),
+    "/auction_engine/README.md": ("../auction_engine/README.md", "text/plain; charset=utf-8"),
     "/bot-battle": ("bot-battle.html", "text/html; charset=utf-8"),
     "/bot-battle.js": ("bot-battle.js", "text/javascript; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
@@ -91,6 +98,12 @@ class AuctionServer(ThreadingHTTPServer):
         self.rng = Random(seed)
         self.lock = Lock()
         super().__init__(address, Handler)
+        self.arena = Arena()
+
+    def server_close(self):
+        if hasattr(self, "arena"):
+            self.arena.close()
+        super().server_close()
 
     def server_bind(self):
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -102,7 +115,7 @@ class AuctionServer(ThreadingHTTPServer):
             code = "".join(choice(CODE_ALPHABET) for _ in range(5))
             if code not in self.rooms:
                 records_path = ROOM_RECORD_DIR / f"{code}-{token_urlsafe(8)}.json" if save_records else None
-                room = Room(code, bots, records_path=records_path)
+                room = Room(code, bots, records_path=records_path, arena_store=self.arena.store)
                 self.rooms[code] = room
                 return room
 
@@ -141,9 +154,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def body(self):
+    def body(self, limit=4096):
         length = int(self.headers.get("Content-Length", 0))
-        if not 0 < length <= 4096:
+        if not 0 < length <= limit:
             raise ValueError("无效请求体。")
         data = json.loads(self.rfile.read(length))
         if not isinstance(data, dict):
@@ -184,6 +197,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path.startswith("/api/arena/"):
+            self.server.arena.handle(self)
+            return
         if path == "/":
             self.send(200, "text/html; charset=utf-8", PAGE.read_bytes())
             return
@@ -206,8 +222,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send(204, "image/x-icon", b"")
             return
         if path == "/api/options":
+            available = {**WEB_MODES, **self.server.arena.store.options()}
             modes = [{"id": key, "name": name, "detail": detail}
-                     for key, (name, detail) in WEB_MODES.items()]
+                     for key, (name, detail) in available.items()]
             self.respond({"roles": [{"id": key, "name": name, "skill": skill, "detail": detail}
                                     for key, (name, skill, detail) in ROLES.items()],
                           "bot_modes": modes, "battle_modes": modes,
@@ -246,12 +263,15 @@ class Handler(BaseHTTPRequestHandler):
         self.respond({"error": "找不到页面。"}, 404)
 
     def do_POST(self):
+        if urlsplit(self.path).path.startswith("/api/arena/"):
+            self.server.arena.handle(self)
+            return
         try:
             parts = urlsplit(self.path).path.strip("/").split("/")
             data = self.body()
             if parts == ["api", "bot-battles"]:
-                config = BattleConfig.parse(data)
-                if any(bot.strategy not in WEB_MODES for bot in config.bots):
+                config = BattleConfig.parse(data, arena_store=self.server.arena.store)
+                if any(bot.strategy not in WEB_MODES and not bot.strategy.startswith("arena:") for bot in config.bots):
                     raise ValueError("请选择网页提供的 Bot 策略。")
                 snapshot = self.server.start_battle(config)
             elif len(parts) == 4 and parts[:2] == ["api", "bot-battles"] and parts[3] == "cancel":
@@ -339,6 +359,7 @@ def main():
         print(f"拍卖实验室已启动 {url}", flush=True)
         if args.host != "127.0.0.1":
             print(f"监听 {args.host}:{port}，局域网玩家可访问主机的局域网地址。", flush=True)
+            print(f"仅向可信组员提供竞技场管理口令（可运行模型代码） {server.arena.key}", flush=True)
         if args.open:
             opener = Timer(0.1, webbrowser.open, args=(url,))
             opener.daemon = True

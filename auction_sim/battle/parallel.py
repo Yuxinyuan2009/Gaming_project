@@ -31,6 +31,9 @@ def available_workers():
 
 
 def simulate_parallel(factory, config, *, stopped, progress, workers=None):
+    if config.arena_specs:
+        # Each spawned interpreter loads PyTorch and a full copy of every network.
+        return simulate_battle(factory, config, stopped=stopped, progress=progress)
     if workers is None:
         workers = min(available_workers(), max(1, config.matches // (2 * BLOCK_SIZE)))
     if workers <= 1 or stopped():

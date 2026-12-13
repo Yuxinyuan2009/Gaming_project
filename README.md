@@ -2,6 +2,25 @@
 
 四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。
 
+## 训练竞技场
+
+在仓库根目录运行 `python auction_sim/server.py --open`，从大厅进入「训练竞技场」。训练依赖 NumPy、PyTorch、pybind11、Python 开发头文件和 C++20 编译器。初次使用可先评估四个冻结的基准 Bot，上传本组的 `model.py` 后即可训练。模型直接输出合法报价，平台按同一模型的在拍席位合并输入。
+
+局域网启动使用 `python auction_sim/server.py --host 0.0.0.0`。管理主机从 `127.0.0.1` 进入。其他电脑在竞技场输入主机终端显示的管理口令。口令可通过 `AUCTION_ARENA_KEY` 配置。组员上传的 Python 会在主机上执行，仅给可信成员提供管理口令。
+
+| 使用场景 | 操作 |
+|---|---|
+| 接入新架构 | [模型协议与自定义训练](auction_sim/arena/MODELS.md) · [稀疏输入与动作](auction_engine/README.md) |
+| 全组合训练 | 打乱四人组合，每组进行 c 局再同步更新参赛模型。n 个 Bot 训练 k 轮，共 C(n,4) × c × k 局。 |
+| 随机匹配 | 每批共 c 局，结束时更新参赛模型。k 批共 c × k 局。连续局数从 1 到 c 可调，参与数填 0 使用整个池。 |
+| 单独强化 | 每批固定目标，随机抽三名陪练，仅目标更新。实验池训练时，正式池充当冻结陪练。 |
+| 评估与进化 | 按局均净收益减去两项加权惩罚排名。第一项为不同对手在场时的条件均值总体标准差，第二项为鲁棒性测试中目标的正收益降幅。评估期间冻结全部参数。 |
+| 鲁棒性 | 挑战者副本仅优化自己的净收益。快速模式比较训练前后，严格模式比较等训练量的普通副本和针对性副本。两次测验使用相同的独立测试种子与对手。 |
+| 回溯 | 从指定历史快照逐代单训，与当代最后一名幸存者在相同对手与测试种子下比局均净收益。达到门槛后晋级，失败后可从更早一代重试。 |
+| 换电脑 | [保存、通过 Git LFS 或 ZIP 移交和恢复任务](auction_sim/arena/TRANSFER.md) |
+
+训练进度写入 `auction_sim/build/arena/`，可通过 `AUCTION_ARENA_DIR` 更换目录。每个更新批次提交参数、优化器、进度和汇总计数。每约十万局记录累计和近期均值，暂停和结束时补点。每代保留进化前的权重快照。逐局数据在并行批次用完后释放。手动删除会清除该 Bot 的记录并保留模型编号计数，其他 Bot 已有的训练成果继续有效。
+
 ## 批量自我对弈
 
 在仓库根目录运行以下命令。首次创建环境会用 g++ 或 clang++ 自动编译 C++20 扩展，需要 Python 开发头文件。编译缓存位于 `auction_sim/build/`。网页试玩无需安装这些训练依赖。
@@ -13,7 +32,7 @@ python -m unittest discover -s auction_sim
 python bot_training/self_play.py --envs 256 --steps 16 --updates 3 --seed 42
 ```
 
-训练时四个席位共享一套 GRU Actor-Critic 参数，各自保存记忆。模型用两个输出层分别选择仪器和报价，另一个输出层预测净收益。报价可选弃权或 32 档金额。每局结算时将各席净收益除以一百万作为奖励，随后清空该局记忆。PyTorch 检测到 CUDA 时自动使用 GPU，也可指定 `--device cpu`。
+独立脚本 `bot_training/self_play.py` 的四个席位共享一套 GRU Actor-Critic 参数，各自保存记忆。该脚本的旧模型使用 32 档报价和弃权选项。每局结算时将各席净收益除以一百万作为奖励，随后清空该局记忆。PyTorch 检测到 CUDA 时自动使用 GPU，也可指定 `--device cpu`。
 
 `--envs` 是并行房间数，`--steps` 是每次更新前推进的决策阶段数。常规轮分仪器和竞价两个阶段。输出的 `completed` 是累计结算局数，`loss` 用于观察训练过程，对战强弱需要另外评测。每次运行从头训练，默认覆盖 `auction_sim/build/self-play/model.pt`，用 `--output` 区分实验。
 
@@ -67,7 +86,7 @@ python bot_training/train_value.py --train-matches 100000 --test-matches 5000 --
 - `model.json` 保存训练后的岭回归参数。模型学习在手写估价的基础上加多少或减多少。
 - `report.json` 记录按轮估价误差、局均净收益、拍得率和拍得后的出价超值比例。
 
-网页房间和 **4 Bot 对战** 提供手写估值竞价、10 万局估值配训练出价、10 万局估值配手写竞价。网页选项由 `auction_sim/bots/__init__.py` 中的 `WEB_MODES` 控制。两个训练版共用 `learned_value_100k.json`，训练出价使用 `learned_bid_100k.json`。各版介绍见[Bot 版本说明](auction_sim/README.md#bot-版本说明)。
+网页房间和 **4 Bot 对战** 从 `auction_sim/bots/__init__.py` 的 `WEB_MODES` 和竞技场模型池读取策略。两个内置训练版共用 `learned_value_100k.json`，训练出价使用 `learned_bid_100k.json`。各版介绍见[Bot 版本说明](auction_sim/README.md#bot-版本说明)。
 
 出价文件记录了训练时冻结的估值模型指纹。校验会忽略 LF/CRLF 差异；如果估值模型和出价策略仍然不匹配，网页会记录警告并回退到手写出价，房间不会因为单个模型文件损坏而无法开局。更换估值模型后，仍应让 `train_bid.py` 用新模型重新训练出价策略。
 

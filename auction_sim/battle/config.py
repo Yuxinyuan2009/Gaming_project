@@ -1,6 +1,6 @@
 """Batch battle configuration and loadout distributions."""
 
-from dataclasses import dataclass
+from dataclasses import InitVar, dataclass
 from functools import cached_property
 from itertools import accumulate
 from math import isclose
@@ -72,9 +72,16 @@ class BattleConfig:
     seed: int
     bots: tuple
     save_report: bool = False
+    deployment: InitVar[tuple | None] = None
+
+    def __post_init__(self, deployment):
+        # The report uses asdict(). InitVar keeps deployment paths and weights private.
+        modes, specs = deployment or ([bot.strategy for bot in self.bots], {})
+        object.__setattr__(self, "resolved_modes", tuple(modes))
+        object.__setattr__(self, "arena_specs", specs)
 
     @classmethod
-    def parse(cls, data):
+    def parse(cls, data, arena_store=None):
         matches = data.get("matches")
         if type(matches) is not int or not 1 <= matches <= 2**53 - 1:
             raise ValueError("对局数须为正整数。")
@@ -89,7 +96,8 @@ class BattleConfig:
         configs = []
         for index, bot in enumerate(bots, start=1):
             strategy = bot.get("strategy") if isinstance(bot, dict) else None
-            if not isinstance(strategy, str) or strategy not in BATTLE_MODES:
+            if not isinstance(strategy, str) or (strategy not in BATTLE_MODES
+                    and not (arena_store and strategy.startswith("arena:"))):
                 raise ValueError(f"请选择 Bot {index} 的有效策略。")
             configs.append(BotConfig(
                 strategy,
@@ -99,4 +107,18 @@ class BattleConfig:
         save_report = data.get("save_report", False)
         if type(save_report) is not bool:
             raise ValueError("无效的对战报告保存选项。")
-        return cls(matches, seed, tuple(configs), save_report)
+        deployment = None
+        if arena_store:
+            modes, specs = arena_store.resolve([bot.strategy for bot in configs])
+            # Training may advance, and reclaim the previous checkpoint, during a long job.
+            snapshots = {}
+            for spec in specs.values():
+                path = spec["weights"]
+                if path not in snapshots:
+                    try:
+                        snapshots[path] = path.read_bytes()
+                    except FileNotFoundError as error:
+                        raise ValueError("模型已更新，请重试。") from error
+                spec["checkpoint"] = snapshots[path]
+            deployment = modes, specs
+        return cls(matches, seed, tuple(configs), save_report, deployment)

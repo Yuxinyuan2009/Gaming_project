@@ -103,7 +103,7 @@ class Auction:
                 self.decide(index, "bid")
 
     def clue(self, text, ids=(), fields=(), *, seat=None, copied=None, instrument_label=None, scanned_category=None,
-             lot_count=None, lot_area=None):
+             lot_count=None, lot_area=None, public_card=None, reading=None, fortune=None):
         """Record the exact anchors and attributes each recipient learned."""
         if copied is None:
             fields = (fields,) if isinstance(fields, str) else tuple(fields)
@@ -149,6 +149,12 @@ class Auction:
                 clue["instrument"] = instrument_label
             if scanned_category is not None:
                 clue["scanned_category"] = scanned_category
+            if public_card is not None:
+                clue["public_card"] = public_card
+            if reading is not None:
+                clue["reading"] = reading if isinstance(reading, int) else -1
+            if fortune is not None:
+                clue["fortune"] = fortune
             recipient.clues.append(clue)
 
     def clue_position(self, index, fields):
@@ -162,7 +168,9 @@ class Auction:
         if index not in self.marker_cells:
             if self.marker_rng is None:
                 # Keep marker draws independent of later gameplay draws and reproducible by seed.
-                self.marker_rng = Random(hash(self.rng.getstate()[1]) ^ 0xA76C26D4)
+                clone = Random(0)
+                clone.setstate(self.rng.getstate())
+                self.marker_rng = Random(clone.getrandbits(64) ^ 0xA76C26D4)
             placed = self.lot[index]
             item = placed.item
             offset = self.marker_rng.randrange(item.area)
@@ -304,6 +312,7 @@ class Auction:
                          "skill": ROLES[s.role][1], "detail": ROLES[s.role][2],
                          "left": s.left, "locked": i in self.pending} for i, s in enumerate(self.players)],
             "visible": board, "clues": list(seat.clues),
+            "lot_count": seat.lot_count, "lot_area": seat.lot_area,
             "history": list(self.history), "result": self.result, "cost": seat.cost,
             "tools": [{"slot": i, **instrument_info(t), "used": i in seat.used,
                        "enabled": ready and self.round <= 5 and index not in self.instrument_turn and i not in seat.used}

@@ -48,24 +48,25 @@ def statistic(game, ids, kind):
     return total if kind == "total" else total // len(items) if items else "无样本"
 
 
+# One-based IDs in the arena protocol. The native engine reads this same table.
+PUBLIC_CARDS = (
+    ("avg", "blue"), ("avg", "purple"), ("avg", "gold"),
+    ("count", "purple"), ("count", "blue"), ("count", None),
+    ("cells", None), ("cells", "gold"), ("cells", "purple"), ("cells", "blue"),
+)
+
+
 def public_clue(game):
-    choice = game.rng.randrange(8)
-    if choice < 3:
-        kind, n, label = (("shape", 6, "轮廓"), ("quality", 5, "品质"), ("full", 2, "完整信息"))[choice]
-        ids = random_items(game, game.ids, n)
-        game.clue(f"揭示 {len(ids)} 件藏品的{label}。", ids, kind)
-        return
-    if choice < 5:
-        kind, label = ("count", "件数") if choice == 3 else ("cells", "占格")
-        value = statistic(game, game.ids, kind)
-        game.clue(f"全仓{label} {value:,}。", **{"lot_count" if choice == 3 else "lot_area": value})
-        return
-    kind, label = (("count", "件数"), ("cells", "占格"), ("avg", "均价"))[choice - 5]
-    q = game.rng.choice(list(QUALITY)[:4 if kind == "count" else 5])
-    ids = [i for i in game.ids if game.lot[i].item.quality == q]
+    choice = game.rng.randrange(len(PUBLIC_CARDS))
+    kind, q = PUBLIC_CARDS[choice]
+    ids = game.ids if q is None else [i for i in game.ids if game.lot[i].item.quality == q]
     value = statistic(game, ids, kind)
     reading = f"{value:,}" if isinstance(value, int) else value
-    game.clue(f"{QUALITY[q]}品{label} {reading}。")
+    target = "全仓" if q is None else QUALITY[q] + "品"
+    label = {"count": "件数", "cells": "占格", "avg": "均价"}[kind]
+    game.clue(f"{target}{label} {reading}。", public_card=choice + 1, reading=value,
+              lot_count=value if q is None and kind == "count" else None,
+              lot_area=value if q is None and kind == "cells" else None)
 
 
 def observer_copy(game, seat_index, snapshot):
@@ -90,7 +91,7 @@ def fortune_clue(game, seat_index):
     title = f"命运的启言 {number}"
     if number == 1:
         count = len(game.lot)
-        game.clue(f"{title} · 全仓共 {count} 件藏品。", seat=seat_index, lot_count=count)
+        game.clue(f"{title} · 全仓共 {count} 件藏品。", seat=seat_index, lot_count=count, fortune=number)
         return
     kind, count, top = (("shape", 1, True), ("full", 3, False), ("quality", 6, False),
                         ("shape", 6, False), ("value", 1, True))[number - 2]
@@ -98,7 +99,7 @@ def fortune_clue(game, seat_index):
     label = FIELDS.get(kind, "完整信息")
     reading = (f"最高品质藏品中随机一件的价值为 {game.lot[ids[0]].item.value:,}。"
                if kind == "value" else f"揭示 {len(ids)} 件藏品的{label}。")
-    game.clue(f"{title} · {reading}", ids, kind, seat=seat_index)
+    game.clue(f"{title} · {reading}", ids, kind, seat=seat_index, fortune=number)
 
 
 def role_clue(game, seat_index, snapshot):
@@ -120,7 +121,7 @@ def role_clue(game, seat_index, snapshot):
         game.clue("上膛 · 揭示全仓藏品的品质。", game.ids, "quality", seat=seat_index, lot_count=len(game.lot))
     elif role == "counter" and turn == 1:
         n = sum(p.item.quality in ("purple", "gold", "red") for p in game.lot)
-        game.clue(f"千眼其一 · 紫、金、红品合计 {n} 件。", seat=seat_index)
+        game.clue(f"千眼其一 · 紫、金、红品合计 {n} 件。", seat=seat_index, reading=n)
     elif role == "category" and turn <= 3:
         category = game.rng.choice(sorted(set(CATEGORY) - seat.seen_categories))
         seat.seen_categories.add(category)
@@ -213,7 +214,7 @@ def instrument(game, index, slot):
     else:
         value = statistic(game, pool, kind)
         reading = f"{value:,}" if isinstance(value, int) else value
-        game.clue(f"{label} · {reading}。", seat=index, instrument_label=label)
+        game.clue(f"{label} · {reading}。", seat=index, instrument_label=label, reading=value)
     seat.used.add(slot)
     seat.cost += fee
     return label

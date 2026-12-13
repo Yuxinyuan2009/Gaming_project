@@ -6,6 +6,7 @@ import unittest
 import numpy as np
 
 from auction_engine import AuctionEnvironment
+from arena_obs import KITS, ROLES_IDX, batch_view
 from battle.config import KIT_PRESET, ROLE_PRESET
 from effects import PACKS, QUALITY
 from game import Auction, Seat
@@ -13,6 +14,89 @@ from warehouse import WarehouseFactory
 
 
 class BatchTest(unittest.TestCase):
+    def test_sparse_games_and_public_cards(self):
+        factory = WarehouseFactory()
+        env = AuctionEnvironment(1, factory)
+        cards, repeated = set(), False
+        for seed in range(32):
+            rng = Random(seed)
+            lot = factory.draw(rng)[1]
+            selected = [((seed + i) % len(ROLES_IDX), (seed + 3 * i) % len(KITS)) for i in range(4)]
+            seats = [Seat(str(i), ROLES_IDX[role], KITS[kit]) for i, (role, kit) in enumerate(selected)]
+            game = Auction(lot, seats, rng)
+            obs = env.reset_sparse(seed_pairs=[(seed, seed + 1)], loadouts=[selected])
+            while game.result is None:
+                instrument = bool(obs["dense"][0, 0, 1])
+                for index, seat in enumerate(seats):
+                    view = game.observation(index)
+                    view.update(phase="instrument" if instrument else "bid", kit=seat.kit)
+                    expected = batch_view(view)
+                    for key, data in expected.items():
+                        if key == "owners":
+                            continue
+                        if key == "items":
+                            got = obs["items"][obs["owners"] == index]
+                        else:
+                            got, data = obs[key][0, index], data[0, 0]
+                        if not np.array_equal(got, data):
+                            self.fail(f"{seed=} {index=} {game.round=} {key=} native {got} vs room {data}")
+                if game.round == 3:
+                    a, b = obs["public"][0, 0, :, 0]
+                    cards.update((a, b))
+                    repeated |= a == b
+                actions = np.zeros((1, 4), dtype=np.int64)
+                for i, seat in enumerate(seats):
+                    if instrument:
+                        slots = np.flatnonzero(obs["dense"][0, i, 15:23])
+                        if len(slots):
+                            slot = int(slots[seed % len(slots)])
+                            actions[0, i] = slot + 1
+                            game.use_instrument(i, slot)
+                    else:
+                        actions[0, i] = 500000 if game.round < 6 else 500000 + i
+                        game.bid(i, int(actions[0, i]))
+                obs, reward, done, result = env.step_sparse(actions)
+                self.assertEqual(done[0], game.result is not None)
+                if not done[0]:
+                    self.assertFalse(any(v.any() for v in result.values()))
+            self.assertEqual(reward[0].tolist(), game.result["net"])
+            prices = sorted((p.item.value for p in lot), reverse=True)
+            self.assertEqual(result["winner"][0], game.result["winner"])
+            self.assertEqual(result["sum_squares"][0], sum(p * p for p in prices))
+            self.assertEqual(result["top3"][0], sum(prices[:3]))
+            self.assertEqual(result["value"][0], sum(prices))
+            self.assertEqual(result["rounds"][0], 6)
+            self.assertEqual(result["fees"][0].tolist(), [s.cost for s in seats])
+            self.assertEqual(len(obs["items"]), 0)
+        self.assertEqual(cards, set(range(1, 11)))
+        self.assertTrue(repeated)
+
+    def test_sparse_ended_rooms_do_not_restart_or_pay_twice(self):
+        env = AuctionEnvironment(2)
+        env.reset_sparse(17)
+        actions = np.zeros((2, 4), dtype=np.int64)
+        env.step_sparse(actions)
+        actions[1] = 1
+        obs, _, done, result = env.step_sparse(actions)
+        self.assertEqual(done.tolist(), [True, False])
+        self.assertEqual(result["winner"][0], -1)
+        self.assertFalse(obs["dense"][0].any())
+        actions.fill(0)
+        _, reward, done, result = env.step_sparse(actions)
+        self.assertFalse(reward[0].any())
+        self.assertTrue(done[0])
+        self.assertFalse(any(v[0].any() for v in result.values()))
+
+    def test_metrics_use_last_decision_for_non_finalists(self):
+        env = AuctionEnvironment(1)
+        env.reset_sparse(21)
+        for _ in range(5):
+            env.step_sparse(np.zeros((1, 4), dtype=np.int64))
+            env.step_sparse(np.array([[250, 450, 500, 500]], dtype=np.int64))
+        _, _, done, result = env.step_sparse(np.array([[0, 0, 0, 505]], dtype=np.int64))
+        self.assertTrue(done[0])
+        self.assertEqual(result["bids"][0].tolist(), [250, 450, 0, 505])
+
     def test_seeded_games(self):
         factory = WarehouseFactory()
         env = AuctionEnvironment(1, factory)

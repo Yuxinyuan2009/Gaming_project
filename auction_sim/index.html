@@ -23,6 +23,7 @@
   <main>
     <p id="message" class="message" role="status" aria-live="polite" hidden></p>
     <p id="room-record-error" class="message" role="status" hidden>房主电脑自动保存失败，可用「下载对局记录」导出已结算的对局。</p>
+    <p id="room-model-error" class="message" role="status" hidden></p>
     <div id="lobby">
       <div class="lobby-grid">
         <section class="hero" aria-labelledby="lobby-title">
@@ -41,7 +42,10 @@
           <label class="room-save-option"><input id="save-room-records" type="checkbox">自动保存整房对局记录到房主电脑</label>
           <button id="create" class="primary" disabled>创建房间</button>
           <form id="join" class="inline-form"><label>加入房间<input id="join-code" maxlength="5" placeholder="5 位房间码" required></label><button id="join-button" disabled>加入</button></form>
-          <a href="/bot-battle" class="battle-entry">4 Bot 对战 <span aria-hidden="true">→</span></a>
+          <div class="form-grid">
+            <a href="/bot-battle" class="battle-entry">4 Bot 对战 <span aria-hidden="true">→</span></a>
+            <a href="/arena.html" class="battle-entry">训练竞技场 <span aria-hidden="true">→</span></a>
+          </div>
         </section>
       </div>
     </div>
@@ -102,7 +106,7 @@
           <section class="panel">
             <div id="controls">
               <div id="tool-panel">
-                <div class="section-head"><h2>我的仪器</h2><span id="cost" class="muted"></span></div>
+                <div class="section-head"><h2 id="my-kit">我的仪器</h2><span id="cost" class="muted"></span></div>
                 <div id="tools"></div>
                 <div id="tool-confirmation" class="tool-confirmation" hidden>
                   <div aria-live="polite"><strong id="tool-selection"></strong><p id="tool-detail" class="muted" hidden></p></div>

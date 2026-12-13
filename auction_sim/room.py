@@ -9,12 +9,23 @@ from random import Random
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
+from arena.store import Store, controllers
+from battle.config import KIT_PRESET, ROLE_PRESET
 from bots import WEB_MODES
 from effects import PACKS, ROLES
 from game import Auction, Seat
 
 
 BOT_PACKS = tuple(key for key, (_, tools) in PACKS.items() if tools)
+DRAW_OPTIONS = ("uniform", "preset")
+
+
+def draw_loadout(selection, preset, rng):
+    if selection == "preset":
+        return rng.choices(tuple(preset), tuple(preset.values()))[0]
+    if selection == "uniform":
+        return rng.choice(tuple(key for key, weight in preset.items() if weight))
+    return selection
 
 
 @dataclass
@@ -28,6 +39,7 @@ class Room:
     seed: int | None = None
     match: int = 0
     records_path: Path | None = None
+    arena_store: Store | None = None
     records: list = field(default_factory=list, init=False)
     records_save_failed: bool = field(default=False, init=False)
     bot_modes: list = field(init=False)
@@ -56,13 +68,18 @@ class Room:
             if not self.is_host(index):
                 raise ValueError("只有房主可以配置 Bot。")
             if (not isinstance(modes, list) or len(modes) != self.bot_count
-                    or any(not isinstance(mode, str) or mode not in WEB_MODES for mode in modes)):
+                    or any(not isinstance(mode, str) or (mode not in WEB_MODES
+                           and not (self.arena_store and mode.startswith("arena:"))) for mode in modes)):
                 raise ValueError("请选择有效的 Bot 策略。")
+            if self.arena_store:
+                self.arena_store.resolve(modes)
         if not ready:
             self.ready.discard(index)
             return
         role, kit = data.get("role"), data.get("kit")
-        if not isinstance(role, str) or not isinstance(kit, str) or role not in ROLES or kit not in PACKS:
+        if (not isinstance(role, str) or not isinstance(kit, str)
+                or role not in ROLES and role not in DRAW_OPTIONS
+                or kit not in PACKS and kit not in DRAW_OPTIONS):
             raise ValueError("请选择有效的竞拍帮手和仪器组。")
         seat = self.humans[index]
         seat.role, seat.kit = role, kit
@@ -70,18 +87,25 @@ class Room:
             self.bot_modes = list(modes)
         self.ready.add(index)
         if len(self.ready) == 4 - self.bot_count:
-            self.start(factory, rng)
+            try:
+                self.start(factory, rng)
+            except Exception:
+                self.ready.clear()
+                raise
 
     def start(self, factory, rng):
         self.seed = rng.getrandbits(64)
         local = Random(self.seed)
         _, lot = factory.draw(local)
-        players = [Seat(s.name, s.role, s.kit) for s in self.humans]
+        players = [Seat(s.name, draw_loadout(s.role, ROLE_PRESET, local), draw_loadout(s.kit, KIT_PRESET, local))
+                   for s in self.humans]
         players.extend(Seat(f"Bot {i + 1}", local.choice(tuple(ROLES)), bot=True)
                        for i in range(self.bot_count))
         for bot in players[len(self.humans):]:
             bot.kit = local.choice(BOT_PACKS)
-        self.game = Auction(lot, players, local, factory=factory, bot_modes=self.bot_modes)
+        modes, specs = self.arena_store.resolve(self.bot_modes) if self.arena_store else (self.bot_modes, {})
+        custom = controllers(specs, len(self.humans), Random(self.seed ^ 0xC08A3F59))
+        self.game = Auction(lot, players, local, factory=factory, bot_modes=modes, controllers=custom)
         self.match += 1
 
     def compact(self):
@@ -116,6 +140,7 @@ class Room:
             return
         self.records.append({
             "match": self.match, "seed": str(self.seed), "finished_at": datetime.now(timezone.utc).isoformat(),
+            "bot_modes": list(self.bot_modes),
             "seats": [{"name": player.name, "role": player.role, "role_name": ROLES[player.role][0],
                        "bot": player.bot, "left": player.left} for player in game.players],
             "rounds": list(game.history),
@@ -160,6 +185,9 @@ class Room:
                     "bot_modes": list(self.bot_modes),
                     "required": 4 - self.bot_count}
         body.update(self.game.observation(index))
+        body["kit"] = self.game.players[index].kit
+        body["failed_bots"] = [self.game.players[i].name for i in self.game.custom_seats
+                               if getattr(self.game.controllers[i], "failed", False)]
         if self.game.result is not None:
             body["seed"] = str(self.seed)
         return body

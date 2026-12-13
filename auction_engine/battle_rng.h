@@ -64,6 +64,12 @@ class BattleRandom {
 public:
     explicit BattleRandom(std::uint64_t seed) : BattleRandom(IntegerSeed(seed)) {}
 
+    std::uint64_t peek64() const {
+        auto copy = engine;
+        const std::uint64_t lo = copy();
+        return lo | (std::uint64_t(copy()) << 32);
+    }
+
     double random() {
         const auto high = std::uint32_t(engine()) >> 5;
         const auto low = std::uint32_t(engine()) >> 6;

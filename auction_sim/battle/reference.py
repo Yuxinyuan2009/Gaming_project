@@ -2,6 +2,7 @@
 
 from random import Random
 
+from arena.store import controllers
 from game import Auction, Seat
 
 from .stats import BotStats
@@ -43,6 +44,8 @@ def match_seeds(config):
 
 def play_matches(factory, config, seeds, totals, *, stopped=None, progress=None):
     names = [f"Bot {index}" for index in range(1, len(config.bots) + 1)]
+    policy_rng = Random(0)
+    custom = controllers(config.arena_specs, 0, policy_rng)
     for auction_seed, loadout_seed in seeds:
         if stopped is not None and stopped():
             break
@@ -52,7 +55,10 @@ def play_matches(factory, config, seeds, totals, *, stopped=None, progress=None)
         _, lot = factory.draw(auction_rng)
         seats = [Seat(name, bot.role.draw(loadout_rng), bot.kit.draw(loadout_rng), bot=True)
                  for name, bot in zip(names, config.bots)]
-        auction = Auction(lot, seats, auction_rng, factory=factory, bot_modes=totals.modes, record_clues=False)
+        if custom:
+            policy_rng.seed(auction_seed ^ 0xC08A3F59)
+        auction = Auction(lot, seats, auction_rng, factory=factory, bot_modes=config.resolved_modes,
+                          record_clues=False, controllers=custom)
         auction.advance()
         totals.record(auction)
         if progress is not None:

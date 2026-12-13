@@ -14,6 +14,10 @@ const SCOPE = {public: "公开", private: "私人"};
 const ORDER = new Intl.Collator("zh-CN");
 const anchor = item => item.x + "," + item.y;
 const SESSION_KEY = "auction-seat";
+const drawChoices = [
+  {id: "preset", name: "按预设概率随机"},
+  {id: "uniform", name: "均匀随机"},
+];
 let session;
 try {
   session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
@@ -147,6 +151,9 @@ function render(next) {
   records.disabled = !recordCount;
   records.textContent = "下载对局记录" + (recordCount ? "（" + recordCount + "）" : "");
   get("room-record-error").hidden = !state?.records_save_failed;
+  const failures = state?.failed_bots || [];
+  get("room-model-error").hidden = !failures.length;
+  get("room-model-error").textContent = failures.join("、") + " 决策失败，本局已弃权。详细错误见房主电脑日志。";
   if (!old || !state || old.code !== state.code || old.match !== state.match || state.waiting) {
     clearBoardDrag();
     get("selection-status").hidden = true;
@@ -197,18 +204,19 @@ function renderBotChoices(old) {
   if (!old?.waiting || old.code !== state.code || old.host !== host || old.bot_modes.join() !== modes.join()) {
     seats.replaceChildren(...modes.map((mode, index) => {
       const title = "Bot " + (index + 1);
-      const strategy = options.bot_modes.find(entry => entry.id === mode);
+      const strategy = options.bot_modes.find(entry => entry.id === mode)
+        || {id: mode, name: "策略已下架", detail: "请房主重新选择 Bot。"};
       const description = node("small", strategy.detail);
       const seat = node("div");
       if (host) {
         const label = node("label", title);
         const select = node("select");
-        optionList(select, options.bot_modes);
+        optionList(select, options.bot_modes.includes(strategy) ? options.bot_modes : [strategy, ...options.bot_modes]);
         select.value = mode;
         description.id = "bot-strategy-detail-" + (index + 1);
         select.setAttribute("aria-describedby", description.id);
         select.onchange = () => {
-          description.textContent = options.bot_modes.find(entry => entry.id === select.value).detail;
+          description.textContent = (options.bot_modes.find(entry => entry.id === select.value) || strategy).detail;
         };
         label.append(select);
         seat.append(label);
@@ -289,6 +297,7 @@ function renderControls(old) {
   if (old?.match !== state.match || old?.round !== state.round || old?.code !== state.code) get("bid").value = "";
   get("bid").placeholder = state.round === 6 && state.ready ? "最低 " + fmt(state.minimum) : "输入整数报价";
   const you = state.players[state.you];
+  get("my-kit").textContent = options.packs.find(pack => pack.id === state.kit)?.name || "我的仪器";
   get("bid-status").textContent = state.ready ? "待报价" : you.active ? "已锁价" : "观战";
   get("cost").textContent = "已支出 " + fmt(state.cost);
   get("tools").replaceChildren(...(state.tools.length ? state.tools.map(tool => {
@@ -703,14 +712,25 @@ function optionList(select, entries) {
   }));
 }
 
+function drawDescription(mode, choices, weights) {
+  const pool = choices.filter(choice => weights[choice.id] > 0);
+  if (mode === "uniform") return "开局时从 " + pool.length + " 个选项中等概率抽取。";
+  return "开局抽取 · " + pool.map(choice => choice.name + " " + weights[choice.id] + "%").join("、");
+}
+
 function setupDetails() {
   const role = options.roles.find(role => role.id === get("role").value);
   const pack = options.packs.find(pack => pack.id === get("kit").value);
-  get("role-skill").textContent = role.skill;
-  get("role-detail").textContent = role.detail;
-  get("pack-detail").textContent = pack.tools.length
-    ? pack.tools.length + " 件仪器 · 全部用完 " + fmt(pack.fee) + " 金贝铢 · 按实际使用扣费"
-    : "不携带仪器，仪器费用为 0。";
+  get("role-skill").textContent = role?.skill || "随机竞拍帮手";
+  get("role-detail").textContent = role?.detail
+    || drawDescription(get("role").value, options.roles, options.battle_presets.role);
+  if (!pack) {
+    get("pack-detail").textContent = drawDescription(get("kit").value, options.packs, options.battle_presets.kit);
+  } else {
+    get("pack-detail").textContent = pack.tools.length
+      ? pack.tools.length + " 件仪器 · 全部用完 " + fmt(pack.fee) + " 金贝铢 · 按实际使用扣费"
+      : "不携带仪器，仪器费用为 0。";
+  }
 }
 
 function renderReference() {
@@ -843,8 +863,8 @@ Promise.all([api("/api/options"), api("/api/catalog")]).then(([loaded, items]) =
   catalogWeight = catalog.reduce((sum, item) => sum + item.weight, 0);
   catalogByPrice = [...catalog].sort((a, b) => a.value - b.value);
   byItem = new Map(catalog.map(item => [item.id, item]));
-  optionList(get("role"), options.roles);
-  optionList(get("kit"), options.packs);
+  optionList(get("role"), [...options.roles, ...drawChoices]);
+  optionList(get("kit"), [...options.packs, ...drawChoices]);
   setupDetails();
   renderReference();
   get("create").disabled = get("join-button").disabled = false;

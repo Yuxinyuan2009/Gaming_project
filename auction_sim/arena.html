@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a26">
+  <title>训练竞技场 · 拍卖实验室</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/arena.css">
+  <script src="/arena.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="返回拍卖实验室大厅"><span class="brand-mark" aria-hidden="true"></span><span>拍卖实验室<small>AUCTION LAB</small></span></a>
+      <div class="links"><a href="/bot-battle">4 Bot 对战</a><a href="/">返回大厅</a></div>
+    </div>
+  </header>
+  <main>
+    <div class="section-head title">
+      <div class="inline">
+        <h1>训练竞技场</h1>
+        <span id="generation" hidden></span>
+      </div>
+      <div class="inline">
+        <button type="button" data-dialog="access" id="access-btn" hidden>输入管理口令</button>
+        <button type="button" data-dialog="upload" data-write disabled>上传模型</button>
+        <button type="button" data-job="train" data-write class="primary" disabled>＋ 新建任务</button>
+      </div>
+    </div>
+    <nav aria-label="竞技场">
+      <a href="#overview">训练看板</a><a href="#pool">Bot 池</a><a href="#evaluation">评估与进化</a>
+      <a href="#queue">任务队列 <span id="pending"></span></a><a href="#transfer">迁移续训</a>
+    </nav>
+    <p class="message" role="alert" id="connection" hidden></p>
+    <p class="message" id="readonly" hidden>当前为只读模式。输入管理口令后可上传模型、创建任务。</p>
+
+    <section id="overview" class="page" aria-label="训练看板">
+      <div class="metrics" id="counts"></div>
+      <div class="panel" id="active-job" hidden></div>
+      <div class="split">
+        <section class="panel graph">
+          <div class="section-head">
+            <h2>训练局均净收益</h2>
+            <div class="segments" id="series" aria-label="收益区间">
+              <button data-series="means" aria-pressed="true">累计</button>
+              <button data-series="recent" aria-pressed="false">最近区间</button>
+            </div>
+          </div>
+          <div class="plot">
+            <canvas id="curve" role="img" aria-label="各 Bot 局均净收益随训练局数的变化"></canvas>
+            <div class="placeholder" id="empty-graph">正在读取训练记录…</div>
+            <div class="tooltip" id="chart-tip" hidden></div>
+          </div>
+          <div class="section-head caption"><span id="refresh-info"></span><span>横轴 · 累计对局数</span></div>
+        </section>
+        <section class="panel leaders">
+          <div class="section-head"><h2>训练收益排行</h2><button class="text" id="all-lines">隐藏全部</button></div>
+          <div id="leader-list"></div>
+          <a class="caption" href="#evaluation">查看独立评估与对手矩阵 →</a>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="section-head"><h2>最近任务</h2><a href="#queue">全部任务 →</a></div>
+        <div class="scroll" id="recent-jobs"></div>
+      </section>
+    </section>
+
+    <section id="pool" class="page" aria-label="Bot 池" hidden>
+      <section class="panel">
+        <div class="section-head">
+          <div class="segments" id="pool-tabs" aria-label="选择 Bot 池">
+            <button data-pool="active" aria-pressed="true">正式池</button>
+            <button data-pool="lab" aria-pressed="false">实验池</button>
+            <button data-pool="retired" aria-pressed="false">废弃池</button>
+          </div>
+          <input id="find-bot" aria-label="按编号或模型名搜索" type="search" placeholder="搜索编号或模型名">
+        </div>
+        <p class="caption" id="pool-note"></p>
+        <div class="scroll" id="pool-list"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><h2>模型库</h2><a href="/arena/MODELS.md" target="_blank" rel="noopener">模型接入说明 ↗</a></div>
+        <div class="scroll" id="model-list"></div>
+      </section>
+    </section>
+
+    <section id="evaluation" class="page" aria-label="评估与进化" hidden>
+      <section class="panel">
+        <div class="section-head">
+          <h2>综合排名</h2>
+          <div class="inline">
+            <select id="eval-pool" aria-label="评估池"><option value="active">正式池</option><option value="lab">实验池</option></select>
+            <button data-job="robust" data-write>鲁棒性测试</button>
+            <button data-job="evaluate" data-write class="primary">新建评估</button>
+          </div>
+        </div>
+        <form id="weights" class="inline">
+          <span>得分 = 局均净收益</span>
+          <label>− <input type="number" min="0" step="any" name="stability" required aria-label="稳定性权重"> × 对手条件均值标准差</label>
+          <label>− <input type="number" min="0" step="any" name="robustness" required aria-label="鲁棒性权重"> × 收益降幅（仅正值）</label>
+          <button data-write>应用权重</button>
+        </form>
+        <div class="scroll" id="scores"></div>
+        <div class="section-head"><p class="caption" id="evolve-note"></p><button id="evolve-btn" data-dialog="evolve" data-write>淘汰与复制</button></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><h2>对手收益矩阵</h2><span class="caption">行是本方，列是在场对手。颜色越亮，局均净收益越高。</span></div>
+        <div class="scroll" id="matrix"></div>
+      </section>
+      <section class="panel">
+        <div class="section-head"><h2>进化记录</h2><button data-job="rollback" data-write>回溯训练</button></div>
+        <div class="scroll" id="history"></div>
+      </section>
+    </section>
+
+    <section id="queue" class="page panel" aria-label="任务队列" hidden>
+      <div class="section-head"><h2>任务队列</h2><span class="caption">点击任务名称查看配置。暂停时会先完成当前批次并保存进度。</span></div>
+      <div class="scroll" id="job-list"></div>
+    </section>
+
+    <section id="transfer" class="page" aria-label="迁移续训" hidden>
+      <section class="panel transfer-intro">
+        <div class="section-head">
+          <h2>切换训练服务器</h2>
+          <a href="/arena/TRANSFER.md" target="_blank" rel="noopener">跨电脑续训说明 ↗</a>
+        </div>
+        <p id="server-info"></p>
+        <p>在原电脑暂停任务，等进度保存后再导出。在接收电脑加载同一版本的代码，导入检查点，最后去<a href="#queue">任务队列</a>继续训练。</p>
+        <div id="transfer-jobs"></div>
+      </section>
+      <div class="split equal">
+        <section class="panel">
+          <h2>检查点文件</h2>
+          <p class="caption">通过 ZIP 文件迁移模型、任务进度和竞技场记录。</p>
+          <div class="inline">
+            <button id="download" data-transfer>下载检查点</button>
+            <button data-dialog="restore" data-transfer>导入检查点</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>GitHub 同步</h2>
+          <p class="caption">通过独立的数据分支在两台电脑间交接训练。</p>
+          <div class="inline">
+            <button data-sync="push" data-transfer>上传到 GitHub</button>
+            <button data-sync="pull" data-transfer>从 GitHub 恢复</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="task" aria-labelledby="task-title">
+    <div class="dialog-head"><h2 id="task-title">新建任务</h2><button data-close>关闭</button></div>
+    <form id="task-form">
+      <div class="fields">
+        <label>任务类型<select name="kind">
+          <option value="train">全池训练</option><option value="solo">单独强化</option><option value="evaluate">评估</option>
+          <option value="robust">鲁棒性测试</option><option value="rollback">回溯训练</option>
+        </select></label>
+        <label data-except="rollback">参与池<select name="pool"><option value="active">正式池</option><option value="lab">实验池</option></select></label>
+        <label data-kind="solo robust rollback">目标 Bot<select name="target" required></select></label>
+        <label data-kind="rollback">起始代<select name="start" required></select></label>
+        <label class="wide" data-kind="train evaluate">匹配方式<select name="mode">
+          <option value="all">全组合 · 随机打乱全部四人组合</option>
+          <option value="random">随机匹配 · 按批分配对手</option>
+        </select></label>
+        <label data-kind="robust">挑战者来源<select name="challenger" required></select></label>
+        <label data-kind="robust">挑战者初始权重<select name="init"><option value="copy">复制现有权重</option><option value="random">随机初始化</option></select></label>
+        <label class="check wide" data-kind="robust"><input name="strict" type="checkbox">严格对照（额外训练一名普通挑战者）</label>
+        <label><span id="c-label">每组局数</span><input type="number" name="c" value="256" min="1" required></label>
+        <label id="k-field"><span id="k-label">训练轮数</span><input type="number" name="k" value="1" min="1" required></label>
+        <label data-random>同一阵容连续局数<input name="group" type="number" value="1" min="1" required></label>
+        <label data-random>每批参与 Bot 数<input name="participants" type="number" value="0" min="0" required></label>
+        <small class="wide" data-random>连续局数填 1 时逐局随机，填每批局数时整批固定四人。参与数填 0 使用全池。</small>
+        <label data-kind="robust rollback">独立测试局数<input type="number" name="testGames" value="1024" min="1" required></label>
+        <label data-kind="train solo" class="check wide"><input type="checkbox" name="autoEval">训练后加入全组合评估</label>
+        <small class="wide" id="job-explanation"></small>
+      </div>
+      <details>
+        <summary>并行与复现设置</summary>
+        <div class="fields">
+          <label>并行房间数<input type="number" name="parallel" value="256" min="1" required></label>
+          <label>CPU 线程数<input type="number" name="threads" value="4" min="1" required></label>
+          <label>计算设备<select name="device"><option value="cpu">CPU</option><option value="cuda">CUDA</option></select></label>
+          <label>随机种子<input name="seed" type="number" min="0" max="4294967295" required></label>
+        </div>
+      </details>
+      <output id="estimate" class="callout"></output>
+      <div class="dialog-actions"><button class="primary" data-write>加入任务队列</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="upload" aria-labelledby="upload-title">
+    <div class="dialog-head"><h2 id="upload-title">上传模型</h2><button data-close>关闭</button></div>
+    <form id="upload-form">
+      <div class="fields">
+        <label>上传者编号<select name="owner"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>模型名称<input name="name" maxlength="64" required placeholder="输入架构名或版本"></label>
+        <label>初始化 Bot 数<input type="number" name="count" value="1" min="1" max="1000" required></label>
+        <label>加入<select name="pool"><option value="lab">实验池</option><option value="active">正式池</option></select></label>
+        <label class="wide">模型文件 model.py，可一并选择 config.json
+          <input type="file" name="files" accept=".py,.json" multiple required>
+        </label>
+        <small class="wide">模型实现 Model(config) 和 forward(obs, memory)。系统独立初始化并编号每个 Bot。服务器将运行模型代码，请仅上传可信文件。<a href="/arena/MODELS.md" target="_blank" rel="noopener">模型接入说明 ↗</a></small>
+      </div>
+      <div class="dialog-actions"><button class="primary" data-write>上传并初始化</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="evolve" aria-labelledby="evolve-title">
+    <div class="dialog-head"><h2 id="evolve-title">淘汰与复制</h2><button data-close>关闭</button></div>
+    <form id="evolve-form">
+      <div class="fields">
+        <label>淘汰末位 Bot 数<input type="number" name="remove" value="1" min="0" required></label>
+        <label>选取前几名<input type="number" name="top" value="1" min="0" required></label>
+        <label>每个亲本复制数<input type="number" name="copies" value="1" min="0" required></label>
+        <label>复制方式<select name="mode">
+          <option value="copy">继承权重</option><option value="mutate">继承并扰动</option><option value="random">随机初始化</option>
+        </select></label>
+        <label id="noise-field">扰动幅度<input type="number" name="noise" min="0" step="any" value="0.01"></label>
+      </div>
+      <output class="callout" id="evolve-preview"></output>
+      <div class="dialog-actions"><button class="primary" data-write>确认进化</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="wide-dialog" id="profile" aria-labelledby="profile-title">
+    <div class="dialog-head"><h2 id="profile-title"></h2><button data-close>关闭</button></div>
+    <div class="dialog-body" id="profile-body"></div>
+  </dialog>
+  <dialog id="job" aria-labelledby="job-title">
+    <div class="dialog-head"><h2 id="job-title">任务详情</h2><button data-close>关闭</button></div>
+    <div class="dialog-body" id="job-body"></div>
+  </dialog>
+  <dialog id="access" aria-labelledby="access-title">
+    <div class="dialog-head"><h2 id="access-title">管理访问</h2><button data-close>关闭</button></div>
+    <form id="access-form">
+      <label>管理口令<input name="key" type="password" autocomplete="current-password" required></label>
+      <div class="dialog-actions"><button class="primary">连接</button></div>
+    </form>
+  </dialog>
+  <dialog id="restore" aria-labelledby="restore-title">
+    <div class="dialog-head"><h2 id="restore-title">导入检查点</h2><button data-close>关闭</button></div>
+    <form id="restore-form">
+      <label>选择可信来源的检查点 ZIP<input type="file" name="snapshot" accept=".zip" required></label>
+      <p class="caption">导入将替换本机竞技场数据。需要保留当前进度时，请先下载检查点。</p>
+      <div class="dialog-actions"><button class="danger" data-transfer>确认导入</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <div class="dialog-head"><h2 id="confirm-title"></h2><button data-close>取消</button></div>
+    <form id="confirm-form"><p id="confirm-info"></p><div class="dialog-actions"><button id="confirm-button">确认</button></div></form>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>

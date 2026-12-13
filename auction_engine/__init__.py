@@ -4,6 +4,7 @@ from functools import lru_cache
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import accumulate, chain
 from hashlib import sha256
+from math import prod
 from pathlib import Path
 import os
 from shutil import which
@@ -18,14 +19,22 @@ if str(SIMULATOR) not in sys.path:
     sys.path.insert(0, str(SIMULATOR))
 
 from battle.config import KIT_PRESET, ROLE_PRESET
-from effects import CATEGORY, PACKS, QUALITY
+from arena_obs import EXTRA, METRICS, SEAT_METRICS, TOOL_IDS
+from effects import CATEGORY, PACKS, PUBLIC_CARDS, QUALITY
 from game import ENTRY_FEE, MAX_BID, RATIOS
 from warehouse import WarehouseFactory
 
 
 @lru_cache(maxsize=1)
 def native():
-    import pybind11
+    try:
+        import pybind11
+    except ModuleNotFoundError:
+        deps = SIMULATOR / "build" / "deps"
+        if not (deps / "pybind11").is_dir():
+            raise
+        sys.path.append(str(deps))
+        import pybind11
 
     sources = [HERE / filename for filename in ("bindings.cpp", "auction.h", "battle_rng.h", "__init__.py")]
     digest = sha256(b"".join(path.read_bytes() for path in sources) + pybind11.__version__.encode())
@@ -42,7 +51,7 @@ def native():
                        "-I" + pybind11.get_include(), "-I" + sysconfig.get_path("include"),
                        str(sources[0]), "-o", str(target)]
             if os.name == "nt":
-                command += ["-L" + str(Path(sys.base_prefix) / "libs"), f"-lpython{sys.version_info.major}{sys.version_info.minor}"]
+                command += ["-static", "-L" + str(Path(sys.base_prefix) / "libs"), f"-lpython{sys.version_info.major}{sys.version_info.minor}"]
             else:
                 command += ["-fPIC"]
                 if sys.platform == "darwin":
@@ -63,7 +72,7 @@ def settings(factory):
     fields = {"quality": 1, "shape": 2, "full": 31, "count": 0, "cells": 1, "avg": 2, "total": 3}
 
     def tool(entry):
-        _, kind, count, target, fee = entry
+        label, kind, count, target, fee = entry
         if target in categories:
             group, key = 3, categories.index(target)
         elif target in qualities:
@@ -72,12 +81,13 @@ def settings(factory):
             group, key = 5, target
         else:
             group, key = ("all", "largest", "top").index(target), 0
-        return fields[kind], count, group, key, fee
+        return fields[kind], count, group, key, fee, TOOL_IDS[label]
 
     return dict(items=[(qualities.index(item.quality), categories.index(item.category),
                         item.width, item.height, item.value) for item in factory.items],
                 item_cdf=factory.item_cdf, thresholds=factory.thresholds, threshold_cdf=factory.threshold_cdf,
                 roles=list(accumulate(ROLE_PRESET.values())), kits=list(accumulate(KIT_PRESET.values())),
+                cards=[(fields[kind], qualities.index(q) if q else -1) for kind, q in PUBLIC_CARDS],
                 tools=[[tool(entry) for entry in PACKS[key][1]] for key in KIT_PRESET],
                 shuffle=factory.shuffle, entry_fee=ENTRY_FEE, max_bid=MAX_BID,
                 ratios=list(chain.from_iterable(RATIOS)))
@@ -94,3 +104,27 @@ class AuctionEnvironment:
 
     def step(self, actions):
         return self.batch.step(actions)
+
+    @staticmethod
+    def _view(batch):
+        dense, extra, items, owners = batch
+        obs = dict(dense=dense, items=items, owners=owners)
+        start = 0
+        for key, shape in EXTRA.items():
+            end = start + prod(shape)
+            obs[key] = extra[..., start:end].reshape(*extra.shape[:2], *shape)
+            start = end
+        return obs
+
+    def reset_sparse(self, seed=0, *, seed_pairs=(), loadouts=()):
+        """Begin a finite batch. Optional loadouts are [room, seat, (role, kit)]."""
+        return self._view(self.batch.reset_sparse(seed, seed_pairs, loadouts))
+
+    def step_sparse(self, actions):
+        """Settled rooms stay done; rewards and privileged metrics fire exactly once."""
+        batch, reward, done, result = self.batch.step(actions, True)
+        metrics = {key: result[:, i] for i, key in enumerate(METRICS)}
+        for i, key in enumerate(SEAT_METRICS):
+            start = len(METRICS) + i * 4
+            metrics[key] = result[:, start:start + 4]
+        return self._view(batch), reward, done, metrics

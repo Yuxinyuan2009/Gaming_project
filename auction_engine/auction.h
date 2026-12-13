@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 
 #include <vector>
 #include <stdexcept>
@@ -31,7 +32,7 @@ struct Item {
 };
 
 struct Tool {
-    std::int32_t fields, count, target, filter, fee;
+    std::int32_t fields, count, target, filter, fee, label;
 };
 
 struct Settings {
@@ -39,8 +40,29 @@ struct Settings {
     std::vector<double> item_cdf, threshold_cdf, roles, kits;
     std::vector<int> thresholds, tool_counts, ratios;
     std::vector<Tool> tools;
+    std::vector<std::array<int, 2>> cards;
+    // Sorted candidate lists keyed only by the visible dimensions of an item.
+    std::vector<std::vector<Item>> candidates;
     bool shuffle;
     int entry_fee, max_bid;
+
+    static int key(int dimension, int q, int c) {
+        return (dimension * 7 + q + 1) * 7 + c + 1;
+    }
+
+    void index_catalog() {
+        candidates.resize((cells + 1) * 7 * 7);
+        auto by_price = items;
+        std::sort(by_price.begin(), by_price.end(), [](const Item &a, const Item &b) {
+            return a.value < b.value;
+        });
+        for (const auto &item : by_price) {
+            for (int dim : {0, (item.height - 1) * width + item.width})
+                for (int q : {-1, item.quality})
+                    for (int cat : {-1, item.category})
+                        candidates[key(dim, q, cat)].push_back(item);
+        }
+    }
 };
 
 struct Items {
@@ -87,6 +109,7 @@ struct Warehouse {
     int area = 0;
     int largest_area = 0;
     std::int64_t value = 0;
+    std::array<std::uint8_t, cells> anchors{};
 
     bool place(const Settings &cfg) {
         std::array<unsigned, height> rows{};
@@ -103,6 +126,7 @@ struct Warehouse {
                 const unsigned free = columns & ~blocked;
                 if (!free) continue;
                 const int x = std::countr_zero(free);
+                anchors[i] = y * width + x;
                 const unsigned mask = ((1U << item.width) - 1) << x;
                 for (int row = y; row < y + item.height; ++row) rows[row] |= mask;
                 placed = true;
@@ -161,6 +185,25 @@ struct Seat {
     std::array<std::int64_t, max_tools> readings{};
     Evidence known{};
     Evidence evidence{};
+    Evidence seen_markers{};
+    std::array<int, 5> tool_history{};
+    std::array<int, 3> fortune{};
+};
+
+using Loadout = std::array<std::array<int, 2>, seats>;
+using ItemRow = std::array<std::int64_t, 14>;
+
+// The flat integer layout is unpacked by auction_engine.__init__.py. No pointers
+// to game state cross the NumPy boundary.
+struct Extra {
+    std::int64_t minimum, floor;
+    std::int64_t cards[2][3], players[seats][2], tools[5][seats], bids[5][seats];
+    std::int64_t prices[max_tools], used[max_tools], fortune[3];
+};
+
+struct Result {
+    std::int64_t area, count, value, winner, price, rounds, red, max_item, top3, sum_squares;
+    std::int64_t fees[seats], roles[seats], kits[seats], bids[seats];
 };
 
 class Game {
@@ -170,8 +213,10 @@ class Game {
     std::array<Seat, seats> players;
     Bids previous{};
     std::array<Bids, 5> history{};
-    std::array<int, 2> public_groups{};
+    std::array<int, 2> public_groups{}, public_ids{};
     std::array<int, 2> public_readings{};
+    std::optional<BattleRandom> marker_rng;
+    Evidence markers{};  // one-based position, only exposed to seats that saw the point
     bool instruments = true;
 
     int round = 1;
@@ -202,7 +247,21 @@ class Game {
         return result;
     }
 
-    static void reveal(Seat &seat, const Items &items, int fields) {
+    void reveal_one(Seat &seat, int id, int fields, unsigned evidence) {
+        seat.known[id] |= fields;
+        seat.evidence[id] |= evidence;
+        if (!(fields & shape) && (fields & (quality | value))) {
+            if (!markers[id]) {
+                if (!marker_rng) marker_rng.emplace(rng.peek64() ^ 0xA76C26D4);
+                const auto &entry = item(id);
+                const int offset = marker_rng->below(entry.area());
+                markers[id] = 1 + warehouse.anchors[id] + offset % entry.width + offset / entry.width * width;
+            }
+            seat.seen_markers[id] = markers[id];
+        }
+    }
+
+    void reveal(Seat &seat, const Items &items, int fields) {
         const int evidence_fields = fields == full ? identity : fields;
         unsigned evidence = 0;
         for (unsigned i = 0; i < units.size(); ++i) {
@@ -211,30 +270,20 @@ class Game {
                 evidence |= 1U << i;
             }
         }
-        for (int id : items) {
-            seat.known[id] |= fields;
-            seat.evidence[id] |= evidence;
-        }
+        for (int id : items) reveal_one(seat, id, fields, evidence);
     }
 
     void public_clue() {
-        const int choice = rng.below(8);
-        if (choice < 3) {
-            constexpr int counts[] = {6, 5, 2};
-            constexpr int fields[] = {shape, quality, full};
-            const auto items = sample(warehouse.every, counts[choice], rng);
-            for (auto &seat : players) reveal(seat, items, fields[choice]);
-        } else if (choice == 3) {
-            public_count = true;
-        } else if (choice == 4) {
-            public_area = true;
-        } else {
-            int rank = rng.below(choice == 5 ? 4 : 5);
-            int slot = round == 1 ? 0 : 1;
-            public_groups[slot] = 1 + rank + (choice - 5) * 6;
-            auto group = select([&](int i) { return item(i).quality == rank; });
-            public_readings[slot] = statistic(group, choice - 5);
-        }
+        const int choice = rng.below(cfg.cards.size());
+        const auto [kind, rank] = cfg.cards[choice];
+        const int slot = round / 2;
+        public_ids[slot] = choice + 1;
+        // Preserve the original dense group indices for targeted statistics.
+        public_groups[slot] = rank < 0 ? 18 + choice + 1 : 1 + rank + kind * 6;
+        public_count |= rank < 0 && kind == 0;
+        public_area |= rank < 0 && kind == 1;
+        const auto group = rank < 0 ? warehouse.every : select([&](int i) { return item(i).quality == rank; });
+        public_readings[slot] = statistic(group, kind);
     }
 
     std::int64_t statistic(const Items &group, int kind) const {
@@ -263,8 +312,7 @@ class Game {
             int offset = rng.below(std::popcount(choices));
             while (offset-- > 0) choices &= choices - 1;
             int kind = std::countr_zero(choices);
-            seat.known[id] |= units[kind] == identity ? full : units[kind];
-            seat.evidence[id] |= 1U << kind;
+            reveal_one(seat, id, units[kind] == identity ? full : units[kind], 1U << kind);
         }
     }
 
@@ -306,6 +354,7 @@ class Game {
         case random_role:
             if (round % 2) {
                 const int choice = rng.below(100) / 17;
+                seat.fortune[round / 2] = choice + 1;
                 if (!choice) {
                     seat.count_known = true;
                 } else {
@@ -327,6 +376,7 @@ class Game {
         const auto &tool = cfg.tools[seat.kit * max_tools + slot];
         seat.used |= 1U << slot;
         seat.fees += tool.fee;
+        seat.tool_history[round - 1] = tool.label;
 
         Items pool;
         switch (tool.target) {
@@ -345,13 +395,14 @@ class Game {
     }
 
 public:
-    Game(const Settings &settings, std::uint64_t seed, std::uint64_t loadout_seed)
+    Game(const Settings &settings, std::uint64_t seed, std::uint64_t loadout_seed, const Loadout *fixed = nullptr)
         : cfg(settings), rng(seed) {
         if (!warehouse.draw(cfg, rng)) throw std::runtime_error("Warehouse did not fit");
         BattleRandom loadout(loadout_seed);
-        for (auto &seat : players) {
-            seat.role = loadout.weighted(cfg.roles.data(), role_count);
-            seat.kit = loadout.weighted(cfg.kits.data(), kit_count);
+        for (int i = 0; i < seats; ++i) {
+            auto &seat = players[i];
+            seat.role = fixed ? (*fixed)[i][0] : loadout.weighted(cfg.roles.data(), role_count);
+            seat.kit = fixed ? (*fixed)[i][1] : loadout.weighted(cfg.kits.data(), kit_count);
         }
         open_round();
     }
@@ -376,7 +427,7 @@ public:
         return action <= cfg.max_bid && (round < 6 || action >= previous[i]);
     }
 
-    bool step(const std::int64_t *actions, std::int64_t *reward) {
+    bool step(const std::int64_t *actions, std::int64_t *reward, Result *result = nullptr) {
         if (instruments) {
             for (int i = 0; i < seats; ++i) {
                 if (actions[i]) use_tool(players[i], actions[i] - 1);
@@ -404,6 +455,33 @@ public:
         for (int i = 0; i < seats; ++i) {
             auto gross = sold && actions[i] == high ? warehouse.value - high : bonus;
             reward[i] = gross - cfg.entry_fee - players[i].fees;
+        }
+        if (result) {
+            result->area = warehouse.area;
+            result->count = warehouse.lot.size;
+            result->value = warehouse.value;
+            result->rounds = round;
+            result->winner = -1;
+            result->price = sold ? high : 0;
+            for (int i = 0; i < seats; ++i) {
+                if (sold && actions[i] == high) result->winner = i;
+                result->fees[i] = players[i].fees;
+                result->roles[i] = players[i].role;
+                result->kits[i] = players[i].kit;
+                // Only players tied for first take part in the tiebreaker.
+                // An inactive seat's placeholder zero is not a voluntary pass.
+                result->bids[i] = round == 6 && !players[i].active ? history[4][i] : actions[i];
+            }
+            std::array<std::int64_t, 3> top_values{};
+            for (int id : warehouse.every) {
+                auto price = std::int64_t(item(id).value);
+                result->red += item(id).quality == 5;
+                result->sum_squares += price * price;
+                for (auto &best : top_values)
+                    if (price > best) std::swap(price, best);
+            }
+            result->max_item = top_values[0];
+            result->top3 = top_values[0] + top_values[1] + top_values[2];
         }
         return true;
     }
@@ -443,6 +521,98 @@ public:
             if (mask & value) row[67] += entry.value;
             if (mask & category) ++row[68 + entry.category];
         }
+    }
+
+    using Layout = std::array<unsigned, height>;
+
+    static bool fits_point(const Item &candidate, int x, int y, const Layout &occupied) {
+        const unsigned mask = (1U << candidate.width) - 1;
+        const int end_y = std::min(y, height - candidate.height);
+        const int end_x = std::min(x, width - candidate.width);
+        for (int top = std::max(0, y - candidate.height + 1); top <= end_y; ++top) {
+            unsigned blocked = 0;
+            for (int row = top; row < top + candidate.height; ++row) blocked |= occupied[row];
+            for (int left = std::max(0, x - candidate.width + 1); left <= end_x; ++left) {
+                if (!(blocked & (mask << left))) return true;
+            }
+        }
+        return false;
+    }
+
+    // The floor uses only disclosed attributes and visible geometry. A point
+    // may be anywhere inside a candidate, including its lower/right edges.
+    std::int64_t price_floor(const ItemRow *items, int count, unsigned scans, Layout &occupied) const {
+        std::int64_t total = 0;
+        for (int i = 0; i < count; ++i) {
+            const auto &tile = items[i];
+            if (tile[6] >= 0) {
+                total += tile[6];
+                continue;
+            }
+            const int x = tile[0], y = tile[1], w = tile[2], h = tile[3];
+            const int dim = w < 0 ? 0 : (h - 1) * width + w;
+            const auto &candidates = cfg.candidates[Settings::key(dim, tile[4], tile[5])];
+            if (!dim) occupied[y] &= ~(1U << x);
+            for (const auto &candidate : candidates) {
+                if (tile[5] < 0 && (scans & (1U << candidate.category))) continue;
+                if (!dim && !fits_point(candidate, x, y, occupied)) continue;
+                total += candidate.value;
+                break;
+            }
+            if (!dim) occupied[y] |= 1U << x;
+        }
+        return total;
+    }
+
+    int sparse(int i, Extra &out, ItemRow *items) const {
+        const auto &seat = players[i];
+        out.minimum = round == 6 ? previous[i] : 1;
+        for (int k = 0; k < 2; ++k) {
+            if (!public_ids[k]) continue;
+            out.cards[k][0] = public_ids[k];
+            out.cards[k][1] = cfg.cards[public_ids[k] - 1][1];
+            out.cards[k][2] = public_readings[k];
+        }
+        for (int j = 0; j < seats; ++j) {
+            const int relative = (i + j) % seats;
+            const auto &other = players[relative];
+            out.players[j][0] = other.role;
+            out.players[j][1] = other.active;
+            for (int r = 0; r < round - 1; ++r) {
+                out.tools[r][j] = other.tool_history[r];
+                out.bids[r][j] = history[r][relative];
+            }
+        }
+        for (int k = 0; k < max_tools; ++k) {
+            out.used[k] = (seat.used >> k) & 1;
+            const auto &tool = cfg.tools[seat.kit * max_tools + k];
+            out.prices[k] = out.used[k] && !tool.count ? seat.readings[k] : -1;
+        }
+        std::copy(seat.fortune.begin(), seat.fortune.end(), out.fortune);
+        Layout occupied{};
+        int count = 0;
+        for (int id : warehouse.every) {
+            int mask = seat.known[id];
+            if (!mask) continue;
+            const auto &entry = item(id);
+            const int marker = int(seat.seen_markers[id]) - 1;
+            const int position = mask & shape ? warehouse.anchors[id] : marker;
+            const int x = position % width, y = position / width;
+            const int w = mask & shape ? entry.width : -1, h = mask & shape ? entry.height : -1;
+            // Both public masks are empty under the ten statistics-only cards.
+            items[count++] = {x, y, w, h, mask & quality ? entry.quality : -1,
+                              mask & category ? entry.category : -1, mask & value ? entry.value : -1,
+                              mask & identity ? warehouse.lot[id] : -1, mask, 0, 0,
+                              marker < 0 ? -1 : marker % width, marker < 0 ? -1 : marker / width, mask};
+            const unsigned columns = ((1U << std::max(1, w)) - 1) << x;
+            for (int dy = 0; dy < std::max(1, h); ++dy) occupied[y + dy] |= columns;
+        }
+        // The server never discloses placement order or an internal lot index.
+        std::sort(items, items + count, [](const auto &a, const auto &b) {
+            return a[1] == b[1] ? a[0] < b[0] : a[1] < b[1];
+        });
+        out.floor = price_floor(items, count, seat.scans, occupied);
+        return count;
     }
 };
 
