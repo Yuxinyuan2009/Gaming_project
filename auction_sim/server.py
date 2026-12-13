@@ -346,6 +346,8 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--open", action="store_true", help="Open the local game in a browser.")
     args = parser.parse_args()
+    from auction_engine import native
+    native()
     try:
         server = AuctionServer((args.host, 8765 if args.port is None else args.port), args.seed)
     except OSError as error:

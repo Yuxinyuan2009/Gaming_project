@@ -1,0 +1,49 @@
+{
+  "seed": 1213,
+  "parameters": {
+    "factors": [
+      12609,
+      9850,
+      500,
+      7360,
+      6824
+    ],
+    "threshold": 350000
+  },
+  "initial_parameters": {
+    "factors": [
+      8500,
+      9000,
+      9500,
+      10000,
+      10100
+    ],
+    "threshold": 888888
+  },
+  "training_matches": 200000,
+  "candidates": 50,
+  "training_initial_net": 67495.57225,
+  "training_best_net": 108561.30225,
+  "scripted_holdout": {
+    "matches_per_version": 10000,
+    "initial_net": 71973.3962,
+    "trained_net": 121088.6171,
+    "difference": 49115.2209,
+    "paired_ci95": [
+      26706.289817958015,
+      71524.15198204198
+    ]
+  },
+  "existing_bot_holdout": {
+    "matches_per_version": 3000,
+    "initial_net": -10477.417,
+    "trained_net": -32028.99133333333,
+    "difference": -21551.574333333334,
+    "paired_ci95": [
+      -46877.189539288316,
+      3774.0408726216483
+    ],
+    "initial_win_rate": 0.024333333333333332,
+    "trained_win_rate": 0.25366666666666665
+  }
+}

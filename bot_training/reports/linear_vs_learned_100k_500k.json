@@ -1,0 +1,45 @@
+{
+  "matches": 500000,
+  "seed": 501213,
+  "parameters": {
+    "factors": [
+      12609,
+      9850,
+      500,
+      7360,
+      6824
+    ],
+    "threshold": 350000
+  },
+  "mean_rounds": 4.133224,
+  "linear_mean_ci95": [
+    -76862.7798342822,
+    -74028.96609771778
+  ],
+  "bots": [
+    {
+      "strategy": "linear",
+      "net_total": -37722936483,
+      "net_mean": -75445.872966,
+      "win_rate": 0.216186
+    },
+    {
+      "strategy": "learned-100k",
+      "net_total": 23366154817,
+      "net_mean": 46732.309634,
+      "win_rate": 0.260932
+    },
+    {
+      "strategy": "learned-100k",
+      "net_total": 20839211203,
+      "net_mean": 41678.422406,
+      "win_rate": 0.261438
+    },
+    {
+      "strategy": "learned-100k",
+      "net_total": 20933295662,
+      "net_mean": 41866.591324,
+      "win_rate": 0.261444
+    }
+  ]
+}

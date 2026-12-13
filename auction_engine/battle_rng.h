@@ -4,6 +4,7 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <functional>
 #include <random>
 
 // Python's integer seeding and draw conventions, using the standard MT19937
@@ -58,6 +59,8 @@ class BattleRandom {
     };
 
     std::mt19937 engine;
+    std::function<int(unsigned)> external_below;
+    std::function<double()> external_random;
 
     explicit BattleRandom(IntegerSeed &&sequence) : engine(sequence) {}
 
@@ -70,13 +73,18 @@ public:
         return lo | (std::uint64_t(copy()) << 32);
     }
 
+    BattleRandom(std::function<int(unsigned)> below, std::function<double()> random)
+        : external_below(std::move(below)), external_random(std::move(random)) {}
+
     double random() {
+        if (external_random) return external_random();
         const auto high = std::uint32_t(engine()) >> 5;
         const auto low = std::uint32_t(engine()) >> 6;
         return (high * 67108864.0 + low) * (1.0 / 9007199254740992.0);
     }
 
     int below(unsigned limit) {
+        if (external_below) return external_below(limit);
         const unsigned shift = 32 - std::bit_width(limit);
         unsigned value;
         do {

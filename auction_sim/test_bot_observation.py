@@ -93,7 +93,7 @@ class BotObservationTest(unittest.TestCase):
             job = BattleJob(config, report_path=path)
             job.run(self.factory)
             view = job.view()
-            self.assertEqual((view["status"], view["completed"], view["engine"]), ("complete", 9, "python"))
+            self.assertEqual((view["status"], view["completed"], view["engine"]), ("complete", 9, "cpp"))
             self.assertTrue(view["report_ready"])
             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["report"], view["report"])
 

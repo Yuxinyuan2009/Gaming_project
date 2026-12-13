@@ -46,7 +46,7 @@ class Auction:
         self.lot = warehouse
         self.players = players
         self.rng = rng
-        self.record_clues = record_clues or bool(controllers)
+        self.record_clues = record_clues
         self.track_evidence = self.record_clues or any(seat.role == "observer" for seat in players)
         self.ids = list(range(len(warehouse)))
         self.round = 1
@@ -65,9 +65,12 @@ class Auction:
         self.memories = dict.fromkeys(bot_seats)
         self.open_round()
 
+    def controller_observation(self, index):
+        return deepcopy(self.observation(index))
+
     def decide(self, index, phase):
         if index in self.custom_seats:
-            view = deepcopy(self.observation(index))
+            view = self.controller_observation(index)
             view["tool_slots"] = tuple(tool["slot"] for tool in view["tools"] if tool["enabled"])
         else:
             view = self.bot_observation(index, self.controllers[index].values_items)
@@ -80,7 +83,7 @@ class Auction:
                 raise ValueError("仪器阶段需要使用或跳过仪器。")
         elif isinstance(action, Pass):
             self.pending[index] = 0
-        elif isinstance(action, Bid) and type(action.amount) is int and self.minimum(index) <= action.amount <= MAX_BID:
+        elif isinstance(action, Bid) and action.amount != 0 and self.legal_bid(index, action.amount):
             self.pending[index] = action.amount
         else:
             raise ValueError("竞价阶段需要合法报价或弃权。")
@@ -200,11 +203,14 @@ class Auction:
             self.advance()
         seat.active = False
 
+    def legal_bid(self, index, amount):
+        return type(amount) is int and (amount == 0 or self.minimum(index) <= amount <= MAX_BID)
+
     def bid(self, index, amount):
         if not self.ready(index):
             raise ValueError("当前不能报价。")
         minimum = self.minimum(index)
-        if type(amount) is not int or not 0 <= amount <= MAX_BID or 0 < amount < minimum:
+        if not self.legal_bid(index, amount):
             raise ValueError(f"报价为 0（弃权）或 {minimum:,} 至 {MAX_BID:,} 的整数。")
         self.pending[index] = amount
         self.advance()

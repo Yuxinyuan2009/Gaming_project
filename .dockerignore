@@ -1,0 +1,13 @@
+**
+!auction_sim/
+!auction_sim/**
+!auction_engine/
+!auction_engine/**
+!bot_training/
+!bot_training/*.py
+**/build/
+**/__pycache__/
+**/*.py[cod]
+**/*.so
+**/*.pdf
+**/.env*

@@ -23,6 +23,12 @@ CHECKPOINT = HERE / "learned_bid.json"
 
 
 def policy(weights):
+    base = weights[6:9]
+    aggregate = weights[9:12]
+    trajectory = weights[12:]
+    use_aggregate = any(aggregate)
+    use_trajectory = any(trajectory)
+
     def bid(observation, estimate, max_bid, original_bid):
         if not original_bid:
             return 0
@@ -36,16 +42,16 @@ def policy(weights):
         minimum = observation["minimum"]
         ratio = weights[observation["round"] - 1]
         ratio += sum(weight * min(2, amount / scale)
-                     for weight, amount in zip(weights[6:9], (previous, known, minimum)))
-        if opponents and any(weights[9:12]):
+                     for weight, amount in zip(base, (previous, known, minimum)))
+        if opponents and use_aggregate:
             mid = median(opponents)
             earlier = ([amount for index, amount in enumerate(history[-2]["bids"])
                         if index != observation["you"] and amount] if len(history) > 1 else [])
             change = mid - median(earlier) if earlier else 0
             evidence = (mid, previous - min(opponents), change)
             ratio += sum(weight * max(-2, min(2, amount / scale))
-                         for weight, amount in zip(weights[9:12], evidence))
-        if history and any(weights[12:]):
+                         for weight, amount in zip(aggregate, evidence))
+        if history and use_trajectory:
             # Rank each rival by their own trailing revealed bids, then keep
             # the leading rival's level and trend linked to that same seat.
             rivals = []
@@ -61,7 +67,7 @@ def policy(weights):
                 runner_up = rivals[1][0] if len(rivals) > 1 else 0
                 evidence = (level, growth, runner_up)
                 ratio += sum(weight * max(-2, min(2, amount / scale))
-                             for weight, amount in zip(weights[12:], evidence))
+                             for weight, amount in zip(trajectory, evidence))
         # Explore up to roughly 15% either side of the existing bid.
         if ratio == 0:
             return original_bid

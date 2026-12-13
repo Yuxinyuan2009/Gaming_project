@@ -45,13 +45,37 @@ python auction_sim/server.py --host 0.0.0.0
 
 训练进度写入 `auction_sim/build/arena/`，可通过 `AUCTION_ARENA_DIR` 更换目录。每个更新批次提交参数、优化器、进度和汇总计数。每约十万局记录累计和近期均值，暂停和结束时补点。每代保留进化前的权重快照。逐局数据在并行批次用完后释放。手动删除会清除该 Bot 的记录并保留模型编号计数，其他 Bot 已有的训练成果继续有效。
 
+## Docker 部署
+
+需要 Docker 和 Compose v2。两个镜像都基于 `python:3.13-slim-bookworm`，包含 C++20 编译器和 pybind11。训练镜像额外安装 NumPy 和 CPU 版 PyTorch。
+
+```bash
+mkdir -p auction_sim/build/self-play
+docker compose up -d --build web
+# 浏览器打开 http://127.0.0.1:8765/
+docker compose logs -f web
+docker compose down
+```
+
+先建好 `auction_sim/build/self-play`，否则 Docker 会以 root 身份创建挂载目录，容器内的 1000 用户无法写入模型和记录。`web` 会把对战报告、房间记录写到挂载的 `auction_sim/build/`。
+
+默认只发布到 `127.0.0.1`。换端口用 `AUCTION_PORT=9000 docker compose up -d web`；需要局域网访问时，把 `compose.yaml` 里的 `127.0.0.1:` 改成 `0.0.0.0:`。
+
+训练服务在 `training` profile 中，模型默认输出到 `auction_sim/build/self-play/model.pt`。服务名后面的参数会直接传给 `bot_training/self_play.py`：
+
+```bash
+docker compose --profile training run --rm train --envs 256 --steps 16 --updates 3 --seed 42
+```
+
+训练镜像使用 CPU，Docker 不会自动获得 GPU；构建时会运行原生引擎和网页模拟器的单元测试，并在镜像内缓存编译好的 C++ 扩展。使用 `docker compose --profile training build web train` 可单独重建镜像。
+
 ## 批量自我对弈
 
-在仓库根目录运行以下命令。首次创建环境会用 g++ 或 clang++ 自动编译 C++20 扩展，需要 Python 开发头文件。编译缓存位于 `auction_sim/build/`。网页试玩无需安装这些训练依赖。
+在仓库根目录运行以下命令。首次启动会自动编译 C++20 扩展。网页和原有 Bot 对战需要 pybind11、Python 开发头文件和 C++20 编译器。Linux 或 WSL 可用 g++ 或 clang++，Windows 可在 Visual Studio Developer PowerShell 中使用 MSVC。编译缓存位于 `auction_sim/build/`。下列命令还安装了自我对弈所需的 NumPy 和 PyTorch。
 
 ```bash
 python -m pip install numpy pybind11 torch
-python -m unittest auction_engine.test_batch
+python -m unittest auction_engine.test_batch auction_engine.test_room auction_engine.test_evaluate
 python -m unittest discover -s auction_sim
 python bot_training/self_play.py --envs 256 --steps 16 --updates 3 --seed 42
 ```
@@ -69,7 +93,49 @@ python bot_training/self_play.py --envs 256 --steps 16 --updates 3 --seed 42
 
 用 `env = AuctionEnvironment(n)` 创建原生环境，执行 `obs = env.reset(seed)` 初始化。每次调用 `obs, rewards, done = env.step(actions)`。观测为 `float32[n, 4, 74]`，包括阶段、角色、仪器、公开报价历史和可见藏品汇总，暂未编码逐件位置和完整棋盘。动作是连续的 `int64[n, 4]` 数组，0 表示跳过仪器或弃权，仪器编号从 1 起，竞价直接填金额。结算时 `rewards[n, 4]` 返回原始净收益，`done[n]` 标记已自动开新局的房间。
 
-网页房间和原有四 Bot 对战继续使用 Python 规则。可用 `Auction(..., controllers={0: bot})` 为第 0 席指定控制器，该席需标记为 Bot。实现 `action, memory = bot.act(observation, memory)`，初始记忆为 `None`。按 `observation["phase"]` 返回 `UseInstrument(slot)` 或 `SkipInstrument()`、`Bid(amount)` 或 `Pass()`。单席接口的仪器槽沿用网页从 0 开始的编号。批量模型使用张量接口，保存的权重不会自动加入网页列表。
+网页房间、四 Bot 对战和原有估值与出价训练都通过 `auction_sim/native_game.py` 使用同一套 C++ 规则。该接口逐席调用现有 Python 策略，并保留完整线索。自我对弈用批量 NumPy 接口。可用 `native_game.Auction(..., controllers={0: bot})` 为第 0 席指定控制器，该席需标记为 Bot。实现 `action, memory = bot.act(observation, memory)`，初始记忆为 `None`。按 `observation["phase"]` 返回 `UseInstrument(slot)` 或 `SkipInstrument()`、`Bid(amount)` 或 `Pass()`。单席接口的仪器槽沿用网页从 0 开始的编号。批量模型使用张量接口，保存的权重不会自动加入网页列表。
+
+## 无仪器线性报价 Bot
+
+`auction_sim/bots/linear_bid.py` 实现两种模式。首轮固定报 888,888，其后拿下模式用上一轮其他三个席位的最高报价乘以当轮系数，再四舍五入。如果上一轮最高对手报价不超过阈值，就从本轮起一直进入摆烂模式，报价为 1。若加赛规则要求更高的最低报价，使用该最低价。如果上一轮没有对手报价，就按 0 判断。两个模式都跳过仪器。
+
+初始阈值为 888,888。第 2 至 6 轮的初始系数依次为 0.85、0.90、0.95、1.00、1.01。
+
+```bash
+python bot_training/train_linear.py --seed 501214
+```
+
+脚本在 C++ 中比较 50 组参数，每组用相同的 10,000 个场景对战三个「10 万局估值 + 训练出价」Bot，并轮换席位，总计 500,000 局。按局均净收益选出训练版。另用 100,000 个独立场景，配对比较旧版、仅改报价参考的版本、初始参数和训练版。
+
+训练报告默认保存到 `auction_sim/build/linear-bid/opponents-500k.json`。发布的参数在 `bot_training/reports/linear_bid_opponents_500k.json`。系数以万分之一为单位，可用 `LinearBidBot(**report["parameters"])` 加载，并通过 `native_game.Auction(..., controllers={0: bot})` 指定席位。可给评测命令传 `--model bot_training/reports/linear_bid_200k.json` 重跑旧规则。
+
+用以下命令让训练版线性 Bot 对战三个「10 万局估值 + 训练出价」Bot。默认轮换座位跑 50 万局，报告保存各 Bot 的累计和局均净收益。
+
+```bash
+python bot_training/evaluate_linear.py --matches 500000
+```
+
+这套固定阵容默认在 C++ 中完成模型推理和全局对战，估值和出价权重直接读取已保存的模型文件。用 `--python-bots` 可用相同种子和座位配置切回 Python 策略，便于核对结果。网页和可自由搭配阵容的四 Bot 对战仍调用 Python 策略。
+
+想让线性 Bot 出现在训练竞技场，上传 [bot_training/linear_arena](bot_training/linear_arena/README.md) 中的 `model.py` 和 `config.json` 即可。它是固定规则模型，不需要训练任务，可以直接加入房间或评估任务。
+
+### 从摆烂恢复竞价
+
+设置 `recovery_threshold` 后，处于摆烂模式的 Bot 会在上一轮最高对手报价达到该值时恢复竞价，当轮按原线性公式报价。恢复后若最高对手报价再次降到摆烂阈值或以下，Bot 可以再次摆烂。恢复阈值必须高于摆烂阈值。省略恢复阈值时沿用单向切换。
+
+```bash
+python bot_training/train_linear_recovery.py --seed 501216
+```
+
+脚本固定原报价系数和摆烂阈值，每个候选跑 25,000 局，总计 500,000 局。候选含关闭恢复的对照和 19 个恢复阈值。另用独立的 100,000 个场景比较对照和训练中表现最好的恢复版本。传入 `--model bot_training/reports/linear_bid_recovery_500k.json` 可评测只训练恢复阈值的版本。传入 `--model bot_training/reports/linear_bid_opponents_500k.json` 可评测关闭恢复的版本。
+
+### 联合训练
+
+```bash
+python bot_training/train_linear_joint.py --seed 501218
+```
+
+从恢复版出发，同时调两个切换阈值和第 2 至 6 轮报价系数。首轮保持 888,888，全程跳过仪器。50 组参数各用相同的 10,000 个场景与三个「10 万局估值 + 竞价」Bot 对战。按训练局均净收益选出一组参数，再用独立的 100,000 个场景与恢复版配对评测。评测脚本默认加载联合训练参数 `bot_training/reports/linear_bid_joint_500k.json`。
 
 ## Bot 代码位置
 
@@ -96,13 +162,13 @@ python bot_training/self_play.py --envs 256 --steps 16 --updates 3 --seed 42
 
 ## 训练估价 Bot
 
-在仓库根目录，用安装了 `numpy` 的 Python 运行：
+在仓库根目录，安装上文的 C++ 环境依赖和 NumPy 后运行：
 
 ```bash
 python bot_training/train_value.py --train-matches 100000 --test-matches 5000 --seed 1210
 ```
 
-脚本使用 Python 拍卖引擎，先按局采集训练数据，再在后续独立模拟的货仓上评估。默认输出到 `auction_sim/build/training/`，可用 `--output` 更改。
+脚本使用 C++ 拍卖引擎，先按局采集训练数据，再在后续独立模拟的货仓上评估。默认输出到 `auction_sim/build/training/`，可用 `--output` 更改。
 
 采集和评估会自动分块使用多个 Python 进程。估值拟合按种子顺序读取样本。可以用 `--workers 1` 跑单进程对照，也可以用 `--workers 8` 手动指定进程数。
 

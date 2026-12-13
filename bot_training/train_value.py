@@ -1,4 +1,4 @@
-"""Train and evaluate a lot value estimator with the Python auction engine.
+"""Train and evaluate a lot value estimator with the C++ auction engine.
 
 Type conventions:
     WarehouseFactory: warehouse.WarehouseFactory, providing weighted catalog
@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT / "auction_sim"))
 
 from battle.config import BattleConfig
 from bots.learned import FEATURES, estimator, features
-from game import Auction, Seat
+from game import Seat
+from native_game import Auction, draw_native
 from warehouse import WarehouseFactory
 from workers import TrainingPool
 
@@ -120,7 +121,7 @@ def draw_case(factory, config, scenario):
     # auction_rng: RNG; loadout_rng: RNG
     auction_rng, loadout_rng = Random(auction_seed), Random(loadout_seed)
     # _: list[Placed] (unused draw metadata); lot: list[Placed]
-    _, lot = factory.draw(auction_rng)
+    _, lot = draw_native(factory, auction_rng)
     # loadout: tuple[tuple[str, str, str], ...], (name, role, kit) per seat
     loadout = tuple(
         (f"Bot {index}", bot.role.draw(loadout_rng), bot.kit.draw(loadout_rng))

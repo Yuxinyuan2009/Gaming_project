@@ -1,0 +1,1133 @@
+{
+  "seed": 501218,
+  "training_matches": 500000,
+  "matches_per_candidate": 10000,
+  "opponents": [
+    "learned-100k",
+    "learned-100k",
+    "learned-100k"
+  ],
+  "parameters": {
+    "factors": [
+      3500,
+      4250,
+      8250,
+      10750,
+      10600
+    ],
+    "threshold": 1163888,
+    "include_self": false,
+    "recovery_threshold": 1188888
+  },
+  "baseline_parameters": {
+    "factors": [
+      6250,
+      6750,
+      9000,
+      11000,
+      10850
+    ],
+    "threshold": 938888,
+    "include_self": false,
+    "recovery_threshold": 1200000
+  },
+  "training_baseline": {
+    "net_mean": 5681.7214,
+    "win_rate": 0.1407,
+    "overpay_rate_when_won": 0.5806680881307748,
+    "recovered_games": 1171,
+    "recovered_wins": 526,
+    "net_mean_when_recovered": 56115.08454312554,
+    "net_mean_when_recovered_and_won": 134542.5874524715
+  },
+  "training_best": {
+    "net_mean": 8153.4683,
+    "win_rate": 0.1186,
+    "overpay_rate_when_won": 0.5421585160202361,
+    "recovered_games": 2928,
+    "recovered_wins": 1045,
+    "net_mean_when_recovered": 35178.55908469945,
+    "net_mean_when_recovered_and_won": 115039.55598086125
+  },
+  "training_candidates": [
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          6750,
+          9000,
+          11000,
+          10850
+        ],
+        "threshold": 938888,
+        "include_self": false,
+        "recovery_threshold": 1200000
+      },
+      "net_mean": 5681.7214,
+      "win_rate": 0.1407,
+      "overpay_rate_when_won": 0.5806680881307748,
+      "recovered_games": 1171,
+      "recovered_wins": 526,
+      "net_mean_when_recovered": 56115.08454312554,
+      "net_mean_when_recovered_and_won": 134542.5874524715
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          8250,
+          8500,
+          8000,
+          12350
+        ],
+        "threshold": 638888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": -7827.025,
+      "win_rate": 0.0038,
+      "overpay_rate_when_won": 0.8157894736842105,
+      "recovered_games": 2,
+      "recovered_wins": 0,
+      "net_mean_when_recovered": 8167.5,
+      "net_mean_when_recovered_and_won": null
+    },
+    {
+      "parameters": {
+        "factors": [
+          3250,
+          5750,
+          10000,
+          13500,
+          11350
+        ],
+        "threshold": 1113888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": -55359.8878,
+      "win_rate": 0.2028,
+      "overpay_rate_when_won": 0.8121301775147929,
+      "recovered_games": 2843,
+      "recovered_wins": 1697,
+      "net_mean_when_recovered": -137510.3397819205,
+      "net_mean_when_recovered_and_won": -224066.70123747792
+    },
+    {
+      "parameters": {
+        "factors": [
+          8750,
+          7250,
+          6500,
+          11500,
+          7850
+        ],
+        "threshold": 1038888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": -2386.9157,
+      "win_rate": 0.1588,
+      "overpay_rate_when_won": 0.6272040302267002,
+      "recovered_games": 2338,
+      "recovered_wins": 1108,
+      "net_mean_when_recovered": 18522.76390076989,
+      "net_mean_when_recovered_and_won": 48710.34115523466
+    },
+    {
+      "parameters": {
+        "factors": [
+          8250,
+          6250,
+          7000,
+          9500,
+          12350
+        ],
+        "threshold": 1088888,
+        "include_self": false,
+        "recovery_threshold": 1113888
+      },
+      "net_mean": -5144.1377,
+      "win_rate": 0.0089,
+      "overpay_rate_when_won": 0.5280898876404494,
+      "recovered_games": 3440,
+      "recovered_wins": 68,
+      "net_mean_when_recovered": -954.2360465116279,
+      "net_mean_when_recovered_and_won": 381173.0
+    },
+    {
+      "parameters": {
+        "factors": [
+          8250,
+          4250,
+          6500,
+          10000,
+          13850
+        ],
+        "threshold": 638888,
+        "include_self": false,
+        "recovery_threshold": 1425000
+      },
+      "net_mean": -6246.8133,
+      "win_rate": 0.1163,
+      "overpay_rate_when_won": 0.6104901117798797,
+      "recovered_games": 1,
+      "recovered_wins": 0,
+      "net_mean_when_recovered": 3073.0,
+      "net_mean_when_recovered_and_won": null
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          5250,
+          8500,
+          14000,
+          13350
+        ],
+        "threshold": 963888,
+        "include_self": false,
+        "recovery_threshold": 988888
+      },
+      "net_mean": -96372.3845,
+      "win_rate": 0.272,
+      "overpay_rate_when_won": 0.8584558823529411,
+      "recovered_games": 3727,
+      "recovered_wins": 1760,
+      "net_mean_when_recovered": -144292.44298363294,
+      "net_mean_when_recovered_and_won": -296151.55056818185
+    },
+    {
+      "parameters": {
+        "factors": [
+          7750,
+          9250,
+          6000,
+          12500,
+          10350
+        ],
+        "threshold": 738888,
+        "include_self": false,
+        "recovery_threshold": 1400000
+      },
+      "net_mean": -60231.7615,
+      "win_rate": 0.3359,
+      "overpay_rate_when_won": 0.7758261387317654,
+      "recovered_games": 9,
+      "recovered_wins": 7,
+      "net_mean_when_recovered": -519845.1111111111,
+      "net_mean_when_recovered_and_won": -675033.5714285715
+    },
+    {
+      "parameters": {
+        "factors": [
+          7750,
+          9750,
+          11500,
+          12500,
+          10850
+        ],
+        "threshold": 1213888,
+        "include_self": false,
+        "recovery_threshold": 1500000
+      },
+      "net_mean": -17449.699,
+      "win_rate": 0.101,
+      "overpay_rate_when_won": 0.7504950495049505,
+      "recovered_games": 790,
+      "recovered_wins": 734,
+      "net_mean_when_recovered": -48898.637974683545,
+      "net_mean_when_recovered_and_won": -52702.16485013624
+    },
+    {
+      "parameters": {
+        "factors": [
+          6750,
+          5750,
+          9000,
+          12500,
+          10350
+        ],
+        "threshold": 1213888,
+        "include_self": false,
+        "recovery_threshold": 1400000
+      },
+      "net_mean": -17785.3758,
+      "win_rate": 0.0897,
+      "overpay_rate_when_won": 0.725752508361204,
+      "recovered_games": 1284,
+      "recovered_wins": 776,
+      "net_mean_when_recovered": -70515.06853582554,
+      "net_mean_when_recovered_and_won": -111056.67139175258
+    },
+    {
+      "parameters": {
+        "factors": [
+          8250,
+          6250,
+          7000,
+          9500,
+          10850
+        ],
+        "threshold": 1063888,
+        "include_self": false,
+        "recovery_threshold": 1088888
+      },
+      "net_mean": -5040.001,
+      "win_rate": 0.0094,
+      "overpay_rate_when_won": 0.5106382978723404,
+      "recovered_games": 3570,
+      "recovered_wins": 70,
+      "net_mean_when_recovered": -941.2761904761904,
+      "net_mean_when_recovered_and_won": 377682.2428571429
+    },
+    {
+      "parameters": {
+        "factors": [
+          3250,
+          5750,
+          9000,
+          12000,
+          10850
+        ],
+        "threshold": 1038888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": -13014.926,
+      "win_rate": 0.1672,
+      "overpay_rate_when_won": 0.6746411483253588,
+      "recovered_games": 2333,
+      "recovered_wins": 1173,
+      "net_mean_when_recovered": -7064.894984997857,
+      "net_mean_when_recovered_and_won": -5367.650468883206
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          7750,
+          8500,
+          10000,
+          11350
+        ],
+        "threshold": 913888,
+        "include_self": false,
+        "recovery_threshold": 1000000
+      },
+      "net_mean": -2182.0875,
+      "win_rate": 0.0654,
+      "overpay_rate_when_won": 0.5443425076452599,
+      "recovered_games": 2681,
+      "recovered_wins": 336,
+      "net_mean_when_recovered": 1291.8187243565833,
+      "net_mean_when_recovered_and_won": 61400.02976190476
+    },
+    {
+      "parameters": {
+        "factors": [
+          7750,
+          5250,
+          6500,
+          11000,
+          10850
+        ],
+        "threshold": 638888,
+        "include_self": false,
+        "recovery_threshold": 900000
+      },
+      "net_mean": -6706.5298,
+      "win_rate": 0.3127,
+      "overpay_rate_when_won": 0.6559002238567317,
+      "recovered_games": 8,
+      "recovered_wins": 3,
+      "net_mean_when_recovered": -71932.375,
+      "net_mean_when_recovered_and_won": -168329.0
+    },
+    {
+      "parameters": {
+        "factors": [
+          7250,
+          9750,
+          8000,
+          13000,
+          8850
+        ],
+        "threshold": 738888,
+        "include_self": false,
+        "recovery_threshold": 1000000
+      },
+      "net_mean": -90297.8779,
+      "win_rate": 0.3642,
+      "overpay_rate_when_won": 0.8171334431630972,
+      "recovered_games": 172,
+      "recovered_wins": 104,
+      "net_mean_when_recovered": -234373.0,
+      "net_mean_when_recovered_and_won": -381612.6826923077
+    },
+    {
+      "parameters": {
+        "factors": [
+          9250,
+          7250,
+          9000,
+          10000,
+          9850
+        ],
+        "threshold": 1113888,
+        "include_self": false,
+        "recovery_threshold": 1400000
+      },
+      "net_mean": -5581.75,
+      "win_rate": 0.0205,
+      "overpay_rate_when_won": 0.47317073170731705,
+      "recovered_games": 1007,
+      "recovered_wins": 138,
+      "net_mean_when_recovered": 11101.67825223436,
+      "net_mean_when_recovered_and_won": 132412.21739130435
+    },
+    {
+      "parameters": {
+        "factors": [
+          8250,
+          4750,
+          8500,
+          12500,
+          12850
+        ],
+        "threshold": 963888,
+        "include_self": false,
+        "recovery_threshold": 1225000
+      },
+      "net_mean": -27494.765,
+      "win_rate": 0.1614,
+      "overpay_rate_when_won": 0.7267657992565055,
+      "recovered_games": 1219,
+      "recovered_wins": 691,
+      "net_mean_when_recovered": -53086.18785890074,
+      "net_mean_when_recovered_and_won": -87548.31259044862
+    },
+    {
+      "parameters": {
+        "factors": [
+          8750,
+          4250,
+          10000,
+          13000,
+          9350
+        ],
+        "threshold": 1213888,
+        "include_self": false,
+        "recovery_threshold": 1238888
+      },
+      "net_mean": -37487.0679,
+      "win_rate": 0.1696,
+      "overpay_rate_when_won": 0.7676886792452831,
+      "recovered_games": 2573,
+      "recovered_wins": 1540,
+      "net_mean_when_recovered": -107433.69296541002,
+      "net_mean_when_recovered_and_won": -173287.82077922078
+    },
+    {
+      "parameters": {
+        "factors": [
+          3750,
+          4750,
+          7000,
+          11000,
+          10350
+        ],
+        "threshold": 1088888,
+        "include_self": false,
+        "recovery_threshold": 1113888
+      },
+      "net_mean": 6137.9561,
+      "win_rate": 0.1619,
+      "overpay_rate_when_won": 0.5904879555281037,
+      "recovered_games": 3434,
+      "recovered_wins": 1341,
+      "net_mean_when_recovered": 22770.364006988933,
+      "net_mean_when_recovered_and_won": 72283.30425055929
+    },
+    {
+      "parameters": {
+        "factors": [
+          4250,
+          8750,
+          11500,
+          12500,
+          9850
+        ],
+        "threshold": 1163888,
+        "include_self": false,
+        "recovery_threshold": 1188888
+      },
+      "net_mean": -47739.368,
+      "win_rate": 0.2962,
+      "overpay_rate_when_won": 0.7532072923700203,
+      "recovered_games": 2930,
+      "recovered_wins": 2600,
+      "net_mean_when_recovered": -121581.62559726962,
+      "net_mean_when_recovered_and_won": -136045.5776923077
+    },
+    {
+      "parameters": {
+        "factors": [
+          5250,
+          5750,
+          10000,
+          11000,
+          11350
+        ],
+        "threshold": 788888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": 6353.5169,
+      "win_rate": 0.2737,
+      "overpay_rate_when_won": 0.6324442820606504,
+      "recovered_games": 170,
+      "recovered_wins": 96,
+      "net_mean_when_recovered": -109123.53529411765,
+      "net_mean_when_recovered_and_won": -188587.33333333334
+    },
+    {
+      "parameters": {
+        "factors": [
+          6750,
+          7250,
+          12000,
+          9500,
+          7850
+        ],
+        "threshold": 1113888,
+        "include_self": false,
+        "recovery_threshold": 1350000
+      },
+      "net_mean": -3733.5861,
+      "win_rate": 0.0275,
+      "overpay_rate_when_won": 0.5272727272727272,
+      "recovered_games": 1289,
+      "recovered_wins": 165,
+      "net_mean_when_recovered": 5443.958107059736,
+      "net_mean_when_recovered_and_won": 88522.97575757575
+    },
+    {
+      "parameters": {
+        "factors": [
+          8750,
+          5250,
+          6000,
+          13000,
+          10350
+        ],
+        "threshold": 938888,
+        "include_self": false,
+        "recovery_threshold": 1375000
+      },
+      "net_mean": -36411.1558,
+      "win_rate": 0.1395,
+      "overpay_rate_when_won": 0.7792114695340502,
+      "recovered_games": 421,
+      "recovered_wins": 276,
+      "net_mean_when_recovered": -70904.16864608075,
+      "net_mean_when_recovered_and_won": -105921.34782608696
+    },
+    {
+      "parameters": {
+        "factors": [
+          9250,
+          3750,
+          10000,
+          14000,
+          9850
+        ],
+        "threshold": 1138888,
+        "include_self": false,
+        "recovery_threshold": 1200000
+      },
+      "net_mean": -69594.445,
+      "win_rate": 0.1948,
+      "overpay_rate_when_won": 0.8490759753593429,
+      "recovered_games": 2719,
+      "recovered_wins": 1648,
+      "net_mean_when_recovered": -189451.75763148215,
+      "net_mean_when_recovered_and_won": -306462.5218446602
+    },
+    {
+      "parameters": {
+        "factors": [
+          7250,
+          8500,
+          8250,
+          10500,
+          10100
+        ],
+        "threshold": 913888,
+        "include_self": false,
+        "recovery_threshold": 1100000
+      },
+      "net_mean": -888.979,
+      "win_rate": 0.1297,
+      "overpay_rate_when_won": 0.5481881264456437,
+      "recovered_games": 1608,
+      "recovered_wins": 481,
+      "net_mean_when_recovered": -278.8333333333333,
+      "net_mean_when_recovered_and_won": 17030.467775467776
+    },
+    {
+      "parameters": {
+        "factors": [
+          5250,
+          8500,
+          9500,
+          9750,
+          12100
+        ],
+        "threshold": 988888,
+        "include_self": false,
+        "recovery_threshold": 1013888
+      },
+      "net_mean": -4967.9426,
+      "win_rate": 0.0297,
+      "overpay_rate_when_won": 0.5420875420875421,
+      "recovered_games": 3800,
+      "recovered_wins": 217,
+      "net_mean_when_recovered": -7619.77552631579,
+      "net_mean_when_recovered_and_won": -6169.437788018433
+    },
+    {
+      "parameters": {
+        "factors": [
+          5750,
+          6000,
+          8000,
+          10500,
+          11100
+        ],
+        "threshold": 1038888,
+        "include_self": false,
+        "recovery_threshold": 1075000
+      },
+      "net_mean": -759.6095,
+      "win_rate": 0.1267,
+      "overpay_rate_when_won": 0.5493291239147593,
+      "recovered_games": 3539,
+      "recovered_wins": 962,
+      "net_mean_when_recovered": 6596.1658660638595,
+      "net_mean_when_recovered_and_won": 46462.36486486487
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          5250,
+          8500,
+          9750,
+          9850
+        ],
+        "threshold": 963888,
+        "include_self": false,
+        "recovery_threshold": 1150000
+      },
+      "net_mean": -4739.9467,
+      "win_rate": 0.0206,
+      "overpay_rate_when_won": 0.5339805825242718,
+      "recovered_games": 1814,
+      "recovered_wins": 114,
+      "net_mean_when_recovered": -6321.407386990078,
+      "net_mean_when_recovered_and_won": 23338.657894736843
+    },
+    {
+      "parameters": {
+        "factors": [
+          6500,
+          6250,
+          7750,
+          9750,
+          12100
+        ],
+        "threshold": 913888,
+        "include_self": false,
+        "recovery_threshold": 1250000
+      },
+      "net_mean": -4313.8155,
+      "win_rate": 0.0201,
+      "overpay_rate_when_won": 0.5074626865671642,
+      "recovered_games": 703,
+      "recovered_wins": 52,
+      "net_mean_when_recovered": 2011.25746799431,
+      "net_mean_when_recovered_and_won": 105485.75
+    },
+    {
+      "parameters": {
+        "factors": [
+          5250,
+          5750,
+          10000,
+          10250,
+          12600
+        ],
+        "threshold": 888888,
+        "include_self": false,
+        "recovery_threshold": 1100000
+      },
+      "net_mean": -50.3794,
+      "win_rate": 0.1029,
+      "overpay_rate_when_won": 0.5558794946550049,
+      "recovered_games": 1306,
+      "recovered_wins": 315,
+      "net_mean_when_recovered": 16958.83690658499,
+      "net_mean_when_recovered_and_won": 91004.01587301587
+    },
+    {
+      "parameters": {
+        "factors": [
+          2750,
+          5250,
+          6000,
+          11000,
+          10100
+        ],
+        "threshold": 1188888,
+        "include_self": false,
+        "recovery_threshold": 1213888
+      },
+      "net_mean": 4783.2742,
+      "win_rate": 0.1281,
+      "overpay_rate_when_won": 0.5729898516783762,
+      "recovered_games": 2733,
+      "recovered_wins": 1157,
+      "net_mean_when_recovered": 31739.221002561288,
+      "net_mean_when_recovered_and_won": 87269.5540190147
+    },
+    {
+      "parameters": {
+        "factors": [
+          6500,
+          4500,
+          10000,
+          11500,
+          12350
+        ],
+        "threshold": 888888,
+        "include_self": false,
+        "recovery_threshold": 1100000
+      },
+      "net_mean": -3927.8092,
+      "win_rate": 0.2385,
+      "overpay_rate_when_won": 0.650314465408805,
+      "recovered_games": 1306,
+      "recovered_wins": 693,
+      "net_mean_when_recovered": -653.7741194486983,
+      "net_mean_when_recovered_and_won": 4507.789321789322
+    },
+    {
+      "parameters": {
+        "factors": [
+          3250,
+          5500,
+          7500,
+          11750,
+          10600
+        ],
+        "threshold": 1188888,
+        "include_self": false,
+        "recovery_threshold": 1213888
+      },
+      "net_mean": -10386.3331,
+      "win_rate": 0.1479,
+      "overpay_rate_when_won": 0.6572008113590264,
+      "recovered_games": 2733,
+      "recovered_wins": 1338,
+      "net_mean_when_recovered": -16799.231979509696,
+      "net_mean_when_recovered_and_won": -24751.91405082212
+    },
+    {
+      "parameters": {
+        "factors": [
+          3500,
+          4250,
+          8250,
+          10750,
+          10600
+        ],
+        "threshold": 1163888,
+        "include_self": false,
+        "recovery_threshold": 1188888
+      },
+      "net_mean": 8153.4683,
+      "win_rate": 0.1186,
+      "overpay_rate_when_won": 0.5421585160202361,
+      "recovered_games": 2928,
+      "recovered_wins": 1045,
+      "net_mean_when_recovered": 35178.55908469945,
+      "net_mean_when_recovered_and_won": 115039.55598086125
+    },
+    {
+      "parameters": {
+        "factors": [
+          1750,
+          5500,
+          5500,
+          9750,
+          9850
+        ],
+        "threshold": 1213888,
+        "include_self": false,
+        "recovery_threshold": 1238888
+      },
+      "net_mean": -4427.6967,
+      "win_rate": 0.0165,
+      "overpay_rate_when_won": 0.49696969696969695,
+      "recovered_games": 2568,
+      "recovered_wins": 143,
+      "net_mean_when_recovered": 4762.163940809969,
+      "net_mean_when_recovered_and_won": 234662.04195804195
+    },
+    {
+      "parameters": {
+        "factors": [
+          2500,
+          5750,
+          5750,
+          11500,
+          9350
+        ],
+        "threshold": 1163888,
+        "include_self": false,
+        "recovery_threshold": 1263888
+      },
+      "net_mean": -1921.4845,
+      "win_rate": 0.1243,
+      "overpay_rate_when_won": 0.6178600160901045,
+      "recovered_games": 2189,
+      "recovered_wins": 1068,
+      "net_mean_when_recovered": 12974.38921882138,
+      "net_mean_when_recovered_and_won": 36129.847378277154
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          6000,
+          10750,
+          11500,
+          11850
+        ],
+        "threshold": 913888,
+        "include_self": false,
+        "recovery_threshold": 1175000
+      },
+      "net_mean": -7756.1294,
+      "win_rate": 0.2928,
+      "overpay_rate_when_won": 0.664275956284153,
+      "recovered_games": 1066,
+      "recovered_wins": 795,
+      "net_mean_when_recovered": 45343.12195121951,
+      "net_mean_when_recovered_and_won": 62245.85157232705
+    },
+    {
+      "parameters": {
+        "factors": [
+          5000,
+          8000,
+          8250,
+          11500,
+          11350
+        ],
+        "threshold": 863888,
+        "include_self": false,
+        "recovery_threshold": 1325000
+      },
+      "net_mean": -6135.838,
+      "win_rate": 0.1786,
+      "overpay_rate_when_won": 0.6455767077267637,
+      "recovered_games": 251,
+      "recovered_wins": 144,
+      "net_mean_when_recovered": 105796.65737051793,
+      "net_mean_when_recovered_and_won": 185302.84722222222
+    },
+    {
+      "parameters": {
+        "factors": [
+          4000,
+          4500,
+          6750,
+          10500,
+          9600
+        ],
+        "threshold": 1163888,
+        "include_self": false,
+        "recovery_threshold": 1188888
+      },
+      "net_mean": 502.7808,
+      "win_rate": 0.097,
+      "overpay_rate_when_won": 0.5247422680412371,
+      "recovered_games": 2929,
+      "recovered_wins": 853,
+      "net_mean_when_recovered": 15818.808467053603,
+      "net_mean_when_recovered_and_won": 76777.53106682298
+    },
+    {
+      "parameters": {
+        "factors": [
+          6250,
+          6750,
+          11000,
+          10250,
+          10850
+        ],
+        "threshold": 738888,
+        "include_self": false,
+        "recovery_threshold": 1300000
+      },
+      "net_mean": -1478.4694,
+      "win_rate": 0.2834,
+      "overpay_rate_when_won": 0.6347918136908962,
+      "recovered_games": 17,
+      "recovered_wins": 8,
+      "net_mean_when_recovered": -113194.4705882353,
+      "net_mean_when_recovered_and_won": -245553.25
+    },
+    {
+      "parameters": {
+        "factors": [
+          7250,
+          6750,
+          9500,
+          10750,
+          10850
+        ],
+        "threshold": 813888,
+        "include_self": false,
+        "recovery_threshold": 1275000
+      },
+      "net_mean": 6145.8811,
+      "win_rate": 0.1811,
+      "overpay_rate_when_won": 0.5825510767531751,
+      "recovered_games": 150,
+      "recovered_wins": 61,
+      "net_mean_when_recovered": -26233.38,
+      "net_mean_when_recovered_and_won": -60502.770491803276
+    },
+    {
+      "parameters": {
+        "factors": [
+          5000,
+          6500,
+          10500,
+          12250,
+          11100
+        ],
+        "threshold": 813888,
+        "include_self": false,
+        "recovery_threshold": 1300000
+      },
+      "net_mean": -56005.8691,
+      "win_rate": 0.3841,
+      "overpay_rate_when_won": 0.750325436084353,
+      "recovered_games": 128,
+      "recovered_wins": 105,
+      "net_mean_when_recovered": -44276.359375,
+      "net_mean_when_recovered_and_won": -54828.933333333334
+    },
+    {
+      "parameters": {
+        "factors": [
+          8500,
+          6000,
+          8250,
+          9500,
+          10850
+        ],
+        "threshold": 913888,
+        "include_self": false,
+        "recovery_threshold": 1350000
+      },
+      "net_mean": -4966.1894,
+      "win_rate": 0.0069,
+      "overpay_rate_when_won": 0.5072463768115942,
+      "recovered_games": 377,
+      "recovered_wins": 13,
+      "net_mean_when_recovered": 12137.424403183024,
+      "net_mean_when_recovered_and_won": 459428.0
+    },
+    {
+      "parameters": {
+        "factors": [
+          7000,
+          5750,
+          8500,
+          10750,
+          10100
+        ],
+        "threshold": 788888,
+        "include_self": false,
+        "recovery_threshold": 1325000
+      },
+      "net_mean": 5912.0228,
+      "win_rate": 0.1972,
+      "overpay_rate_when_won": 0.5927991886409736,
+      "recovered_games": 73,
+      "recovered_wins": 36,
+      "net_mean_when_recovered": -44283.397260273974,
+      "net_mean_when_recovered_and_won": -92887.47222222222
+    },
+    {
+      "parameters": {
+        "factors": [
+          6750,
+          6250,
+          9250,
+          10750,
+          11350
+        ],
+        "threshold": 763888,
+        "include_self": false,
+        "recovery_threshold": 1200000
+      },
+      "net_mean": 2714.6183,
+      "win_rate": 0.2176,
+      "overpay_rate_when_won": 0.6038602941176471,
+      "recovered_games": 80,
+      "recovered_wins": 34,
+      "net_mean_when_recovered": -76714.375,
+      "net_mean_when_recovered_and_won": -175929.76470588235
+    },
+    {
+      "parameters": {
+        "factors": [
+          4000,
+          4750,
+          7000,
+          9750,
+          9600
+        ],
+        "threshold": 988888,
+        "include_self": false,
+        "recovery_threshold": 1013888
+      },
+      "net_mean": -5031.544,
+      "win_rate": 0.0303,
+      "overpay_rate_when_won": 0.5445544554455446,
+      "recovered_games": 3801,
+      "recovered_wins": 225,
+      "net_mean_when_recovered": -7728.571428571428,
+      "net_mean_when_recovered_and_won": -4114.524444444444
+    },
+    {
+      "parameters": {
+        "factors": [
+          4000,
+          3500,
+          9500,
+          11750,
+          11850
+        ],
+        "threshold": 1038888,
+        "include_self": false,
+        "recovery_threshold": 1313888
+      },
+      "net_mean": -7245.5531,
+      "win_rate": 0.1146,
+      "overpay_rate_when_won": 0.6544502617801047,
+      "recovered_games": 1187,
+      "recovered_wins": 656,
+      "net_mean_when_recovered": 23015.100252737993,
+      "net_mean_when_recovered_and_won": 47741.03506097561
+    },
+    {
+      "parameters": {
+        "factors": [
+          6000,
+          6000,
+          9750,
+          10250,
+          9600
+        ],
+        "threshold": 738888,
+        "include_self": false,
+        "recovery_threshold": 1225000
+      },
+      "net_mean": -4539.7992,
+      "win_rate": 0.1514,
+      "overpay_rate_when_won": 0.5984147952443857,
+      "recovered_games": 27,
+      "recovered_wins": 11,
+      "net_mean_when_recovered": -68941.25925925926,
+      "net_mean_when_recovered_and_won": -175253.0
+    },
+    {
+      "parameters": {
+        "factors": [
+          4500,
+          6250,
+          9500,
+          11250,
+          11100
+        ],
+        "threshold": 713888,
+        "include_self": false,
+        "recovery_threshold": 1100000
+      },
+      "net_mean": -14289.7835,
+      "win_rate": 0.3038,
+      "overpay_rate_when_won": 0.6675444371296906,
+      "recovered_games": 42,
+      "recovered_wins": 28,
+      "net_mean_when_recovered": -182612.85714285713,
+      "net_mean_when_recovered_and_won": -274278.60714285716
+    },
+    {
+      "parameters": {
+        "factors": [
+          2250,
+          3250,
+          8500,
+          11000,
+          11850
+        ],
+        "threshold": 1088888,
+        "include_self": false,
+        "recovery_threshold": 1263888
+      },
+      "net_mean": 6758.2788,
+      "win_rate": 0.1099,
+      "overpay_rate_when_won": 0.5605095541401274,
+      "recovered_games": 1850,
+      "recovered_wins": 827,
+      "net_mean_when_recovered": 52897.39621621621,
+      "net_mean_when_recovered_and_won": 128788.22249093108
+    }
+  ],
+  "holdout": {
+    "seed": 501219,
+    "matches_per_version": 100000,
+    "baseline": {
+      "net_mean": 7179.26354,
+      "win_rate": 0.14066,
+      "overpay_rate_when_won": 0.5707379496658609,
+      "recovered_games": 11463,
+      "recovered_wins": 5177,
+      "net_mean_when_recovered": 29870.414289453023,
+      "net_mean_when_recovered_and_won": 76085.33262507243
+    },
+    "trained": {
+      "net_mean": 10170.40705,
+      "win_rate": 0.11668,
+      "overpay_rate_when_won": 0.5316249571477546,
+      "recovered_games": 28804,
+      "recovered_wins": 10324,
+      "net_mean_when_recovered": 46585.82495486738,
+      "net_mean_when_recovered_and_won": 146307.2908756296
+    },
+    "trained_vs_baseline": {
+      "net_mean_difference": 2991.14351,
+      "paired_ci95": [
+        1471.2917632519545,
+        4510.995256748045
+      ]
+    }
+  }
+}

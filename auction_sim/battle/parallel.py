@@ -1,4 +1,4 @@
-"""Bounded process pool for Python batch battles."""
+"""Bounded process pool for four-Bot battles."""
 
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor

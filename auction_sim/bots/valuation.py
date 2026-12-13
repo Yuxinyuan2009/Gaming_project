@@ -18,6 +18,7 @@ import re
 from statistics import median
 from typing import NamedTuple
 
+from bots.base import visible_count
 from effects import CATEGORY, PACKS, QUALITY
 
 
@@ -183,10 +184,9 @@ class BotStrategy:
             int: estimated total value of the warehouse.
         """
         # visible: list[Clue]
-        visible = observation["visible"]
         facts = observation.get("facts")
         if facts is None:
-            facts = self.summarize_clues(map(self.measure_clue, visible))
+            facts = self.summarize_clues(map(self.measure_clue, observation["visible"]))
         known_value, known_area = facts.prior_value, facts.prior_area
 
         count = observation.get("lot_count")
@@ -200,15 +200,15 @@ class BotStrategy:
             if reading:
                 area = int(reading[1].replace(",", ""))
             if clue["text"] == "上膛 · 揭示全仓藏品的品质。":
-                count = len(visible)
+                count = visible_count(observation)
 
         # unseen_value: float
         if count is not None:
-            unseen_value = max(0, count - len(visible)) * self.mean_value
+            unseen_value = max(0, count - visible_count(observation)) * self.mean_value
         elif area is not None:
             unseen_value = max(0, area - known_area) * self.value_per_cell
         else:
-            unseen_value = max(0, self.mean_count - len(visible)) * self.mean_value
+            unseen_value = max(0, self.mean_count - visible_count(observation)) * self.mean_value
         return int(known_value + unseen_value)
 
     def choose_instrument(self, observation, kit, rng, *, baseline=None):
@@ -226,8 +226,6 @@ class BotStrategy:
         """
         if not observation["ready"]:
             return None
-        # visible: list[Clue]
-        visible = observation["visible"]
         slots = observation.get("tool_slots")
         if slots is None:
             slots = [tool["slot"] for tool in observation["tools"] if tool["enabled"]]
@@ -245,9 +243,9 @@ class BotStrategy:
                 continue
             if kind not in coverage:
                 field = "id" if kind == "full" else "w" if kind == "shape" else "quality"
-                coverage[kind] = sum(field in clue for clue in visible)
+                coverage[kind] = sum(field in clue for clue in observation["visible"])
             covered = coverage[kind]
-            remaining = max(0, 1 - covered / max(self.mean_count, len(visible)))
+            remaining = max(0, 1 - covered / max(self.mean_count, visible_count(observation)))
             score = size * TOOL_SIGNALS[kind] * remaining / max(1, fee)
             if score > 0:
                 scores[slot] = score

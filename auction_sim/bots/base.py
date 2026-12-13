@@ -29,6 +29,12 @@ class Bot(Protocol):
         ...
 
 
+def visible_count(observation):
+    if "visible_count" in observation:
+        return observation["visible_count"]
+    return len(observation["visible"])
+
+
 class StrategyAdapter:
     """Expose existing Python strategies through the same interface as custom bots."""
 
@@ -44,7 +50,7 @@ class StrategyAdapter:
         kwargs = {}
         if self.values_items:
             # Reuse the estimate only when the instrument yielded no new valuation data.
-            visible = observation["visible"]
+            visible = observation.get("facts") if "visible_count" in observation else observation["visible"]
             size = observation.get("lot_count"), observation.get("lot_area")
             if memory and memory[0] is visible and memory[1] == size:
                 baseline = memory[2]

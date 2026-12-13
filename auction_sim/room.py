@@ -13,7 +13,8 @@ from arena.store import Store, controllers
 from battle.config import KIT_PRESET, ROLE_PRESET
 from bots import WEB_MODES
 from effects import PACKS, ROLES
-from game import Auction, Seat
+from game import Seat
+from native_game import Auction, draw_native
 
 
 BOT_PACKS = tuple(key for key, (_, tools) in PACKS.items() if tools)
@@ -96,7 +97,7 @@ class Room:
     def start(self, factory, rng):
         self.seed = rng.getrandbits(64)
         local = Random(self.seed)
-        _, lot = factory.draw(local)
+        _, lot = draw_native(factory, local)
         players = [Seat(s.name, draw_loadout(s.role, ROLE_PRESET, local), draw_loadout(s.kit, KIT_PRESET, local))
                    for s in self.humans]
         players.extend(Seat(f"Bot {i + 1}", local.choice(tuple(ROLES)), bot=True)

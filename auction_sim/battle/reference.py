@@ -1,9 +1,10 @@
-"""Python batch engine using the same auction as live rooms."""
+"""Run Bot controllers against the same C++ rules as live rooms."""
 
 from random import Random
 
 from arena.store import controllers
-from game import Auction, Seat
+from game import Seat
+from native_game import Auction, draw_native
 
 from .stats import BotStats
 
@@ -52,7 +53,7 @@ def play_matches(factory, config, seeds, totals, *, stopped=None, progress=None)
         # Keep future warehouses independent of these strategies' decisions and match lengths.
         auction_rng = Random(auction_seed)
         loadout_rng = Random(loadout_seed)
-        _, lot = factory.draw(auction_rng)
+        _, lot = draw_native(factory, auction_rng)
         seats = [Seat(name, bot.role.draw(loadout_rng), bot.kit.draw(loadout_rng), bot=True)
                  for name, bot in zip(names, config.bots)]
         if custom:

@@ -15,6 +15,7 @@ from zipfile import ZipFile
 import numpy as np
 from openpyxl import load_workbook
 
+from native_game import draw_native
 from warehouse import DATA_FILE, HEIGHT, WIDTH, WarehouseFactory, place_shapes
 
 
@@ -253,7 +254,7 @@ def main():
     args.output.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     simulator = WarehouseFactory(args.output)
     rng = Random(20261201)
-    generated = [sum(p.item.area for p in simulator.draw(rng)[1]) for _ in range(5000)]
+    generated = [sum(p.item.area for p in draw_native(simulator, rng)[1]) for _ in range(5000)]
     report = {
         "version_14": audit14, "version_15": audit15, "latest_only": exceptions,
         "weight_total": sum(i["weight"] for i in items), "placement_chosen": placement,

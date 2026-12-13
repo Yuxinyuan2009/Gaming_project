@@ -1,0 +1,28 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    init: true
+    ports:
+      - "127.0.0.1:${AUCTION_PORT:-8765}:8765"
+    volumes:
+      - ./auction_sim/build:/app/auction_sim/build
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  train:
+    profiles: ["training"]
+    build:
+      context: .
+      target: train
+    init: true
+    volumes:
+      - ./auction_sim/build/self-play:/app/auction_sim/build/self-play

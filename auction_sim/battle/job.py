@@ -21,7 +21,7 @@ class BattleJob:
         self.completed = 0
         self.report = None
         self.report_saved = False
-        self.engine = "python"
+        self.engine = "cpp"
         self.started = None
         self.elapsed = None
 

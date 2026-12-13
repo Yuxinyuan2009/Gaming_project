@@ -1,0 +1,6 @@
+{
+  "factors": [3500, 4250, 8250, 10750, 10600],
+  "threshold": 1163888,
+  "include_self": false,
+  "recovery_threshold": 1188888
+}

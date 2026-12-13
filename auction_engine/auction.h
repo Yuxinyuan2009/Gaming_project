@@ -35,6 +35,23 @@ struct Tool {
     std::int32_t fields, count, target, filter, fee, label;
 };
 
+struct CluePrior {
+    double value;
+    double area;
+};
+
+struct ValuationFacts {
+    double prior_value = 0;
+    double prior_area = 0;
+    std::int64_t known_value = 0;
+    int known_prices = 0;
+    int known_cells = 0;
+    std::array<int, 6> quality_counts{};
+    int outlines = 0;
+    int identities = 0;
+    int count = 0;
+};
+
 struct Settings {
     std::vector<Item> items;
     std::vector<double> item_cdf, threshold_cdf, roles, kits;
@@ -106,6 +123,8 @@ Items sample(Items pool, int count, BattleRandom &rng) {
 struct Warehouse {
     Items lot;
     Items every;
+    std::array<int, cells> positions{};
+    int threshold = 0;
     int area = 0;
     int largest_area = 0;
     std::int64_t value = 0;
@@ -129,6 +148,7 @@ struct Warehouse {
                 anchors[i] = y * width + x;
                 const unsigned mask = ((1U << item.width) - 1) << x;
                 for (int row = y; row < y + item.height; ++row) rows[row] |= mask;
+                positions[i] = y * width + x;
                 placed = true;
                 break;
             }
@@ -139,7 +159,8 @@ struct Warehouse {
     }
 
     bool draw(const Settings &cfg, BattleRandom &rng) {
-        const int target = cfg.thresholds[rng.weighted(cfg.threshold_cdf.data(), cfg.thresholds.size())];
+        threshold = cfg.thresholds[rng.weighted(cfg.threshold_cdf.data(), cfg.thresholds.size())];
+        const int target = threshold;
         for (int attempt = 0; attempt < 100; ++attempt) {
             lot.size = area = largest_area = 0;
             value = 0;
@@ -181,6 +202,9 @@ struct Seat {
     unsigned scans = 0;
     bool count_known = false;
     bool active = true;
+    bool left = false;
+    Items discovered;
+    unsigned knowledge_version = 0;
     Items first_samples;
     std::array<std::int64_t, max_tools> readings{};
     Evidence known{};
@@ -206,9 +230,18 @@ struct Result {
     std::int64_t fees[seats], roles[seats], kits[seats], bids[seats];
 };
 
+enum ClueSource { public_event, role_event, observer_event, tool_event };
+using ClueHandler = std::function<void(int, int, int, int, const Items &, std::int64_t)>;
+struct Settlement {
+    bool done;
+    int winner;
+    std::int64_t price;
+};
+
 class Game {
     const Settings &cfg;
     BattleRandom rng;
+    ClueHandler on_clue;
     Warehouse warehouse;
     std::array<Seat, seats> players;
     Bids previous{};
@@ -247,7 +280,13 @@ class Game {
         return result;
     }
 
+    void clue(int source, int index, int code, int fields, const Items &ids = {}, std::int64_t reading = 0) {
+        if (on_clue) on_clue(source, index, code, fields, ids, reading);
+    }
+
     void reveal_one(Seat &seat, int id, int fields, unsigned evidence) {
+        if (!seat.known[id]) seat.discovered.add(id);
+        if ((seat.known[id] & fields) != fields) ++seat.knowledge_version;
         seat.known[id] |= fields;
         seat.evidence[id] |= evidence;
         if (!(fields & shape) && (fields & (quality | value))) {
@@ -284,6 +323,8 @@ class Game {
         public_area |= rank < 0 && kind == 1;
         const auto group = rank < 0 ? warehouse.every : select([&](int i) { return item(i).quality == rank; });
         public_readings[slot] = statistic(group, kind);
+        // Live rooms render the card from its one-based index in effects.PUBLIC_CARDS.
+        clue(public_event, -1, choice + 1, 0, {}, public_readings[slot]);
     }
 
     std::int64_t statistic(const Items &group, int kind) const {
@@ -307,37 +348,50 @@ class Game {
             }
             if (options[id]) eligible.add(id);
         }
-        for (int id : sample(eligible, 3, rng)) {
+        const auto copied = sample(eligible, 3, rng);
+        std::int64_t kinds = 0;
+        int offset_bits = 0;
+        for (int id : copied) {
             auto choices = options[id];
             int offset = rng.below(std::popcount(choices));
             while (offset-- > 0) choices &= choices - 1;
             int kind = std::countr_zero(choices);
+            kinds |= std::int64_t(kind) << offset_bits;
+            offset_bits += 3;
             reveal_one(seat, id, units[kind] == identity ? full : units[kind], 1U << kind);
         }
+        clue(observer_event, index, 0, 0, copied, kinds);
     }
 
     void role_clue(int index, const Snapshots &snapshot, bool can_copy) {
         auto &seat = players[index];
         const auto unknown = [&] { return select([&](int i) { return !seat.known[i]; }); };
+        auto report = [&](const Items &ids, int fields, int code = 0, std::int64_t reading = 0) {
+            reveal(seat, ids, fields);
+            clue(role_event, index, code, fields, ids, reading);
+        };
         switch (seat.role) {
         case survey:
-            if (round == 1) reveal(seat, sample(warehouse.every, 5, rng), quality | shape);
-            else reveal(seat, sample(unknown(), 2, rng), quality);
+            if (round == 1) report(sample(warehouse.every, 5, rng), quality | shape);
+            else report(sample(unknown(), 2, rng), quality);
             break;
         case followup:
             if (round == 1) {
                 seat.first_samples = sample(warehouse.every, 8, rng);
-                reveal(seat, seat.first_samples, shape);
-            } else if (round == 3) reveal(seat, seat.first_samples, full);
+                report(seat.first_samples, shape);
+            } else if (round == 3) report(seat.first_samples, full);
             break;
         case spectrum:
             if (round == 5) {
-                reveal(seat, warehouse.every, quality);
                 seat.count_known = true;
+                report(warehouse.every, quality, 0, warehouse.lot.size);
             }
             break;
         case counter:
-            break;  // The count is available from the first observation.
+            if (round == 1 && on_clue) {
+                clue(role_event, index, 0, 0, {}, select([&](int id) { return item(id).quality >= 3; }).size);
+            }
+            break;
         case category_scan:
             if (round <= 3) {
                 const unsigned remaining = 0x3fU & ~seat.scans;
@@ -346,9 +400,11 @@ class Game {
                 while (offset-- > 0) available &= available - 1;
                 const int chosen = std::countr_zero(available);
                 seat.scans |= 1U << chosen;
-                reveal(seat, select([&](int i) { return item(i).category == chosen; }), category | shape);
+                report(select([&](int id) { return item(id).category == chosen; }), category | shape, chosen);
             } else if (round == 5) {
-                reveal(seat, select([&](int i) { return seat.known[i] & quality; }), shape);
+                Items group;
+                for (int id : seat.discovered) if (seat.known[id] & quality) group.add(id);
+                report(group, shape);
             }
             break;
         case random_role:
@@ -357,22 +413,25 @@ class Game {
                 seat.fortune[round / 2] = choice + 1;
                 if (!choice) {
                     seat.count_known = true;
+                    clue(role_event, index, choice, 0, {}, warehouse.lot.size);
                 } else {
                     constexpr int counts[] = {0, 1, 3, 6, 6, 1};
                     constexpr int fields[] = {0, shape, full, quality, shape, value};
                     const auto pool = choice == 1 || choice == 5 ? strongest() : warehouse.every;
-                    reveal(seat, sample(pool, counts[choice], rng), fields[choice]);
+                    const auto ids = sample(pool, counts[choice], rng);
+                    report(ids, fields[choice], choice, choice == 5 ? item(ids[0]).value : 0);
                 }
             }
             break;
         case observer:
-            reveal(seat, sample(unknown(), 4, rng), shape);
+            report(sample(unknown(), 4, rng), shape);
             if (can_copy) copy_evidence(index, snapshot);
             break;
         }
     }
 
-    void use_tool(Seat &seat, int slot) {
+    void use_tool(int index, int slot) {
+        auto &seat = players[index];
         const auto &tool = cfg.tools[seat.kit * max_tools + slot];
         seat.used |= 1U << slot;
         seat.fees += tool.fee;
@@ -389,9 +448,13 @@ class Game {
         }
         if (!tool.count) {
             seat.readings[slot] = statistic(pool, tool.fields);
+            clue(tool_event, index, slot, 0, {}, seat.readings[slot]);
             return;
         }
-        reveal(seat, sample(pool, tool.count, rng), tool.fields | (tool.target == by_category ? category : 0));
+        const auto ids = sample(pool, tool.count, rng);
+        const int fields = tool.fields | (tool.target == by_category ? category : 0);
+        reveal(seat, ids, fields);
+        clue(tool_event, index, slot, fields, ids);
     }
 
 public:
@@ -405,6 +468,48 @@ public:
             seat.kit = fixed ? (*fixed)[i][1] : loadout.weighted(cfg.kits.data(), kit_count);
         }
         open_round();
+    }
+
+    Game(const Settings &settings, BattleRandom random, const std::vector<int> &lot,
+         const std::array<std::array<int, 2>, seats> &loadout, ClueHandler handler)
+        : cfg(settings), rng(std::move(random)), on_clue(std::move(handler)) {
+        if (lot.empty() || lot.size() > cells) throw std::invalid_argument("invalid warehouse size");
+        for (int id : lot) {
+            const auto &entry = cfg.items.at(id);
+            warehouse.every.add(warehouse.lot.size);
+            warehouse.lot.add(id);
+            warehouse.area += entry.area();
+            warehouse.value += entry.value;
+            warehouse.largest_area = std::max(warehouse.largest_area, entry.area());
+        }
+        for (int i = 0; i < seats; ++i) {
+            players[i].role = loadout[i][0];
+            players[i].kit = loadout[i][1];
+            if (players[i].role < 0 || players[i].role >= role_count ||
+                players[i].kit < 0 || players[i].kit >= kit_count) throw std::invalid_argument("invalid loadout");
+        }
+    }
+
+    void leave(int index) { players.at(index).left = true; }
+    bool legal_bid(int index, std::int64_t amount) const {
+        return amount == 0 || (amount >= minimum(index) && amount <= cfg.max_bid);
+    }
+    bool active(int index) const { return players.at(index).active; }
+    int turn() const { return round; }
+    std::int64_t minimum(int i) const { return round == 6 ? previous.at(i) : 1; }
+    std::int64_t lot_value() const { return warehouse.value; }
+    int lot_area() const { return warehouse.area; }
+    int tool_count(int index) const { return cfg.tool_counts[players[index].kit]; }
+    const Tool &tool_at(int index, int slot) const { return cfg.tools[players[index].kit * max_tools + slot]; }
+    const Bids &last_bids() const { return previous; }
+    const Bids &bids_in_round(int number) const { return history[number - 1]; }
+    std::int64_t bid_limit() const { return cfg.max_bid; }
+    double jitter(double low, double high) { return rng.uniform(low, high); }
+
+    void instrument(int index, int slot) {
+        if (slot < 0 || !valid(index, slot + 1) || !instruments)
+            throw std::invalid_argument("invalid instrument");
+        use_tool(index, slot);
     }
 
     void open_round() {
@@ -424,17 +529,23 @@ public:
         if (action == 0) return true;
         if (!seat.active || action < 0) return false;
         if (instruments) return action <= cfg.tool_counts[seat.kit] && !(seat.used & (1U << (action - 1)));
-        return action <= cfg.max_bid && (round < 6 || action >= previous[i]);
+        return legal_bid(i, action);
     }
 
     bool step(const std::int64_t *actions, std::int64_t *reward, Result *result = nullptr) {
         if (instruments) {
             for (int i = 0; i < seats; ++i) {
-                if (actions[i]) use_tool(players[i], actions[i] - 1);
+                if (actions[i]) use_tool(i, actions[i] - 1);
             }
             instruments = false;
             return false;
         }
+        const auto outcome = resolve(actions, reward, result);
+        if (!outcome.done) open_round();
+        return outcome.done;
+    }
+
+    Settlement resolve(const std::int64_t *actions, std::int64_t *reward, Result *result = nullptr) {
         std::copy_n(actions, seats, previous.begin());
         auto sorted = previous;
         std::sort(sorted.rbegin(), sorted.rend());
@@ -445,11 +556,10 @@ public:
         if (!sold && high && round < 6) {
             history[round - 1] = previous;
             for (int i = 0; i < seats; ++i) {
-                players[i].active = actions[i] && (round != 5 || actions[i] == high);
+                players[i].active = !players[i].left && actions[i] && (round != 5 || actions[i] == high);
             }
             ++round;
-            open_round();
-            return false;
+            return {false, -1, 0};
         }
         const auto bonus = sold ? std::max<std::int64_t>(0, high - warehouse.value) / 10 : 0;
         for (int i = 0; i < seats; ++i) {
@@ -483,7 +593,39 @@ public:
             result->max_item = top_values[0];
             result->top3 = top_values[0] + top_values[1] + top_values[2];
         }
-        return true;
+        const int winner = sold ? std::distance(previous.begin(), std::find(previous.begin(), previous.end(), high)) : -1;
+        return {true, winner, sold ? high : 0};
+    }
+
+    unsigned knowledge_version(int index) const { return players.at(index).knowledge_version; }
+    int known_count(int index) const {
+        return public_count || players.at(index).count_known ? warehouse.lot.size : -1;
+    }
+    int known_area() const { return public_area ? warehouse.area : -1; }
+
+    ValuationFacts valuation(int index, const std::vector<std::array<CluePrior, 32>> &prior) const {
+        ValuationFacts facts;
+        const auto &seat = players.at(index);
+        for (int id : warehouse.every) {
+            int mask = seat.known[id];
+            if (!mask) continue;
+            ++facts.count;
+            const auto &entry = item(id);
+            const auto &belief = prior[warehouse.lot[id]][mask];
+            facts.prior_value += belief.value;
+            facts.prior_area += belief.area;
+            if (mask & value) {
+                facts.known_value += entry.value;
+                ++facts.known_prices;
+            }
+            if (mask & shape) {
+                facts.known_cells += entry.area();
+                ++facts.outlines;
+            }
+            if (mask & quality) ++facts.quality_counts[entry.quality];
+            if (mask & identity) ++facts.identities;
+        }
+        return facts;
     }
 
     void observe(int i, float *row) const {

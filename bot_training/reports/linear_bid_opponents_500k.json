@@ -1,0 +1,64 @@
+{
+  "seed": 501214,
+  "training_matches": 500000,
+  "candidates": 50,
+  "matches_per_candidate": 10000,
+  "opponents": [
+    "learned-100k",
+    "learned-100k",
+    "learned-100k"
+  ],
+  "parameters": {
+    "factors": [
+      6250,
+      6750,
+      9000,
+      11000,
+      10850
+    ],
+    "threshold": 938888,
+    "include_self": false
+  },
+  "training_net_mean": 1845.9335,
+  "initial_training_net_mean": -721.4263,
+  "holdout": {
+    "seed": 501215,
+    "matches_per_version": 100000,
+    "results": {
+      "previous": {
+        "net_mean": -76251.47715,
+        "win_rate": 0.21501,
+        "overpay_rate_when_won": 0.8843309613506348
+      },
+      "reference_change_only": {
+        "net_mean": -9346.15732,
+        "win_rate": 0.00923,
+        "overpay_rate_when_won": 0.8602383531960996
+      },
+      "initial": {
+        "net_mean": -1128.54947,
+        "win_rate": 0.04059,
+        "overpay_rate_when_won": 0.5016013796501602
+      },
+      "trained": {
+        "net_mean": 7794.00855,
+        "win_rate": 0.08995,
+        "overpay_rate_when_won": 0.5499722067815453
+      }
+    },
+    "trained_vs_previous": {
+      "net_mean_difference": 84045.4857,
+      "paired_ci95": [
+        79436.67319482421,
+        88654.2982051758
+      ]
+    },
+    "trained_vs_reference_change_only": {
+      "net_mean_difference": 17140.16587,
+      "paired_ci95": [
+        13598.109380939364,
+        20682.222359060637
+      ]
+    }
+  }
+}

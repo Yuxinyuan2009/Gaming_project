@@ -7,6 +7,7 @@ from hashlib import sha256
 from math import prod
 from pathlib import Path
 import os
+import platform
 from shutil import which
 import subprocess
 import sys
@@ -36,29 +37,38 @@ def native():
         sys.path.append(str(deps))
         import pybind11
 
-    sources = [HERE / filename for filename in ("bindings.cpp", "auction.h", "battle_rng.h", "__init__.py")]
-    digest = sha256(b"".join(path.read_bytes() for path in sources) + pybind11.__version__.encode())
+    sources = [HERE / filename for filename in ("bindings.cpp", "auction.h", "evaluate.h", "battle_rng.h", "__init__.py")]
+    platform_key = (sys.platform, platform.machine(), platform.libc_ver(), pybind11.__version__)
+    digest = sha256(b"".join(path.read_bytes() for path in sources) + repr(platform_key).encode())
     folder = SIMULATOR / "build" / digest.hexdigest()[:16]
     output = folder / ("_auction_batch" + sysconfig.get_config_var("EXT_SUFFIX"))
     if not output.exists():
-        compiler = which("g++") or which("clang++")
+        msvc = which("cl") if os.name == "nt" else None
+        compiler = msvc or which("g++") or which("clang++")
         if not compiler:
-            raise RuntimeError("Batch training needs a C++20 compiler (g++ or clang++).")
+            raise RuntimeError("Batch training needs a C++20 compiler (MSVC, g++, or clang++).")
         folder.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=folder) as temp:
             target = Path(temp) / output.name
-            command = [compiler, "-std=c++20", "-O3", "-shared", "-fvisibility=hidden",
-                       "-I" + pybind11.get_include(), "-I" + sysconfig.get_path("include"),
-                       str(sources[0]), "-o", str(target)]
-            if os.name == "nt":
-                command += ["-static", "-L" + str(Path(sys.base_prefix) / "libs"), f"-lpython{sys.version_info.major}{sys.version_info.minor}"]
+            include = [pybind11.get_include(), sysconfig.get_path("include")]
+            libraries = Path(sys.base_prefix) / "libs"
+            if msvc:
+                command = [msvc, "/nologo", "/std:c++20", "/O2", "/fp:strict", "/EHsc", "/LD",
+                           *("/I" + path for path in include), str(sources[0]),
+                           "/link", "/OUT:" + str(target), "/LIBPATH:" + str(libraries)]
             else:
-                command += ["-fPIC"]
-                if sys.platform == "darwin":
-                    command += ["-undefined", "dynamic_lookup"]
-                elif sys.platform.startswith("linux"):
-                    command += ["-static-libstdc++"]
-            subprocess.run(command, check=True)
+                command = [compiler, "-std=c++20", "-O3", "-ffp-contract=off", "-shared", "-fvisibility=hidden",
+                           *("-I" + path for path in include), str(sources[0]), "-o", str(target)]
+                if os.name == "nt":
+                    version = f"{sys.version_info.major}{sys.version_info.minor}"
+                    command += ["-static", "-L" + str(libraries), f"-lpython{version}"]
+                else:
+                    command += ["-fPIC"]
+                    if sys.platform == "darwin":
+                        command += ["-undefined", "dynamic_lookup"]
+                    elif sys.platform.startswith("linux"):
+                        command += ["-static-libstdc++"]
+            subprocess.run(command, check=True, cwd=temp)
             target.replace(output)
     spec = spec_from_file_location("_auction_batch", output)
     module = module_from_spec(spec)

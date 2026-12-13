@@ -5,6 +5,7 @@ import json
 import logging
 from pathlib import Path
 
+from bots.base import visible_count
 from effects import QUALITY
 
 
@@ -15,14 +16,17 @@ FEATURES = (
 )
 
 
+ROUND_FEATURES = tuple(tuple(int(turn == j) for j in range(2, 7)) for turn in range(1, 7))
+
+
 def features(observation, baseline):
-    visible = observation["visible"]
     facts = observation.get("facts")
     if facts is not None:
-        return (baseline, facts.known_value, len(visible), facts.known_prices, facts.known_cells,
-                *facts.quality_counts, *(int(observation["round"] == number) for number in range(2, 7)))
+        return (baseline, facts.known_value, visible_count(observation), facts.known_prices, facts.known_cells,
+                *facts.quality_counts, *ROUND_FEATURES[observation["round"] - 1])
     known_value = known_price_count = known_cells = 0
     quality_counts = dict.fromkeys(QUALITY, 0)
+    visible = observation["visible"]
     for item in visible:
         price = item.get("value")
         if price is not None:
@@ -41,7 +45,7 @@ def features(observation, baseline):
         known_price_count,
         known_cells,
         *quality_counts.values(),
-        *(int(observation["round"] == number) for number in range(2, 7)),
+        *ROUND_FEATURES[observation["round"] - 1],
     )
 
 
