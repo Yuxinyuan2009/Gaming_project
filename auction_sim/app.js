@@ -78,6 +78,7 @@ async function enter(joining) {
   const path = joining ? "/api/rooms/" + encodeURIComponent(get("join-code").value.trim()) + "/join" : "/api/rooms";
   const result = await api(path, {
     name: get("name").value, bots: Number(get("bots").value),
+    save_records: !joining && get("save-room-records").checked,
   });
   session = {code: result.state.code, token: result.token};
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -97,6 +98,18 @@ async function leave() {
     if (![403, 404].includes(error.status)) throw error;
   }
   forgetSeat();
+}
+
+async function downloadRoomRecords() {
+  const records = await api("/api/rooms/" + session.code + "/records");
+  const url = URL.createObjectURL(new Blob([JSON.stringify(records, null, 2) + "\n"], {type: "application/json"}));
+  const link = node("a");
+  link.href = url;
+  link.download = "room-" + records.room + "-matches.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function poll() {
@@ -128,6 +141,12 @@ function render(next) {
   get("match").hidden = !state || !!state.waiting;
   get("leave").hidden = !state;
   get("room-label").textContent = state ? "房间 " + state.code : "";
+  const records = get("room-records");
+  const recordCount = state?.record_count ?? 0;
+  records.hidden = !state;
+  records.disabled = !recordCount;
+  records.textContent = "下载对局记录" + (recordCount ? "（" + recordCount + "）" : "");
+  get("room-record-error").hidden = !state?.records_save_failed;
   if (!old || !state || old.code !== state.code || old.match !== state.match || state.waiting) {
     clearBoardDrag();
     get("selection-status").hidden = true;
@@ -353,7 +372,7 @@ function clueFocus(target) {
 }
 
 function clueTile(item, target, scope) {
-  const tile = {x: target.x, y: target.y, key: item.key, quality_marker: target.quality_marker,
+  const tile = {x: target.x, y: target.y, key: item.key, point_marker: target.point_marker,
     public_fields: [], private_fields: []};
   for (const field of target.fields) {
     for (const property of TILE_PROPERTIES[field]) tile[property] = item[property];
@@ -463,9 +482,9 @@ function selectedCandidates(rectangle) {
   if (intersecting.length > 1) return false;
   const known = intersecting[0];
   // An outline must match the entire selection. A point must lie within it.
-  if (known && !known.quality_marker && (known.x !== rectangle.x || known.y !== rectangle.y)) return false;
+  if (known && !known.point_marker && (known.x !== rectangle.x || known.y !== rectangle.y)) return false;
   if (known?.w && (known.w !== rectangle.w || known.h !== rectangle.h)) return false;
-  const clue = {...known, ...rectangle, quality_marker: false,
+  const clue = {...known, ...rectangle, point_marker: false,
     public_fields: known?.public_fields || [], private_fields: known?.private_fields || []};
   const excluded = excludedCategories(clue, categoryScans(state.clues));
   return openCandidates(clue, state.visible, false, excluded, true);
@@ -581,8 +600,8 @@ function matchesCandidate(item, clue, layout, excluded) {
     && (clue.category === undefined || item.category === clue.category)
     && (clue.value === undefined || item.value === clue.value);
   if (!sameAttributes) return false;
-  const minX = clue.quality_marker ? Math.max(0, clue.x - item.w + 1) : clue.x;
-  const minY = clue.quality_marker ? Math.max(0, clue.y - item.h + 1) : clue.y;
+  const minX = clue.point_marker ? Math.max(0, clue.x - item.w + 1) : clue.x;
+  const minY = clue.point_marker ? Math.max(0, clue.y - item.h + 1) : clue.y;
   for (let y = minY; y <= Math.min(clue.y, 25 - item.h); y++) {
     for (let x = minX; x <= Math.min(clue.x, 10 - item.w); x++) {
       if (!layout.some(other => other.key !== clue.key && overlaps({x, y, w: item.w, h: item.h}, other))) return true;
@@ -740,6 +759,7 @@ function renderReference() {
 }
 
 get("create").onclick = () => once(() => enter(false));
+get("room-records").onclick = () => once(downloadRoomRecords);
 get("join").onsubmit = event => { event.preventDefault(); once(() => enter(true)); };
 get("room-ready").onclick = () => once(() => {
   const ready = !state.setup.ready;
