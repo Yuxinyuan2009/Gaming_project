@@ -1,6 +1,29 @@
 # 在训练竞技场接入 PyTorch 模型
 
-上传 UTF-8 编码的 `model.py`，也可以附上 `config.json`。模型文件包含可执行的 Python 代码，仅供可信成员使用。运行训练或迁移到另一台电脑时，需在该机安装模型依赖。
+默认「随机初始化」上传 UTF-8 编码的 `model.py`，也可以附上 `config.json`。模型和单 Bot ZIP 含可执行的 Python 代码，仅从可信组员接收。运行训练或迁移到另一台电脑时，需在该机安装模型依赖。
+
+## 导入已有参数
+
+**在竞技场训练的 Bot** 可从「Bot 池」点「导出 Bot」，得到包含 `model.py`、`config.json`、`weights.pt` 的 ZIP。选择「上传模型」，填写上传者、名称、数量和参与池。选择下列任一导入模式，直接选择 ZIP，无需解压。导出取最近已保存的参数。若要带走正在训练的最新批次，先「保存并暂停」并等待「已暂停」。
+
+**在其他程序中训练的 Bot** 需用相同的 `Model(config)` 架构和配置。导入时分别选择参数文件（`.pt` / `.pth`）和源码文件（`model.py`，可同时选 `config.json`）。参数上限 512 MiB，源码、配置和表单信息合计上限 2 MiB。支持用下列方式保存。
+
+```python
+# 只带参数，用于评估或换一个优化器开始训练
+torch.save(model.state_dict(), "weights.pth")
+
+# 同时带优化器，在另一台电脑上继续训练
+torch.save({
+    "model": model.state_dict(),
+    "optimizer": optimizer.state_dict(),
+    "optimizer_type": type(optimizer).__name__,  # 可选，用于核对优化器类型
+}, "checkpoint.pt")
+```
+
+- 「导入预训练权重」接受原始 `state_dict` 或带 `model`、`model_state_dict`、`state_dict` 之一的字典。文件中附带的优化器会被忽略。
+- 「导入完整训练状态」还需要 `optimizer` 或 `optimizer_state_dict`。模型的 `make_optimizer()`（默认 Adam）须创建同类型、相同分组和参数顺序的优化器。加载后沿用文件中的学习率、步数和动量等状态。若文件中没有优化器，请改选「导入预训练权重」。
+- 平台使用 `torch.load(..., map_location="cpu", weights_only=True)` 读取参数，并严格匹配模型的键名和张量形状。请保存状态字典，勿直接序列化模型对象。上传失败不会自动改用随机参数。组内已有的[固定线性策略](../../bot_training/linear_arena/README.md)的规则参数保存在配置里，沿用默认上传流程即可。
+- 若数量大于 1，所有新 Bot 从同一个文件出发，后续各自独立更新。导入只恢复模型和所选的优化器状态。任务进度、原 Bot 的统计、外部调度器及随机数状态不会随单 Bot 导入。需要整个竞技场时见[迁移续训](TRANSFER.md)。
 
 ## 模型接口
 
@@ -18,7 +41,7 @@ class Model(torch.nn.Module):
         ...
 ```
 
-配置文件的 JSON 对象会原样传入构造函数。省略该文件时传入空字典。每次创建新 Bot 都独立调用构造函数，按自己的种子初始化。通过 `nn.Module` 注册参数和缓冲区，方便平台保存、迁移和恢复。
+配置文件的 JSON 对象会原样传入构造函数。省略该文件时传入空字典。随机初始化时各 Bot 使用不同的种子。导入时在构造后加载权重。通过 `nn.Module` 注册参数和缓冲区，方便平台保存、迁移和恢复。
 
 竞技场按模型聚合同一决策阶段仍能行动的席位，用 `B` 表示本次调用的席位数。模型接收的 `obs` 是当前设备上的张量字典，游戏隐藏信息与赛后统计由引擎和平台处理。完整的编号规则见[引擎协议](../../auction_engine/README.md)。
 

@@ -6,6 +6,7 @@ const weights = get("weights");
 const evolve = get("evolve-form");
 const kinds = {train: "全池训练", solo: "单独强化", evaluate: "评估", robust: "鲁棒性测试", rollback: "回溯训练"};
 const pools = {active: "正式池", lab: "实验池", retired: "废弃池"};
+const initModes = {random: "随机初始化", weights: "导入预训练权重", resume: "导入完整训练状态"};
 const statuses = {running: "运行中", queued: "排队中", paused: "已暂停", cancelled: "已取消", failed: "失败", completed: "已完成"};
 const groups = {role: "角色", kit: "仪器组", combo: "角色 × 仪器组", area: "货仓占格", value: "货仓总价值",
   concentration: "价值集中度", reds: "红品件数", top: "最高单件占比", top3: "前三件占比", maxValue: "最高单件价值",
@@ -106,6 +107,7 @@ function openDialog(name) {
   dialogError(dialog);
   if (name === "evolve") updatePreview();
   if (name === "upload" || name === "restore") dialog.querySelector("form").reset();
+  if (name === "upload") configureUpload();
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -116,12 +118,12 @@ async function api(path, data, password = key) {
   const options = {headers, cache: "no-store"};
   if (data !== undefined) {
     const file = data instanceof Blob;
-    headers["Content-Type"] = file ? "application/zip" : "application/json";
+    headers["Content-Type"] = file ? (path === "upload" ? "application/octet-stream" : "application/zip") : "application/json";
     options.method = "POST";
     options.body = file ? data : JSON.stringify(data);
   }
   const response = await fetch("/api/arena/" + path, options);
-  if (path === "export" && response.ok) return response.blob();
+  if ((path === "export" || path.startsWith("bot-export?")) && response.ok) return response.blob();
   const result = await response.json().catch(() => { throw new Error("服务器返回异常（" + response.status + "）。"); });
   if (!response.ok || result.error) throw new Error(result.error || "操作失败。");
   return result;
@@ -480,6 +482,7 @@ function actions(b) {
   if (!b.builtin) {
     if (b.pool !== "retired" && !b.frozen) options.append(button("单训", () => openTask("solo", b)));
     options.append(botAction(b, b.frozen ? "unfreeze" : "freeze", b.frozen ? "解冻" : "冻结"));
+    options.append(button("导出 Bot", () => downloadZip("bot-export?id=" + encodeURIComponent(b.id), "bot-" + b.id)));
   }
   if (b.pool === "lab") options.append(botAction(b, "promote", "转正式"));
   else if (!b.frozen && state.generation > 0) options.append(button("回溯", () => openTask("rollback", b)));
@@ -555,6 +558,7 @@ async function showProfile(id) {
     }
     body.replaceChildren(facts([["所属池", pools[b.pool]], ["出生代", b.birth], ["淘汰代", b.death], ["最高生存代", b.survived],
       ["亲本", b.parent], ["训练局数", num(b.games)], ["更新次数", num(b.updates)]]), tabs, details);
+    if (b.initMode) body.prepend(node("div", "初始参数来源 · " + initModes[b.initMode], "caption"));
     showStats(details, result[initial]);
     if (result.robust?.length) {
       const tests = node("div", undefined, "scroll");
@@ -801,20 +805,59 @@ onSubmit("access-form", form => submit(get("access"), async () => {
   sessionStorage.setItem(userKey, password);
   form.reset();
 }, "已取得管理权限。"));
+function configureUpload() {
+  const field = get("upload-form").elements;
+  const mode = field.mode.value;
+  const importing = mode !== "random";
+  showField(get("checkpoint-field"), importing);
+  const bundled = importing && field.checkpoint.files[0]?.name.toLowerCase().endsWith(".zip");
+  showField(get("source-field"), !bundled);
+  const hint = {
+    random: "每个 Bot 独立创建模型，按各自的种子初始化。",
+    weights: "加载模型参数，重新创建优化器。可直接评估或开始新训练。",
+    resume: "恢复模型和优化器，包括学习率与动量。需要含优化器的检查点。"
+  };
+  get("upload-hint").textContent = hint[mode]
+    + (importing ? (bundled ? " ZIP 已含模型源码和配置。" : " 参数文件上限 512 MiB。") : "")
+    + (importing && field.count.valueAsNumber > 1 ? " 新 Bot 从同一份参数出发，各自独立训练。" : "");
+  get("upload-submit").textContent = importing ? "导入并创建 Bot" : "上传并初始化";
+}
+get("upload-form").onchange = configureUpload;
+get("upload-form").elements.count.oninput = configureUpload;
+
 onSubmit("upload-form", form => submit(get("upload"), async () => {
   const data = payload(form);
-  const files = {};
-  for (const file of form.elements.files.files) {
-    if (!["model.py", "config.json"].includes(file.name) || Object.hasOwn(files, file.name)) {
-      throw new Error("请上传一个 model.py 和可选的一个 config.json。");
+  const field = form.elements;
+  const checkpoint = field.checkpoint.disabled ? null : field.checkpoint.files[0];
+  data.files = {};
+  if (!field.files.disabled) {
+    for (const file of field.files.files) {
+      if (!["model.py", "config.json"].includes(file.name) || Object.hasOwn(data.files, file.name)) {
+        throw new Error("请上传一个 model.py 和可选的一个 config.json。");
+      }
+      if (file.size > 2 * 1024 ** 2) throw new Error("源码和配置上限为 2 MiB。");
+      data.files[file.name] = await file.text();
     }
-    files[file.name] = await file.text();
+    if (!data.files["model.py"]) throw new Error("请选择非空的 model.py。");
   }
-  if (!files["model.py"]) throw new Error("请选择非空的 model.py。");
-  await api("upload", {...data, files});
+  if (checkpoint) {
+    const zip = checkpoint.name.toLowerCase().endsWith(".zip");
+    if (!/\.(pt|pth|zip)$/i.test(checkpoint.name) || !checkpoint.size) throw new Error("请选择有效的 .pt、.pth 或单 Bot ZIP。");
+    if (checkpoint.size > 512 * 1024 ** 2 + (zip ? 2 * 1024 ** 2 + 4096 : 0)) throw new Error("权重文件上限为 512 MiB。");
+    data.checkpointName = checkpoint.name;
+  }
+  const header = new Blob([JSON.stringify(data)]);
+  if (header.size > 2 * 1024 ** 2) throw new Error("源码和配置等上传信息合计上限为 2 MiB。");
+  const btn = get("upload-submit");
+  btn.textContent = "正在上传并校验…";
+  try {
+    await api("upload", checkpoint ? new Blob([header, "\n", checkpoint]) : data);
+  } finally {
+    configureUpload();
+  }
   get("find-bot").value = "";
   choosePool(data.pool);
-}, "模型已上传，Bot 初始化完成。", "pool"));
+}, initModes[form.elements.mode.value] + "成功。", "pool"));
 
 for (const btn of document.querySelectorAll("[data-close]")) btn.onclick = () => btn.closest("dialog").close();
 for (const btn of document.querySelectorAll("[data-dialog]")) btn.onclick = () => openDialog(btn.dataset.dialog);
@@ -832,14 +875,16 @@ for (const btn of document.querySelectorAll("[data-sync]")) {
     }, push ? "已上传检查点。" : "已恢复检查点。", !push);
   };
 }
-get("download").onclick = () => submit(null, async () => {
-  const data = await api("export");
-  const link = node("a");
-  link.href = URL.createObjectURL(data);
-  link.download = "arena-generation-" + state.generation + ".zip";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-});
+function downloadZip(path, name) {
+  return submit(null, async () => {
+    const link = node("a");
+    link.href = URL.createObjectURL(await api(path));
+    link.download = name + ".zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  });
+}
+get("download").onclick = () => downloadZip("export", "arena-generation-" + state.generation);
 
 function press(group, btn) {
   for (const item of group.children) item.setAttribute("aria-pressed", String(item === btn));

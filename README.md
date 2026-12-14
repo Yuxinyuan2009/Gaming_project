@@ -18,6 +18,18 @@ python auction_sim/server.py --host 0.0.0.0
 
 保持终端开启。主机用 `http://127.0.0.1:8765/arena.html`，同一局域网的组员将 `127.0.0.1` 换成主机的局域网 IPv4 地址，端口以终端输出为准。上传的 Python 代码会在主机上执行，管理口令只给可信组员，可通过 `AUCTION_ARENA_KEY` 配置。只在本机试验时，最后一条命令改用 `python auction_sim/server.py --open`，从大厅进入「训练竞技场」。
 
+### 把已训练的 Bot 加到共享池
+
+在原电脑进入「Bot 池」，点对应行的「导出 Bot」。在共享主机的「上传模型」里填编号和名称，选择下面的导入方式，直接选中单 Bot ZIP 即可。外部训练的模型可直接选 `.pt` 或 `.pth`，再附上匹配的 `model.py` 和可选的 `config.json`。[文件格式与 PyTorch 保存示例](auction_sim/arena/MODELS.md#导入已有参数)
+
+| 初始化方式 | 起始权重 | 优化器 |
+|---|---|---|
+| 随机初始化（默认） | 按每个 Bot 的种子创建 | 新建 |
+| 导入预训练权重 | 读取文件中的权重，可直接评估 | 重新创建 |
+| 导入完整训练状态 | 读取文件中的权重 | 恢复优化器状态和学习率 |
+
+只带一个参赛 Bot 时，数量填 1。导入会分配新编号，训练统计从零开始，原有成员和历史保留。只想参赛时，可在「Bot 池」中冻结该 Bot。需要连同任务进度和历史一起搬家时，再用[整库迁移](auction_sim/arena/TRANSFER.md)。
+
 ### 第一次跑通训练和评估
 
 下面以全新模型池和 CPU 为例。提交任务时点「加入任务队列」，等当前任务完成再做下一步。示例局数只够检查流程，判断强弱时请增加评估局数。
@@ -47,7 +59,7 @@ python auction_sim/server.py --host 0.0.0.0
 
 ## Docker 部署
 
-需要 Docker 和 Compose v2。两个镜像都基于 `python:3.13-slim-bookworm`，包含 C++20 编译器和 pybind11。训练镜像额外安装 NumPy 和 CPU 版 PyTorch。
+需要 Docker 和 Compose v2。两个镜像都基于 `python:3.13-slim-bookworm`，包含 C++20 编译器和 pybind11。训练镜像额外安装 NumPy 和 CPU 版 PyTorch。默认 `web` 镜像缺少这两个依赖，需要在网页上传或训练 PyTorch Bot 时，可按上方「主机启动」使用已安装依赖的 Python 环境。
 
 ```bash
 mkdir -p auction_sim/build/self-play

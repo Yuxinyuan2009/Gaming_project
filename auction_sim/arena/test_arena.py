@@ -79,6 +79,8 @@ class LifecycleTest(TestCase):
         for name in ("1-1-1", "1-1-2"):
             left, right = [load((s.weights / s.load()["bots"][name]["weight"]).read_bytes())
                            for s in (self.store, self.other)]
+            self.assertEqual(left.pop("optimizer_type"), "Adam")
+            self.assertEqual(right.pop("optimizer_type"), "Adam")
             torch.testing.assert_close(left, right, rtol=0, atol=0)
             self.assertEqual(view(self.store, "bot", {"id": name}), view(self.other, "bot", {"id": name}))
         with self.store.edit() as (db, world):

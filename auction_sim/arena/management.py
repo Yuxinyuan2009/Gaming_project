@@ -23,14 +23,21 @@ def coefficient(data, field):
     return value
 
 
-def upload(store, data):
+def upload(store, data, checkpoint=None):
     from .runner import initialize
 
     owner = number(data, "owner", 1, 1, 4)
     count = number(data, "count", 1, high=1000)
     name = str(data.get("name", "")).strip()
     pool = data.get("pool", "lab")
+    mode = data.get("mode", "random")
     files = data.get("files")
+    if mode not in ("random", "weights", "resume"):
+        raise ValueError("请选择有效的初始化方式。")
+    if mode == "random" and checkpoint is not None:
+        raise ValueError("随机初始化不使用参数文件，请选择导入模式。")
+    if mode != "random" and checkpoint is None:
+        raise ValueError("请选择预训练参数或单个 Bot 的训练状态。")
     if not name or len(name) > 64 or pool not in ("active", "lab"):
         raise ValueError("请输入模型名称并选择模型池。")
     if not isinstance(files, dict) or not files.get("model.py") or set(files) - {"model.py", "config.json"}:
@@ -46,11 +53,22 @@ def upload(store, data):
         folder.mkdir(parents=True, exist_ok=True)
         try:
             for key in ("model.py", "config.json"):
-                (folder / key).write_text(files.get(key, "{}").lstrip("\ufeff"), encoding="utf-8")
+                # Preserve line endings across repeated Windows / Linux exports.
+                (folder / key).write_text(files.get(key, "{}").lstrip("\ufeff"), encoding="utf-8", newline="")
             world["models"][model] = dict(id=model, name=name, owner=owner, counter=0)
+            imported = None
             for _ in range(count):
                 bot = create_bot(world, model, pool)
-                bot["weight"] = store.save_weights(initialize(folder, bot["seed"]))
+                bot["initMode"] = mode
+                if mode == "random":
+                    bot["weight"] = store.save_weights(initialize(folder, bot["seed"]))
+                else:
+                    # Snapshots are immutable. Each Bot gets its own runtime/optimizer on training.
+                    if imported is None:
+                        from .policy import import_checkpoint
+                        imported = store.save_weights(import_checkpoint(
+                            folder, bot["seed"], checkpoint, resume=mode == "resume"))
+                    bot["weight"] = imported
             changed(world, pool)
         except Exception:
             shutil.rmtree(folder)

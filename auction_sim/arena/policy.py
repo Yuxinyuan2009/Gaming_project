@@ -70,6 +70,7 @@ class Policy:
             raise ValueError("config.json 应为 JSON 对象。")
         self.optimizer = None
         self.optimizer_state = None
+        self.optimizer_type = None
         with seeded(seed):
             model_class = _model_class(path, path.read_bytes())
             self.model = model_class(self.config)
@@ -79,6 +80,7 @@ class Policy:
                 self.model.load_state_dict(data["model"], strict=True)
                 if not clone:
                     self.optimizer_state = data.get("optimizer")
+                    self.optimizer_type = data.get("optimizer_type")
             if noise:
                 with torch.no_grad():
                     for param in self.model.parameters():
@@ -89,7 +91,8 @@ class Policy:
     def dump(self):
         output = BytesIO()
         state = self.optimizer.state_dict() if self.optimizer is not None else self.optimizer_state
-        torch.save({"model": self.model.state_dict(), "optimizer": state}, output)
+        torch.save({"model": self.model.state_dict(), "optimizer": state,
+                    "optimizer_type": self.optimizer_type}, output)
         return output.getvalue()
 
     def begin(self, train):
@@ -101,6 +104,10 @@ class Policy:
                 else:
                     self.optimizer = torch.optim.Adam(
                         self.model.parameters(), lr=float(self.config.get("learning_rate", 3e-4)))
+                expected = type(self.optimizer).__name__
+                if self.optimizer_type and self.optimizer_type != expected:
+                    raise ValueError(f"检查点使用 {self.optimizer_type}，模型创建了 {expected}。请核对 make_optimizer。")
+                self.optimizer_type = expected
                 if self.optimizer_state is not None:
                     self.optimizer.load_state_dict(self.optimizer_state)
                     self.optimizer_state = None
@@ -162,3 +169,43 @@ class Policy:
             self.optimizer.step()
         self.optimizer.zero_grad(set_to_none=True)
         self.model.eval()
+
+
+def import_checkpoint(folder, seed, source, *, resume):
+    """Normalize one external checkpoint. Never fall back to random parameters."""
+    try:
+        data = torch.load(source, map_location="cpu", weights_only=True)
+    except Exception as error:
+        raise ValueError("无法读取 PyTorch 参数。请用 torch.save 保存 state_dict 或训练状态字典。") from error
+    if not isinstance(data, dict):
+        raise ValueError("参数文件应为 PyTorch state_dict 或训练状态字典。")
+    model_state = next((data[key] for key in ("model", "model_state_dict", "state_dict")
+                        if isinstance(data.get(key), dict)), data)
+    policy = Policy(folder, seed)
+    try:
+        policy.model.load_state_dict(model_state, strict=True)
+    except (RuntimeError, TypeError, ValueError) as error:
+        raise ValueError(f"权重与 model.py 或 config.json 不匹配。{error}") from error
+    if resume:
+        state = data.get("optimizer", data.get("optimizer_state_dict"))
+        if not isinstance(state, dict) or not isinstance(state.get("state"), dict) or not state.get("param_groups"):
+            raise ValueError("缺少优化器状态。若只想加载模型参数，请选「导入预训练权重」。")
+        policy.optimizer_type = data.get("optimizer_type")
+        policy.optimizer_state = state
+        try:
+            # PyTorch matches optimizer groups by position. Some incompatibilities
+            # (e.g. an SGD group loaded into Adam) otherwise surface only on step().
+            policy.begin(True)
+            optimizer = policy.optimizer
+            for group in optimizer.param_groups:
+                for key in ("lr", "betas", "eps", "momentum"):
+                    if key in optimizer.defaults and key not in group:
+                        raise ValueError(f"参数组缺少 {key}。")
+                for param in group["params"]:
+                    values = optimizer.state.get(param, {})
+                    for key in ("exp_avg", "exp_avg_sq", "max_exp_avg_sq", "momentum_buffer"):
+                        if key in values and values[key].shape != param.shape:
+                            raise ValueError(f"{key} 与模型参数形状不符。")
+        except (RuntimeError, KeyError, TypeError, ValueError, AttributeError, IndexError) as error:
+            raise ValueError(f"优化器状态不匹配，请核对 make_optimizer 和参数组顺序。{error}") from error
+    return policy.dump()

@@ -199,12 +199,23 @@
         <label>模型名称<input name="name" maxlength="64" required placeholder="输入架构名或版本"></label>
         <label>初始化 Bot 数<input type="number" name="count" value="1" min="1" max="1000" required></label>
         <label>加入<select name="pool"><option value="lab">实验池</option><option value="active">正式池</option></select></label>
-        <label class="wide">模型文件 model.py，可一并选择 config.json
+        <label class="wide">初始化方式
+          <select name="mode">
+            <option value="random">随机初始化</option>
+            <option value="weights">导入预训练权重</option>
+            <option value="resume">导入完整训练状态</option>
+          </select>
+        </label>
+        <small class="wide" id="upload-hint" aria-live="polite"></small>
+        <label class="wide" id="checkpoint-field" hidden>参数文件（.pt / .pth）或单 Bot 导出包（.zip）
+          <input type="file" name="checkpoint" accept=".pt,.pth,.zip" required disabled>
+        </label>
+        <label class="wide" id="source-field">模型文件 model.py，可一并选择 config.json
           <input type="file" name="files" accept=".py,.json" multiple required>
         </label>
-        <small class="wide">模型实现 Model(config) 和 forward(obs, memory)。系统独立初始化并编号每个 Bot。服务器将运行模型代码，请仅上传可信文件。<a href="/arena/MODELS.md" target="_blank" rel="noopener">模型接入说明 ↗</a></small>
+        <small class="wide">每次上传均创建新编号。服务器会运行源码或 ZIP 内的 Python，请仅上传可信文件。<a href="/arena/MODELS.md" target="_blank" rel="noopener">模型接入说明 ↗</a></small>
       </div>
-      <div class="dialog-actions"><button class="primary" data-write>上传并初始化</button></div>
+      <div class="dialog-actions"><button class="primary" data-write id="upload-submit">上传并初始化</button></div>
     </form>
   </dialog>
 

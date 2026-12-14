@@ -94,10 +94,10 @@ class Arena:
                     if task["id"] == job_id and task["status"] == "running":
                         task.update(status="paused", error="训练进程中断，进度已保留至上个批次。")
 
-    def post(self, route, data):
+    def post(self, route, data, checkpoint=None):
         with self.lock:
             if route == "upload":
-                management.upload(self.store, data)
+                management.upload(self.store, data, checkpoint)
             elif route in ("import", "sync"):
                 from .transfer import restore_zip, sync
                 self.check_transfer()
@@ -143,6 +143,14 @@ class Arena:
             if route in ("export", "import", "sync") and not local:
                 raise PermissionError("迁移操作请在训练主机使用 127.0.0.1 打开。")
             if handler.command == "GET":
+                if route == "bot-export":
+                    if not editable:
+                        raise PermissionError("请先输入管理口令再导出 Bot。")
+                    from .bundle import export_bot
+                    with self.lock:
+                        payload = export_bot(self.store, dict(parse_qsl(url.query)).get("id"))
+                    handler.send(200, "application/zip", payload)
+                    return
                 if route == "export":
                     from .transfer import export_zip
                     with self.lock:
@@ -156,6 +164,13 @@ class Arena:
             else:
                 if not editable:
                     raise PermissionError("请先输入训练主机的管理口令。")
+                if route == "upload" and handler.headers.get_content_type() == "application/octet-stream":
+                    from .bundle import read_upload
+                    size = int(handler.headers.get("Content-Length", 0))
+                    with read_upload(handler.rfile, size) as (data, checkpoint):
+                        result = self.post(route, data, checkpoint)
+                    handler.respond(result)
+                    return
                 if route == "import":
                     size = int(handler.headers.get("Content-Length", 0))
                     if not 0 < size <= 2**31:
