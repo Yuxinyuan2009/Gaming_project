@@ -34,6 +34,10 @@ def build_controllers(bot_seats, bot_modes, factory, rng, bid_estimators, bid_po
         if mode in valuing_modes else FixedBidStrategy(offset)
         for offset, (index, mode) in enumerate(zip(bot_seats, modes)) if index not in custom
     }
+    for index, mode in learned:
+        if mode == "learned-round5":
+            from bots.round5 import attach
+            attach(strategies[index])
     return {
         index: custom[index] if index in custom else StrategyAdapter(strategies[index], rng)
         for index in bot_seats

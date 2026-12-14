@@ -21,6 +21,10 @@ LEARNED_VERSIONS = {
         "训练版估值竞价（10 万局估值 + 出价）",
         "10 万局估值模型，搭配同一估值模型上训练的出价策略。",
         "learned_value_100k.json", "learned_bid_100k.json"),
+    "learned-round5": LearnedVersion(
+        "第五轮神经网络竞价",
+        "沿用 10 万局估值和竞价策略，仅在第五轮比较八档报价的预期净收益。",
+        "learned_value_100k.json", "learned_bid_100k.json"),
     "learned-100k-value": LearnedVersion(
         "训练版估值竞价（10 万局估值 + 手写竞价）",
         "10 万局估值模型，搭配原始手写出价，便于比较出价策略。",
@@ -81,7 +85,7 @@ BOT_MODES = {
 }
 
 
-WEB_MODES = {key: BOT_MODES[key] for key in ("estimate", "learned-100k", "learned-100k-value")}
+WEB_MODES = {key: BOT_MODES[key] for key in ("estimate", "learned-100k", "learned-100k-value", "learned-round5")}
 
 
 def default_bot_modes(count):

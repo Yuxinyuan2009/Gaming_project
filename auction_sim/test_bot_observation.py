@@ -78,7 +78,8 @@ class BotObservationTest(unittest.TestCase):
         ]})
 
     def test_seeded_battle_matches_full_view(self):
-        for modes in [["estimate"] * 4, ["learned", "learned-v2-trajectory", "learned-v2-opponent", "fixed"]]:
+        for modes in [["estimate"] * 4, ["learned", "learned-v2-trajectory", "learned-v2-opponent", "fixed"],
+                      ["learned-round5", "estimate", "learned-100k-value", "learned-100k"]]:
             with self.subTest(modes=modes):
                 config = self.config(modes)
                 callbacks = {"stopped": lambda: False, "progress": lambda _: None}

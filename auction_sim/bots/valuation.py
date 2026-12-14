@@ -189,6 +189,17 @@ class BotStrategy:
             facts = self.summarize_clues(map(self.measure_clue, observation["visible"]))
         known_value, known_area = facts.prior_value, facts.prior_area
 
+        count, area = self.lot_size(observation)
+        if count is not None:
+            unseen_value = max(0, count - visible_count(observation)) * self.mean_value
+        elif area is not None:
+            unseen_value = max(0, area - known_area) * self.value_per_cell
+        else:
+            unseen_value = max(0, self.mean_count - visible_count(observation)) * self.mean_value
+        return int(known_value + unseen_value)
+
+    @staticmethod
+    def lot_size(observation):
         count = observation.get("lot_count")
         area = observation.get("lot_area")
         for clue in observation.get("clues", ()):
@@ -202,14 +213,7 @@ class BotStrategy:
             if clue["text"] == "上膛 · 揭示全仓藏品的品质。":
                 count = visible_count(observation)
 
-        # unseen_value: float
-        if count is not None:
-            unseen_value = max(0, count - visible_count(observation)) * self.mean_value
-        elif area is not None:
-            unseen_value = max(0, area - known_area) * self.value_per_cell
-        else:
-            unseen_value = max(0, self.mean_count - visible_count(observation)) * self.mean_value
-        return int(known_value + unseen_value)
+        return count, area
 
     def choose_instrument(self, observation, kit, rng, *, baseline=None):
         """Choose an inexpensive instrument that fills gaps in the estimate.

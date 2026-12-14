@@ -144,7 +144,7 @@ class Builtin:
         fields = prior[:, 0], prior[:, 1], np.maximum(price, 0), price >= 0, width >= 0, item >= 0
         return [np.bincount(owners, weights=field, minlength=len(batch["dense"])).tolist() for field in fields]
 
-    def actions(self, batch, seats, rng):
+    def actions(self, batch, seats, rng, *, room_rngs=None):
         from arena_obs import KITS
         from bots.valuation import VisibleFacts
         from game import MAX_BID
@@ -155,6 +155,8 @@ class Builtin:
             offsets = batch["owners"].searchsorted(range(len(seats) + 1))
         result = []
         for i, row in enumerate(batch["dense"].tolist()):
+            if room_rngs is not None:
+                rng = room_rngs[seats[i] // 4]
             turn = int(row[2])
             kit = KITS[int(row[5])]
             view = dict(round=turn, ready=True, minimum=int(batch["minimum"][i]),

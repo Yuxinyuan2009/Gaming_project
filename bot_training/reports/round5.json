@@ -1,0 +1,1855 @@
+{
+  "commit": "8844747106ca9f5f5c9fb97b86eeeb95be695f38",
+  "opponents": {
+    "hand": [
+      "estimate",
+      "estimate",
+      "fixed"
+    ],
+    "mixed": [
+      "estimate",
+      "learned-100k-value",
+      "learned-100k"
+    ],
+    "trained": [
+      "learned-100k",
+      "learned-100k",
+      "learned-100k"
+    ],
+    "linear": [
+      "linear",
+      "learned-100k",
+      "learned-100k"
+    ]
+  },
+  "baseline": "learned-100k",
+  "sizes_per_group": {
+    "pilot": 1000,
+    "train": 40000,
+    "val": 5000,
+    "test": 20000,
+    "novel": 10000
+  },
+  "factors": [
+    1.0,
+    0.0,
+    0.8,
+    0.9,
+    0.95,
+    1.05,
+    1.1,
+    1.2
+  ],
+  "base_sha256": {
+    "learned_value_100k.json": "8c2812e798cf4ecdcbb472a5e57b444534d982be705e68bbeb774bc0dd089126",
+    "learned_bid_100k.json": "3532bcfbd69af774dd2270dac7a5af5b25e1793eb5995b7f547137819613dc7e"
+  },
+  "selection": {
+    "fixed_column": 0,
+    "fixed_factor": 1.0,
+    "validation_fixed": [
+      0.0,
+      -8971.394333333334,
+      -5686.842,
+      -3171.9832666666666,
+      -1388.0062,
+      -4204.358066666667,
+      -13730.130466666667,
+      -49731.6928
+    ],
+    "thresholds": [
+      0,
+      5000,
+      10000,
+      20000
+    ],
+    "models": {
+      "full": {
+        "sha256": "7a5581af05bba9a5a5bd8560d589f562149a82d22bc6b04df66db40abf045c1c",
+        "epoch": 6,
+        "threshold": 20000,
+        "validation_gain": 8917.696933333333,
+        "training_states": 53103,
+        "seed": 621411,
+        "features": [
+          "log_estimate",
+          "log_bid",
+          "bid_ratio",
+          "known_ratio",
+          "visible",
+          "prices",
+          "outlines",
+          "cells",
+          "quality_white",
+          "quality_green",
+          "quality_blue",
+          "quality_purple",
+          "quality_gold",
+          "quality_red",
+          "lot_count",
+          "count_missing",
+          "lot_area",
+          "area_missing",
+          "r2_high",
+          "r2_median",
+          "r2_low",
+          "r2_active",
+          "r3_high",
+          "r3_median",
+          "r3_low",
+          "r3_active",
+          "r4_high",
+          "r4_median",
+          "r4_low",
+          "r4_active",
+          "rank1_r2_ratio",
+          "rank1_r2_valid",
+          "rank1_r3_ratio",
+          "rank1_r3_valid",
+          "rank1_r4_ratio",
+          "rank1_r4_valid",
+          "rank2_r2_ratio",
+          "rank2_r2_valid",
+          "rank2_r3_ratio",
+          "rank2_r3_valid",
+          "rank2_r4_ratio",
+          "rank2_r4_valid",
+          "rank3_r2_ratio",
+          "rank3_r2_valid",
+          "rank3_r3_ratio",
+          "rank3_r3_valid",
+          "rank3_r4_ratio",
+          "rank3_r4_valid"
+        ]
+      },
+      "no_history": {
+        "sha256": "e40cc9f0c9f97288c92e0fd18d7f03120c1cd6908802d672d0569f3f221fbe7d",
+        "epoch": 4,
+        "threshold": 10000,
+        "validation_gain": 7259.259866666666,
+        "training_states": 53103,
+        "seed": 621411,
+        "features": [
+          "log_estimate",
+          "log_bid",
+          "bid_ratio",
+          "known_ratio",
+          "visible",
+          "prices",
+          "outlines",
+          "cells",
+          "quality_white",
+          "quality_green",
+          "quality_blue",
+          "quality_purple",
+          "quality_gold",
+          "quality_red",
+          "lot_count",
+          "count_missing",
+          "lot_area",
+          "area_missing"
+        ]
+      },
+      "no_evidence": {
+        "sha256": "67418ad560702d3e890be579f4c09a72a14b7cc23d087c5f70b68474bd61f02f",
+        "epoch": 3,
+        "threshold": 0,
+        "validation_gain": 5425.789,
+        "training_states": 53103,
+        "seed": 621411,
+        "features": [
+          "log_estimate",
+          "log_bid",
+          "bid_ratio",
+          "r2_high",
+          "r2_median",
+          "r2_low",
+          "r2_active",
+          "r3_high",
+          "r3_median",
+          "r3_low",
+          "r3_active",
+          "r4_high",
+          "r4_median",
+          "r4_low",
+          "r4_active",
+          "rank1_r2_ratio",
+          "rank1_r2_valid",
+          "rank1_r3_ratio",
+          "rank1_r3_valid",
+          "rank1_r4_ratio",
+          "rank1_r4_valid",
+          "rank2_r2_ratio",
+          "rank2_r2_valid",
+          "rank2_r3_ratio",
+          "rank2_r3_valid",
+          "rank2_r4_ratio",
+          "rank2_r4_valid",
+          "rank3_r2_ratio",
+          "rank3_r2_valid",
+          "rank3_r3_ratio",
+          "rank3_r3_valid",
+          "rank3_r4_ratio",
+          "rank3_r4_valid"
+        ]
+      }
+    },
+    "curves": {
+      "full": [
+        {
+          "epoch": 1,
+          "mse": 0.37088101962816444,
+          "validation": {
+            "0": 3362.9682666666668,
+            "5000": 3066.2302666666665,
+            "10000": 4375.03,
+            "20000": 5041.721933333333
+          }
+        },
+        {
+          "epoch": 2,
+          "mse": 0.3685226248764184,
+          "validation": {
+            "0": 3615.2178,
+            "5000": 3563.6828666666665,
+            "10000": 3685.7472666666667,
+            "20000": 4630.979266666666
+          }
+        },
+        {
+          "epoch": 3,
+          "mse": 0.3675987028644651,
+          "validation": {
+            "0": 5201.3972,
+            "5000": 5243.837866666667,
+            "10000": 5144.093066666666,
+            "20000": 7489.768666666667
+          }
+        },
+        {
+          "epoch": 4,
+          "mse": 0.36674700958779755,
+          "validation": {
+            "0": 2942.6450666666665,
+            "5000": 3106.1777333333334,
+            "10000": 3567.7571333333335,
+            "20000": 2849.1388666666667
+          }
+        },
+        {
+          "epoch": 5,
+          "mse": 0.36639294247812443,
+          "validation": {
+            "0": 4658.678533333334,
+            "5000": 5489.903066666667,
+            "10000": 6758.7358,
+            "20000": 8347.017266666666
+          }
+        },
+        {
+          "epoch": 6,
+          "mse": 0.36578378187446153,
+          "validation": {
+            "0": 6005.1094,
+            "5000": 6104.0402,
+            "10000": 7998.628066666667,
+            "20000": 8917.696933333333
+          }
+        },
+        {
+          "epoch": 7,
+          "mse": 0.36537074201414355,
+          "validation": {
+            "0": 8060.088066666666,
+            "5000": 8181.870866666667,
+            "10000": 8173.049,
+            "20000": 7599.886666666666
+          }
+        },
+        {
+          "epoch": 8,
+          "mse": 0.364906878182857,
+          "validation": {
+            "0": 6613.6646,
+            "5000": 6525.747533333333,
+            "10000": 6732.54,
+            "20000": 6662.638133333333
+          }
+        },
+        {
+          "epoch": 9,
+          "mse": 0.3643563786405803,
+          "validation": {
+            "0": 7610.4574,
+            "5000": 7486.6182,
+            "10000": 7569.4016,
+            "20000": 7355.816866666667
+          }
+        },
+        {
+          "epoch": 10,
+          "mse": 0.36406415230830824,
+          "validation": {
+            "0": 6195.9802,
+            "5000": 7635.0096,
+            "10000": 7450.843133333334,
+            "20000": 8250.702066666667
+          }
+        },
+        {
+          "epoch": 11,
+          "mse": 0.36357077301848967,
+          "validation": {
+            "0": 6202.628933333333,
+            "5000": 6553.2814,
+            "10000": 6301.6764,
+            "20000": 7922.631333333334
+          }
+        }
+      ],
+      "no_history": [
+        {
+          "epoch": 1,
+          "mse": 0.37091101846117586,
+          "validation": {
+            "0": 2847.1991333333335,
+            "5000": 2879.5976,
+            "10000": 3004.8796666666667,
+            "20000": 5538.015933333333
+          }
+        },
+        {
+          "epoch": 2,
+          "mse": 0.3688950715082587,
+          "validation": {
+            "0": 4972.960933333334,
+            "5000": 5031.3634,
+            "10000": 5025.037933333333,
+            "20000": 6424.843733333333
+          }
+        },
+        {
+          "epoch": 3,
+          "mse": 0.3681017441287347,
+          "validation": {
+            "0": 6039.931666666666,
+            "5000": 5113.6508,
+            "10000": 5784.130133333333,
+            "20000": 5309.094533333333
+          }
+        },
+        {
+          "epoch": 4,
+          "mse": 0.3676250339360368,
+          "validation": {
+            "0": 5102.545133333333,
+            "5000": 5862.555133333333,
+            "10000": 7259.259866666666,
+            "20000": 4985.968133333334
+          }
+        },
+        {
+          "epoch": 5,
+          "mse": 0.3673289363661867,
+          "validation": {
+            "0": 1708.1709333333333,
+            "5000": 3433.4634666666666,
+            "10000": 3378.4825333333333,
+            "20000": 3911.7357333333334
+          }
+        },
+        {
+          "epoch": 6,
+          "mse": 0.36707373418820594,
+          "validation": {
+            "0": 1504.4719333333333,
+            "5000": 1777.6904666666667,
+            "10000": 3475.0292,
+            "20000": 3158.2128666666667
+          }
+        },
+        {
+          "epoch": 7,
+          "mse": 0.3667923465601824,
+          "validation": {
+            "0": 6368.404333333333,
+            "5000": 4735.793333333333,
+            "10000": 5264.8368,
+            "20000": 5023.094666666667
+          }
+        },
+        {
+          "epoch": 8,
+          "mse": 0.36650350829804274,
+          "validation": {
+            "0": 3799.8711333333335,
+            "5000": 4017.0400666666665,
+            "10000": 3556.6865333333335,
+            "20000": 3933.378133333333
+          }
+        },
+        {
+          "epoch": 9,
+          "mse": 0.36621156667427385,
+          "validation": {
+            "0": 3554.7643333333335,
+            "5000": 3817.2522,
+            "10000": 3347.8389333333334,
+            "20000": 3749.721666666667
+          }
+        }
+      ],
+      "no_evidence": [
+        {
+          "epoch": 1,
+          "mse": 0.37043196744277074,
+          "validation": {
+            "0": -757.5912666666667,
+            "5000": -757.3277333333333,
+            "10000": -851.4346,
+            "20000": -207.03253333333333
+          }
+        },
+        {
+          "epoch": 2,
+          "mse": 0.3689736659579026,
+          "validation": {
+            "0": 1622.193,
+            "5000": 1659.1918666666666,
+            "10000": 1724.9748,
+            "20000": 1433.7659333333334
+          }
+        },
+        {
+          "epoch": 3,
+          "mse": 0.3683643049871033,
+          "validation": {
+            "0": 5425.789,
+            "5000": 4554.924333333333,
+            "10000": 4731.111066666666,
+            "20000": 3201.3687333333332
+          }
+        },
+        {
+          "epoch": 4,
+          "mse": 0.36802642820724757,
+          "validation": {
+            "0": 1542.8552666666667,
+            "5000": 1939.7874,
+            "10000": 1800.1266,
+            "20000": 1287.4111333333333
+          }
+        },
+        {
+          "epoch": 5,
+          "mse": 0.36791229307574463,
+          "validation": {
+            "0": 3456.4774,
+            "5000": 3530.221,
+            "10000": 3666.5894,
+            "20000": 4479.56
+          }
+        },
+        {
+          "epoch": 6,
+          "mse": 0.36767015781740764,
+          "validation": {
+            "0": 2208.722333333333,
+            "5000": 2481.0602,
+            "10000": 1550.8684666666666,
+            "20000": 3165.4207333333334
+          }
+        },
+        {
+          "epoch": 7,
+          "mse": 0.3673293404011056,
+          "validation": {
+            "0": 2652.866266666667,
+            "5000": 2897.0959333333335,
+            "10000": 2786.419,
+            "20000": 2587.4960666666666
+          }
+        },
+        {
+          "epoch": 8,
+          "mse": 0.3671604385120501,
+          "validation": {
+            "0": 3259.3496,
+            "5000": 3122.3301333333334,
+            "10000": 2390.5271333333335,
+            "20000": 2204.3849333333333
+          }
+        }
+      ]
+    }
+  },
+  "bootstrap_replicates": 5000,
+  "bootstrap_seed": 637822,
+  "manifests": {
+    "pilot_hand": {
+      "games": 1000,
+      "reached": 379,
+      "ties": 0,
+      "seeds_sha256": "f3dab1bbfb1f613679e1376e9d5cb4c4f922d687710b27a4e6af4ed3a83d42ba"
+    },
+    "pilot_mixed": {
+      "games": 1000,
+      "reached": 474,
+      "ties": 0,
+      "seeds_sha256": "2c9230e15f4fcf318c49c5d34cc577cddad37582a975ba5022b9db618d33c280"
+    },
+    "pilot_trained": {
+      "games": 1000,
+      "reached": 492,
+      "ties": 0,
+      "seeds_sha256": "16c4ef9823be88aa6b6efacb35aa874e76a900cc004eef7a791cc76aa82f25fc"
+    },
+    "train_hand": {
+      "games": 40000,
+      "reached": 15518,
+      "ties": 0,
+      "seeds_sha256": "08f3d8e0383ded1e1a0219d695214b179aecef25f4ccfbc20bd226a41081934a"
+    },
+    "train_mixed": {
+      "games": 40000,
+      "reached": 18526,
+      "ties": 0,
+      "seeds_sha256": "6a5fe6bd307fda64c693698bcc2358f74526b7b72ef1c28beff7edcbed18ef88"
+    },
+    "train_trained": {
+      "games": 40000,
+      "reached": 19059,
+      "ties": 0,
+      "seeds_sha256": "83816c897e16cd21b369f470ae416608acb412575a9794e1cee673c1e35ebbe3"
+    },
+    "val_hand": {
+      "games": 5000,
+      "reached": 1937,
+      "ties": 0,
+      "seeds_sha256": "d0a5451d62b1c6802667ef7b4c91f797e024280d2a74c3717d24f96df7b0f64a"
+    },
+    "val_mixed": {
+      "games": 5000,
+      "reached": 2261,
+      "ties": 0,
+      "seeds_sha256": "73ba333db20ad8894fa5519fcfb448ba830ed647cce76b67f10d4dc520d1f34c"
+    },
+    "val_trained": {
+      "games": 5000,
+      "reached": 2357,
+      "ties": 0,
+      "seeds_sha256": "e044a39ddf445e2679c727313c13763d7220f12980e01dce71fb08100b051e6c"
+    },
+    "test_hand": {
+      "games": 20000,
+      "reached": 7662,
+      "ties": 0,
+      "seeds_sha256": "dac086b83daee9f4e54b2f48f4263a9f6a4b898a2cc86ad37f25b49a974f5212"
+    },
+    "test_mixed": {
+      "games": 20000,
+      "reached": 9231,
+      "ties": 0,
+      "seeds_sha256": "10ae937dded53339a52bd561f6a5f1e790376d2cd9dc9534cf820cc6415c4702"
+    },
+    "test_trained": {
+      "games": 20000,
+      "reached": 9599,
+      "ties": 0,
+      "seeds_sha256": "affbf0e30eca1b2525cca5a78c1d0e51e272b2c1041cc3f1365f6d813b1f12c1"
+    },
+    "novel_linear": {
+      "games": 10000,
+      "reached": 4027,
+      "ties": 0,
+      "seeds_sha256": "6a36a088b2d7e4352ef2f3284e0a2afd468a7d1ebd16eed448ea7f8d018d6a5d"
+    }
+  },
+  "val": {
+    "games": 15000,
+    "reached": 6555,
+    "strategies": {
+      "base": {
+        "mean_net": 17500.025266666667,
+        "gain": 0.0,
+        "win_rate": 0.20586666666666667,
+        "overpaid_given_win": 0.5255829015544041,
+        "changes": 0,
+        "change_rate": 0.0,
+        "change_rate_round5": 0.0,
+        "gain_round5": 0.0,
+        "gain_given_change": null,
+        "decomposition": {
+          "kept": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "lost": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "gained": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "other": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          }
+        }
+      },
+      "full": {
+        "mean_net": 26417.7222,
+        "gain": 8917.696933333333,
+        "win_rate": 0.19553333333333334,
+        "overpaid_given_win": 0.4722127514490283,
+        "changes": 4473,
+        "change_rate": 0.2982,
+        "change_rate_round5": 0.6823798627002289,
+        "gain_round5": 20406.629138062548,
+        "gain_given_change": 29905.086966241895,
+        "decomposition": {
+          "kept": {
+            "changes": 389,
+            "gain_per_game": -68.50486666666667
+          },
+          "lost": {
+            "changes": 544,
+            "gain_per_game": 2177.9092
+          },
+          "gained": {
+            "changes": 389,
+            "gain_per_game": 6808.2926
+          },
+          "other": {
+            "changes": 3151,
+            "gain_per_game": 0.0
+          }
+        }
+      },
+      "fixed": {
+        "mean_net": 17500.025266666667,
+        "gain": 0.0,
+        "win_rate": 0.20586666666666667,
+        "overpaid_given_win": 0.5255829015544041,
+        "changes": 0,
+        "change_rate": 0.0,
+        "change_rate_round5": 0.0,
+        "gain_round5": 0.0,
+        "gain_given_change": null,
+        "decomposition": {
+          "kept": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "lost": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "gained": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          },
+          "other": {
+            "changes": 0,
+            "gain_per_game": 0.0
+          }
+        }
+      },
+      "no_history": {
+        "mean_net": 24759.285133333335,
+        "gain": 7259.259866666666,
+        "win_rate": 0.185,
+        "overpaid_given_win": 0.4818018018018018,
+        "changes": 4982,
+        "change_rate": 0.33213333333333334,
+        "change_rate_round5": 0.7600305110602593,
+        "gain_round5": 16611.578642257817,
+        "gain_given_change": 21856.462866318747,
+        "decomposition": {
+          "kept": {
+            "changes": 443,
+            "gain_per_game": -891.5759333333333
+          },
+          "lost": {
+            "changes": 528,
+            "gain_per_game": 3367.8287333333333
+          },
+          "gained": {
+            "changes": 215,
+            "gain_per_game": 4783.007066666667
+          },
+          "other": {
+            "changes": 3796,
+            "gain_per_game": 0.0
+          }
+        }
+      },
+      "no_evidence": {
+        "mean_net": 22925.814266666668,
+        "gain": 5425.789,
+        "win_rate": 0.19473333333333334,
+        "overpaid_given_win": 0.4950359465936323,
+        "changes": 5624,
+        "change_rate": 0.37493333333333334,
+        "change_rate_round5": 0.8579710144927536,
+        "gain_round5": 12415.993135011442,
+        "gain_given_change": 14471.343349928877,
+        "decomposition": {
+          "kept": {
+            "changes": 385,
+            "gain_per_game": 638.3887333333333
+          },
+          "lost": {
+            "changes": 580,
+            "gain_per_game": 1327.7834666666668
+          },
+          "gained": {
+            "changes": 413,
+            "gain_per_game": 3459.6168
+          },
+          "other": {
+            "changes": 4246,
+            "gain_per_game": 0.0
+          }
+        }
+      }
+    }
+  },
+  "test": {
+    "overall": {
+      "games": 60000,
+      "reached": 26492,
+      "strategies": {
+        "base": {
+          "mean_net": 21747.764233333335,
+          "gain": 0.0,
+          "win_rate": 0.20636666666666667,
+          "overpaid_given_win": 0.5331933451784849,
+          "changes": 0,
+          "change_rate": 0.0,
+          "change_rate_round5": 0.0,
+          "gain_round5": 0.0,
+          "gain_given_change": null,
+          "decomposition": {
+            "kept": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "lost": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "gained": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "other": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            }
+          }
+        },
+        "full": {
+          "mean_net": 32939.73985,
+          "gain": 11191.975616666667,
+          "win_rate": 0.19548333333333334,
+          "overpaid_given_win": 0.4860601926847984,
+          "changes": 18116,
+          "change_rate": 0.30193333333333333,
+          "change_rate_round5": 0.6838290804771252,
+          "gain_round5": 25347.974369621017,
+          "gain_given_change": 37067.704625745195,
+          "decomposition": {
+            "kept": {
+              "changes": 1511,
+              "gain_per_game": -20.281316666666665
+            },
+            "lost": {
+              "changes": 2255,
+              "gain_per_game": 2940.87895
+            },
+            "gained": {
+              "changes": 1602,
+              "gain_per_game": 8271.377983333334
+            },
+            "other": {
+              "changes": 12748,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            8238.098469166665,
+            14229.561117083333
+          ]
+        },
+        "fixed": {
+          "mean_net": 21747.764233333335,
+          "gain": 0.0,
+          "win_rate": 0.20636666666666667,
+          "overpaid_given_win": 0.5331933451784849,
+          "changes": 0,
+          "change_rate": 0.0,
+          "change_rate_round5": 0.0,
+          "gain_round5": 0.0,
+          "gain_given_change": null,
+          "decomposition": {
+            "kept": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "lost": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "gained": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "other": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "full_minus_control": {
+            "gain": 11191.975616666667,
+            "ci95": [
+              8238.098469166665,
+              14229.561117083333
+            ]
+          }
+        },
+        "no_history": {
+          "mean_net": 28884.01538333333,
+          "gain": 7136.25115,
+          "win_rate": 0.18576666666666666,
+          "overpaid_given_win": 0.49596267719361203,
+          "changes": 19980,
+          "change_rate": 0.333,
+          "change_rate_round5": 0.7541899441340782,
+          "gain_round5": 16162.428997433188,
+          "gain_given_change": 21430.183633633635,
+          "decomposition": {
+            "kept": {
+              "changes": 1666,
+              "gain_per_game": -785.6092
+            },
+            "lost": {
+              "changes": 2146,
+              "gain_per_game": 2565.6641833333333
+            },
+            "gained": {
+              "changes": 910,
+              "gain_per_game": 5356.196166666667
+            },
+            "other": {
+              "changes": 15258,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            4770.52213,
+            9577.848916666662
+          ],
+          "full_minus_control": {
+            "gain": 4055.7244666666666,
+            "ci95": [
+              1316.6814945833344,
+              6883.529018333333
+            ]
+          }
+        },
+        "no_evidence": {
+          "mean_net": 28954.860116666667,
+          "gain": 7207.095883333333,
+          "win_rate": 0.1928,
+          "overpaid_given_win": 0.5007780082987552,
+          "changes": 22884,
+          "change_rate": 0.3814,
+          "change_rate_round5": 0.8638079420202325,
+          "gain_round5": 16322.880605465802,
+          "gain_given_change": 18896.423396259393,
+          "decomposition": {
+            "kept": {
+              "changes": 1558,
+              "gain_per_game": 667.57545
+            },
+            "lost": {
+              "changes": 2373,
+              "gain_per_game": 2347.90215
+            },
+            "gained": {
+              "changes": 1559,
+              "gain_per_game": 4191.618283333333
+            },
+            "other": {
+              "changes": 17394,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            5241.422805000001,
+            9442.730999166666
+          ],
+          "full_minus_control": {
+            "gain": 3984.879733333333,
+            "ci95": [
+              965.7974025,
+              7077.520892916665
+            ]
+          }
+        }
+      }
+    },
+    "groups": {
+      "hand": {
+        "games": 20000,
+        "reached": 7662,
+        "strategies": {
+          "base": {
+            "mean_net": 35892.1773,
+            "gain": 0.0,
+            "win_rate": 0.19045,
+            "overpaid_given_win": 0.4880546075085324,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            }
+          },
+          "full": {
+            "mean_net": 41138.023,
+            "gain": 5245.8457,
+            "win_rate": 0.1856,
+            "overpaid_given_win": 0.4614762931034483,
+            "changes": 4894,
+            "change_rate": 0.2447,
+            "change_rate_round5": 0.6387366222918298,
+            "gain_round5": 13693.149830331506,
+            "gain_given_change": 21437.865549652637,
+            "decomposition": {
+              "kept": {
+                "changes": 348,
+                "gain_per_game": 425.0468
+              },
+              "lost": {
+                "changes": 426,
+                "gain_per_game": -557.6573
+              },
+              "gained": {
+                "changes": 329,
+                "gain_per_game": 5378.4562
+              },
+              "other": {
+                "changes": 3791,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              479.7179637500001,
+              10054.058294999999
+            ]
+          },
+          "fixed": {
+            "mean_net": 35892.1773,
+            "gain": 0.0,
+            "win_rate": 0.19045,
+            "overpaid_given_win": 0.4880546075085324,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "full_minus_control": {
+              "gain": 5245.8457,
+              "ci95": [
+                479.7179637500001,
+                10054.058294999999
+              ]
+            }
+          },
+          "no_history": {
+            "mean_net": 41217.4139,
+            "gain": 5325.2366,
+            "win_rate": 0.1779,
+            "overpaid_given_win": 0.4598088813940416,
+            "changes": 5842,
+            "change_rate": 0.2921,
+            "change_rate_round5": 0.7624641085878361,
+            "gain_round5": 13900.38266771078,
+            "gain_given_change": 18230.868195823346,
+            "decomposition": {
+              "kept": {
+                "changes": 417,
+                "gain_per_game": -218.2209
+              },
+              "lost": {
+                "changes": 459,
+                "gain_per_game": 90.60375
+              },
+              "gained": {
+                "changes": 208,
+                "gain_per_game": 5452.85375
+              },
+              "other": {
+                "changes": 4758,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              1056.37837125,
+              9966.018797499997
+            ],
+            "full_minus_control": {
+              "gain": -79.39090000000033,
+              "ci95": [
+                -4906.2490275,
+                4576.276728749999
+              ]
+            }
+          },
+          "no_evidence": {
+            "mean_net": 43063.3378,
+            "gain": 7171.1605,
+            "win_rate": 0.1948,
+            "overpaid_given_win": 0.4709958932238193,
+            "changes": 5318,
+            "change_rate": 0.2659,
+            "change_rate_round5": 0.694074654137301,
+            "gain_round5": 18718.76925084834,
+            "gain_given_change": 26969.388867995487,
+            "decomposition": {
+              "kept": {
+                "changes": 397,
+                "gain_per_game": 1016.72835
+              },
+              "lost": {
+                "changes": 305,
+                "gain_per_game": 752.76095
+              },
+              "gained": {
+                "changes": 392,
+                "gain_per_game": 5401.6712
+              },
+              "other": {
+                "changes": 4224,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              3464.64538875,
+              11695.15602874999
+            ],
+            "full_minus_control": {
+              "gain": -1925.3148,
+              "ci95": [
+                -8077.48982375,
+                3846.1161099999977
+              ]
+            }
+          }
+        }
+      },
+      "mixed": {
+        "games": 20000,
+        "reached": 9231,
+        "strategies": {
+          "base": {
+            "mean_net": 17998.4361,
+            "gain": 0.0,
+            "win_rate": 0.17845,
+            "overpaid_given_win": 0.5483328663491174,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            }
+          },
+          "full": {
+            "mean_net": 28647.3088,
+            "gain": 10648.8727,
+            "win_rate": 0.17325,
+            "overpaid_given_win": 0.5076479076479077,
+            "changes": 6464,
+            "change_rate": 0.3232,
+            "change_rate_round5": 0.7002491604376557,
+            "gain_round5": 23071.980717148737,
+            "gain_given_change": 32948.24474009901,
+            "decomposition": {
+              "kept": {
+                "changes": 463,
+                "gain_per_game": -276.6514
+              },
+              "lost": {
+                "changes": 678,
+                "gain_per_game": 4107.3277
+              },
+              "gained": {
+                "changes": 574,
+                "gain_per_game": 6818.1964
+              },
+              "other": {
+                "changes": 4749,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              6406.2898075,
+              15842.884037499989
+            ]
+          },
+          "fixed": {
+            "mean_net": 17998.4361,
+            "gain": 0.0,
+            "win_rate": 0.17845,
+            "overpaid_given_win": 0.5483328663491174,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "full_minus_control": {
+              "gain": 10648.8727,
+              "ci95": [
+                6406.2898075,
+                15842.884037499989
+              ]
+            }
+          },
+          "no_history": {
+            "mean_net": 23565.78375,
+            "gain": 5567.34765,
+            "win_rate": 0.16435,
+            "overpaid_given_win": 0.5117128080316398,
+            "changes": 6986,
+            "change_rate": 0.3493,
+            "change_rate_round5": 0.7567977467229986,
+            "gain_round5": 12062.285017874554,
+            "gain_given_change": 15938.584740910392,
+            "decomposition": {
+              "kept": {
+                "changes": 512,
+                "gain_per_game": -632.8349
+              },
+              "lost": {
+                "changes": 597,
+                "gain_per_game": 2113.3023
+              },
+              "gained": {
+                "changes": 315,
+                "gain_per_game": 4086.88025
+              },
+              "other": {
+                "changes": 5562,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              1375.2053412500002,
+              10035.930646249995
+            ],
+            "full_minus_control": {
+              "gain": 5081.52505,
+              "ci95": [
+                1343.2762575000004,
+                9645.389714999996
+              ]
+            }
+          },
+          "no_evidence": {
+            "mean_net": 24571.65825,
+            "gain": 6573.22215,
+            "win_rate": 0.1674,
+            "overpaid_given_win": 0.5098566308243727,
+            "changes": 8607,
+            "change_rate": 0.43035,
+            "change_rate_round5": 0.9324016899577511,
+            "gain_round5": 14241.62528436789,
+            "gain_given_change": 15274.13070756361,
+            "decomposition": {
+              "kept": {
+                "changes": 457,
+                "gain_per_game": 529.77485
+              },
+              "lost": {
+                "changes": 732,
+                "gain_per_game": 2967.45465
+              },
+              "gained": {
+                "changes": 511,
+                "gain_per_game": 3075.99265
+              },
+              "other": {
+                "changes": 6907,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              3849.51649875,
+              9842.0246725
+            ],
+            "full_minus_control": {
+              "gain": 4075.6505500000003,
+              "ci95": [
+                756.9439400000002,
+                8407.945676250001
+              ]
+            }
+          }
+        }
+      },
+      "trained": {
+        "games": 20000,
+        "reached": 9599,
+        "strategies": {
+          "base": {
+            "mean_net": 11352.6793,
+            "gain": 0.0,
+            "win_rate": 0.2502,
+            "overpaid_given_win": 0.5567545963229417,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            }
+          },
+          "full": {
+            "mean_net": 29033.88775,
+            "gain": 17681.20845,
+            "win_rate": 0.2276,
+            "overpaid_given_win": 0.48967486818980666,
+            "changes": 6758,
+            "change_rate": 0.3379,
+            "change_rate_round5": 0.7040316699656214,
+            "gain_round5": 36839.688405042194,
+            "gain_given_change": 52326.7488902042,
+            "decomposition": {
+              "kept": {
+                "changes": 700,
+                "gain_per_game": -209.23935
+              },
+              "lost": {
+                "changes": 1151,
+                "gain_per_game": 5272.96645
+              },
+              "gained": {
+                "changes": 699,
+                "gain_per_game": 12617.48135
+              },
+              "other": {
+                "changes": 4208,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              11948.43985875,
+              24306.25465875
+            ]
+          },
+          "fixed": {
+            "mean_net": 11352.6793,
+            "gain": 0.0,
+            "win_rate": 0.2502,
+            "overpaid_given_win": 0.5567545963229417,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "full_minus_control": {
+              "gain": 17681.20845,
+              "ci95": [
+                11948.43985875,
+                24306.25465875
+              ]
+            }
+          },
+          "no_history": {
+            "mean_net": 21868.8485,
+            "gain": 10516.1692,
+            "win_rate": 0.21505,
+            "overpaid_given_win": 0.5138339920948617,
+            "changes": 7152,
+            "change_rate": 0.3576,
+            "change_rate_round5": 0.7450776122512762,
+            "gain_round5": 21910.96822585686,
+            "gain_given_change": 29407.631991051454,
+            "decomposition": {
+              "kept": {
+                "changes": 737,
+                "gain_per_game": -1505.7718
+              },
+              "lost": {
+                "changes": 1090,
+                "gain_per_game": 5493.0865
+              },
+              "gained": {
+                "changes": 387,
+                "gain_per_game": 6528.8545
+              },
+              "other": {
+                "changes": 4938,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              7249.4098675000005,
+              14278.631404999998
+            ],
+            "full_minus_control": {
+              "gain": 7165.039249999998,
+              "ci95": [
+                1978.6723524999998,
+                12914.413112499999
+              ]
+            }
+          },
+          "no_evidence": {
+            "mean_net": 19229.5843,
+            "gain": 7876.905,
+            "win_rate": 0.2162,
+            "overpaid_given_win": 0.5205827937095282,
+            "changes": 8959,
+            "change_rate": 0.44795,
+            "change_rate_round5": 0.9333263881654339,
+            "gain_round5": 16411.928325867277,
+            "gain_given_change": 17584.339770063623,
+            "decomposition": {
+              "kept": {
+                "changes": 704,
+                "gain_per_game": 456.22315
+              },
+              "lost": {
+                "changes": 1336,
+                "gain_per_game": 3323.49085
+              },
+              "gained": {
+                "changes": 656,
+                "gain_per_game": 4097.191
+              },
+              "other": {
+                "changes": 6263,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              4293.21699,
+              11587.118386249995
+            ],
+            "full_minus_control": {
+              "gain": 9804.30345,
+              "ci95": [
+                4056.97026875,
+                16157.405632499998
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "novel": {
+    "overall": {
+      "games": 10000,
+      "reached": 4027,
+      "strategies": {
+        "base": {
+          "mean_net": 45079.366,
+          "gain": 0.0,
+          "win_rate": 0.3064,
+          "overpaid_given_win": 0.5097911227154047,
+          "changes": 0,
+          "change_rate": 0.0,
+          "change_rate_round5": 0.0,
+          "gain_round5": 0.0,
+          "gain_given_change": null,
+          "decomposition": {
+            "kept": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "lost": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "gained": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "other": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            }
+          }
+        },
+        "full": {
+          "mean_net": 53998.256,
+          "gain": 8918.89,
+          "win_rate": 0.2789,
+          "overpaid_given_win": 0.4650412334169953,
+          "changes": 2661,
+          "change_rate": 0.2661,
+          "change_rate_round5": 0.6607896697293271,
+          "gain_round5": 22147.727837099577,
+          "gain_given_change": 33517.06125516723,
+          "decomposition": {
+            "kept": {
+              "changes": 236,
+              "gain_per_game": 1229.9494
+            },
+            "lost": {
+              "changes": 529,
+              "gain_per_game": 1494.9266
+            },
+            "gained": {
+              "changes": 254,
+              "gain_per_game": 6194.014
+            },
+            "other": {
+              "changes": 1642,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            1707.3967700000003,
+            16084.476724999995
+          ]
+        },
+        "fixed": {
+          "mean_net": 45079.366,
+          "gain": 0.0,
+          "win_rate": 0.3064,
+          "overpaid_given_win": 0.5097911227154047,
+          "changes": 0,
+          "change_rate": 0.0,
+          "change_rate_round5": 0.0,
+          "gain_round5": 0.0,
+          "gain_given_change": null,
+          "decomposition": {
+            "kept": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "lost": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "gained": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            },
+            "other": {
+              "changes": 0,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "full_minus_control": {
+            "gain": 8918.89,
+            "ci95": [
+              1707.3967700000003,
+              16084.476724999995
+            ]
+          }
+        },
+        "no_history": {
+          "mean_net": 50430.4612,
+          "gain": 5351.0952,
+          "win_rate": 0.2651,
+          "overpaid_given_win": 0.4681252357600905,
+          "changes": 3125,
+          "change_rate": 0.3125,
+          "change_rate_round5": 0.7760119195430841,
+          "gain_round5": 13288.043704991309,
+          "gain_given_change": 17123.50464,
+          "decomposition": {
+            "kept": {
+              "changes": 268,
+              "gain_per_game": 400.4376
+            },
+            "lost": {
+              "changes": 569,
+              "gain_per_game": -2382.766
+            },
+            "gained": {
+              "changes": 156,
+              "gain_per_game": 7333.4236
+            },
+            "other": {
+              "changes": 2132,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            -3659.7076725,
+            14596.473534999997
+          ],
+          "full_minus_control": {
+            "gain": 3567.7947999999997,
+            "ci95": [
+              -2806.5014200000005,
+              9964.8578475
+            ]
+          }
+        },
+        "no_evidence": {
+          "mean_net": 50972.769,
+          "gain": 5893.403,
+          "win_rate": 0.2819,
+          "overpaid_given_win": 0.47889322454771194,
+          "changes": 2830,
+          "change_rate": 0.283,
+          "change_rate_round5": 0.702756394338217,
+          "gain_round5": 14634.723118947108,
+          "gain_given_change": 20824.745583038868,
+          "decomposition": {
+            "kept": {
+              "changes": 282,
+              "gain_per_game": 2264.2681
+            },
+            "lost": {
+              "changes": 470,
+              "gain_per_game": 264.8089
+            },
+            "gained": {
+              "changes": 225,
+              "gain_per_game": 3364.326
+            },
+            "other": {
+              "changes": 1853,
+              "gain_per_game": 0.0
+            }
+          },
+          "ci95": [
+            115.6044550000001,
+            12081.4866775
+          ],
+          "full_minus_control": {
+            "gain": 3025.486999999999,
+            "ci95": [
+              -5908.727460000001,
+              12053.231407499989
+            ]
+          }
+        }
+      }
+    },
+    "groups": {
+      "linear": {
+        "games": 10000,
+        "reached": 4027,
+        "strategies": {
+          "base": {
+            "mean_net": 45079.366,
+            "gain": 0.0,
+            "win_rate": 0.3064,
+            "overpaid_given_win": 0.5097911227154047,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            }
+          },
+          "full": {
+            "mean_net": 53998.256,
+            "gain": 8918.89,
+            "win_rate": 0.2789,
+            "overpaid_given_win": 0.4650412334169953,
+            "changes": 2661,
+            "change_rate": 0.2661,
+            "change_rate_round5": 0.6607896697293271,
+            "gain_round5": 22147.727837099577,
+            "gain_given_change": 33517.06125516723,
+            "decomposition": {
+              "kept": {
+                "changes": 236,
+                "gain_per_game": 1229.9494
+              },
+              "lost": {
+                "changes": 529,
+                "gain_per_game": 1494.9266
+              },
+              "gained": {
+                "changes": 254,
+                "gain_per_game": 6194.014
+              },
+              "other": {
+                "changes": 1642,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              1707.3967700000003,
+              16084.476724999995
+            ]
+          },
+          "fixed": {
+            "mean_net": 45079.366,
+            "gain": 0.0,
+            "win_rate": 0.3064,
+            "overpaid_given_win": 0.5097911227154047,
+            "changes": 0,
+            "change_rate": 0.0,
+            "change_rate_round5": 0.0,
+            "gain_round5": 0.0,
+            "gain_given_change": null,
+            "decomposition": {
+              "kept": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "lost": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "gained": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              },
+              "other": {
+                "changes": 0,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "full_minus_control": {
+              "gain": 8918.89,
+              "ci95": [
+                1707.3967700000003,
+                16084.476724999995
+              ]
+            }
+          },
+          "no_history": {
+            "mean_net": 50430.4612,
+            "gain": 5351.0952,
+            "win_rate": 0.2651,
+            "overpaid_given_win": 0.4681252357600905,
+            "changes": 3125,
+            "change_rate": 0.3125,
+            "change_rate_round5": 0.7760119195430841,
+            "gain_round5": 13288.043704991309,
+            "gain_given_change": 17123.50464,
+            "decomposition": {
+              "kept": {
+                "changes": 268,
+                "gain_per_game": 400.4376
+              },
+              "lost": {
+                "changes": 569,
+                "gain_per_game": -2382.766
+              },
+              "gained": {
+                "changes": 156,
+                "gain_per_game": 7333.4236
+              },
+              "other": {
+                "changes": 2132,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              -3659.7076725,
+              14596.473534999997
+            ],
+            "full_minus_control": {
+              "gain": 3567.7947999999997,
+              "ci95": [
+                -2806.5014200000005,
+                9964.8578475
+              ]
+            }
+          },
+          "no_evidence": {
+            "mean_net": 50972.769,
+            "gain": 5893.403,
+            "win_rate": 0.2819,
+            "overpaid_given_win": 0.47889322454771194,
+            "changes": 2830,
+            "change_rate": 0.283,
+            "change_rate_round5": 0.702756394338217,
+            "gain_round5": 14634.723118947108,
+            "gain_given_change": 20824.745583038868,
+            "decomposition": {
+              "kept": {
+                "changes": 282,
+                "gain_per_game": 2264.2681
+              },
+              "lost": {
+                "changes": 470,
+                "gain_per_game": 264.8089
+              },
+              "gained": {
+                "changes": 225,
+                "gain_per_game": 3364.326
+              },
+              "other": {
+                "changes": 1853,
+                "gain_per_game": 0.0
+              }
+            },
+            "ci95": [
+              115.6044550000001,
+              12081.4866775
+            ],
+            "full_minus_control": {
+              "gain": 3025.486999999999,
+              "ci95": [
+                -5908.727460000001,
+                12053.231407499989
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
