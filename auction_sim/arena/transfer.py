@@ -10,7 +10,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
-from .store import BUILTINS, Store, VERSION, read, referenced, write
+from .identifiers import VERSION, upgrade
+from .store import BUILTINS, LEGACY_SEARCH, Store, read, referenced, write
 
 REPO = Path(__file__).resolve().parents[2]
 BRANCH = "arena-checkpoint"
@@ -38,18 +39,23 @@ def _files(records):
     for key, model in world["models"].items():
         if not MODEL.fullmatch(key) or model["id"] != key or int(key[0]) != model["owner"]:
             raise ValueError("检查点的模型编号错误。")
-        if model["owner"] == 0:
-            if model["builtin"] not in BUILTINS:
+        if model.get("builtin"):
+            allowed = {0: BUILTINS, 1: LEGACY_SEARCH}.get(model["owner"], ())
+            if model["builtin"] not in allowed:
                 raise ValueError("检查点使用了未知的内置策略。")
         else:
-            if model.get("builtin"):
-                raise ValueError("自定义模型不能指定内置策略。")
+            if model["owner"] == 0 and key != "0-3":
+                raise ValueError("检查点使用了未知的系统模型。")
             expected.update({f"models/{key}/model.py", f"models/{key}/config.json"})
     for roster in [world["bots"], *(h["roster"] for h in world["history"])]:
         for key, bot in roster.items():
             model = world["models"][bot["model"]]
-            if not re.fullmatch(re.escape(model["id"]) + r"-[1-9][0-9]*", key):
+            suffix = "-0" if model.get("singleton") else r"-[1-9][0-9]*"
+            if not re.fullmatch(re.escape(model["id"]) + suffix, key) or bot.get("id", key) != key:
                 raise ValueError("检查点的 Bot 编号错误。")
+            if roster is world["bots"] and (bool(bot.get("singleton")) != bool(model.get("singleton"))
+                                            or model.get("singleton") and not bot["frozen"]):
+                raise ValueError("检查点的固定策略状态错误。")
             if bot["builtin"] != model.get("builtin") or (not bot["builtin"] and not bot["weight"]):
                 raise ValueError("模型和 Bot 信息不匹配。")
     for job in world["jobs"]:
@@ -95,6 +101,7 @@ def _unpack(folder, blob):
         if hashes["records.json"] != sha256(metadata).hexdigest():
             raise ValueError("检查点记录校验失败。")
         records = json.loads(metadata)
+        upgrade(records)
         files = _files(records)
         if (len(names) != len(set(names)) or set(names) != files | {"records.json", "sha256.json"}
                 or set(hashes) != files | {"records.json"}):

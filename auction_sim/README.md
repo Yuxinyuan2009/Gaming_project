@@ -23,7 +23,7 @@ auction_sim/
 │   ├── learned_value*.json           各版训练估值
 │   ├── learned_bid*.json             各版训练出价
 │   ├── valuation.py                 估值竞价
-│   └── fixed_bid.py                  固定轮转
+│   └── fixed_bid.py                  恒出 1，不使用仪器
 ├── battle/
 │   ├── config.py                     批跑配置校验与角色、仪器组分布
 │   ├── job.py                        批跑任务、进度、取消和报告保存

@@ -67,6 +67,13 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 9px; }
 #toast { position: fixed; z-index: 5; bottom: 22px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 12px 18px; border: 1px solid #347d73; color: #bdfff1; background: #173637; border-radius: 8px; box-shadow: 0 12px 30px #050a1099; }
 #toast.error { background: #412c36; color: var(--danger); border-color: #8d5559; }
 .graph, .leaders { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; }
+.graph-head { display: grid; gap: 10px; }
+.window-field { display: flex; gap: 7px; align-items: center; }
+#chart-window { min-height: 32px; width: 116px; padding: 4px 8px; font-size: .9rem; }
+#chart-window:invalid { border-color: var(--danger); }
+#window-info { font-variant-numeric: tabular-nums; }
+#window-info.error-text { color: var(--danger); }
+#chart-limits { color: var(--gold); }
 .plot { min-width: 0; height: clamp(244px, 33vh, 345px); position: relative; }
 canvas { width: 100%; height: 100%; display: block; }
 .placeholder {
@@ -84,7 +91,7 @@ canvas { width: 100%; height: 100%; display: block; }
 .leader input { accent-color: var(--swatch); }
 .leader div { min-width: 0; }
 .leader small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .79rem; }
-.leader button { font-weight: 600; color: var(--text); }
+.leader button.text { font-weight: 600; color: var(--swatch); }
 .leader b { font-size: .93rem; }
 .scroll { overflow: auto; max-height: min(65vh, 720px); margin-block: 6px; scrollbar-width: thin; }
 table { border-spacing: 0; width: 100%; font-size: .89rem; white-space: nowrap; }

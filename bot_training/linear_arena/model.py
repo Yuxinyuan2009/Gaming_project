@@ -20,6 +20,8 @@ TRAINED = {
 
 
 class Model(torch.nn.Module):
+    arena_trainable = False
+
     def __init__(self, config: dict):
         super().__init__()
         self.factors = tuple(int(value) for value in config.get("factors", TRAINED["factors"]))

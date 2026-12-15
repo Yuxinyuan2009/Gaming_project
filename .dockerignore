@@ -5,6 +5,12 @@
 !auction_engine/**
 !bot_training/
 !bot_training/*.py
+!bot_training/arena_models/
+!bot_training/arena_models/*.py
+!bot_training/linear_arena/
+!bot_training/linear_arena/model.py
+!bot_training/reports/
+!bot_training/reports/linear_bid_*.json
 **/build/
 **/__pycache__/
 **/*.py[cod]

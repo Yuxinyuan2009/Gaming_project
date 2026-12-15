@@ -2,12 +2,11 @@
 
 import math
 import shutil
-from statistics import pstdev
 from time import time
 from uuid import uuid4
 
 from . import metrics
-from .schedule import configure, members, number
+from .schedule import CHART_KINDS, chart_interval, configure, members, number
 from .store import BUSY, changed, create_bot, forget, read, report_for, write
 
 
@@ -55,9 +54,17 @@ def upload(store, data, checkpoint=None):
             for key in ("model.py", "config.json"):
                 # Preserve line endings across repeated Windows / Linux exports.
                 (folder / key).write_text(files.get(key, "{}").lstrip("\ufeff"), encoding="utf-8", newline="")
-            world["models"][model] = dict(id=model, name=name, owner=owner, counter=0)
+            from .policy import Policy
+            probe = Policy(folder, 0)
+            # Manual estimators can train through update() without autograd.
+            fixed = (probe.config.get("arena_trainable") is False or
+                     getattr(probe.model, "arena_trainable", None) is False or
+                     (not any(p.requires_grad for p in probe.model.parameters())
+                      and not hasattr(probe.model, "update")))
+            del probe
+            world["models"][model] = dict(id=model, name=name, owner=owner, counter=0, singleton=fixed)
             imported = None
-            for _ in range(count):
+            for _ in range(1 if fixed else count):
                 bot = create_bot(world, model, pool)
                 bot["initMode"] = mode
                 if mode == "random":
@@ -84,8 +91,7 @@ def erase(db, world, key):
         bot["robust"] = [test for test in bot["robust"] if test["challenger"] != key]
         for report in bot["reports"].values():
             report["opponents"].pop(key, None)
-            means = report["opponents"].values()
-            report["spread"] = pstdev(means) if means else 0
+            report["spread"] = metrics.spread(report["opponents"])
     for item in world["history"]:
         item["roster"].pop(key, None)
         for group in ("retired", "born", "ranking"):
@@ -130,7 +136,7 @@ def manage_bot(db, world, data):
     elif action == "promote" and bot["pool"] == "lab":
         bot.update(pool="active", birth=world["generation"])
         changed(world, "active")
-    elif action in ("freeze", "unfreeze") and not bot["builtin"]:
+    elif action in ("freeze", "unfreeze") and not bot["builtin"] and not bot.get("singleton"):
         bot["frozen"] = action == "freeze"
     else:
         raise ValueError("该操作不适用于所选 Bot。")
@@ -159,6 +165,9 @@ def evolve(store, world, data):
         raise ValueError("请选择复制方式。")
     noise = coefficient(data, "noise") if mode == "mutate" else 0
     retired = ranking[len(ids) - remove:]
+    parents = [key for key in ranking if key not in retired and not world["bots"][key].get("singleton")]
+    if copies and top > len(parents):
+        raise ValueError("可复制的幸存 Bot 不足，固定策略只保留一个本体。")
     outgoing = world["generation"]
     snapshot = {key: {field: world["bots"][key][field] for field in ("model", "builtin", "seed", "weight")}
                 for key in ids}
@@ -170,7 +179,7 @@ def evolve(store, world, data):
         else:
             bot["survived"] = outgoing + 1
     born = []
-    for key in ranking[:top]:
+    for key in parents[:top]:
         parent = world["bots"][key]
         for _ in range(copies):
             child = create_bot(world, parent["model"], "active", key)
@@ -188,14 +197,14 @@ def enqueue(world, data):
     cfg, roster, total = configure(world, data)
     job = dict(id=uuid4().hex[:12], kind=cfg["kind"], pool=cfg["pool"], config=cfg, roster=roster,
                total=total, done=0, step=0, status="queued", created=int(time() * 1000), speed=0,
-               error="", played={}, recent={}, temporary={})
+               error="", recent={}, temporary={})
     world["jobs"].insert(0, job)
     return job
 
 
 def finish(db, job):
     # Preserve the task settings and result, drop temporary counters and staging data.
-    for field in ("recent", "played", "temporary", "before", "request", "pid"):
+    for field in ("recent", "played", "temporary", "before", "request", "pid", "chartProgress"):
         job.pop(field, None)
     db.execute("DELETE FROM records WHERE key LIKE ?", ("pending/" + job["id"] + "/%",))
 
@@ -205,7 +214,15 @@ def control(db, world, data):
     if not job:
         raise ValueError("找不到任务。")
     action = data.get("action")
-    if action == "resume" and job["status"] == "paused":
+    if action == "chartInterval" and job["status"] in BUSY and job["kind"] in CHART_KINDS:
+        if "chartInterval" not in data:
+            raise ValueError("请输入折线图记录间隔。")
+        interval = chart_interval(data)
+        if interval != chart_interval(job["config"]):
+            job["config"]["chartInterval"] = interval
+            if job["status"] != "running":
+                job["chartProgress"] = 0
+    elif action == "resume" and job["status"] == "paused":
         job.update(status="queued", request=None, error="")
     elif action in ("pause", "cancel") and job["status"] in BUSY:
         if job["status"] == "running":

@@ -8,7 +8,7 @@ import traceback
 from . import metrics
 from .management import enqueue, finish
 from .runner import Runtime, initialize
-from .schedule import MatchBatch, Schedule, balanced_seats
+from .schedule import CHART_KINDS, MatchBatch, Schedule, balanced_seats, chart_interval
 from .store import Store, changed, forget, read, version, write
 
 
@@ -20,37 +20,51 @@ def sample_seed(job, scope, step):
     return Random(f"{job['config']['seed']}:{scope}:{step}").getrandbits(63)
 
 
-def chart_point(db, world, job):
-    chart = read(db, "chart", [])
-    means = {key: bot["stats"]["mean"] for key, bot in world["bots"].items() if bot["stats"]["n"]}
+def chart_point(job, games, means):
     recent = {key: amount / n for key, (amount, n) in job["recent"].items() if n}
-    point = dict(games=world["trainingGames"], means=means, recent=recent)
-    chart.append(point)
-    write(db, "chart", chart)
     job["recent"].clear()
+    return dict(games=games, means=means.copy(), recent=recent)
 
 
-def record_batch(db, world, job, stats, weights):
-    pool, cfg = job["pool"], job["config"]
+def training_records(job, stats, batches):
+    return metrics.collect(stats, batches, chart_interval(job["config"]), job.get("chartProgress", 0))
+
+
+def record_batch(db, world, job, records, weights, count, flush):
+    stats, snapshots = records
+    interval = chart_interval(job["config"])
+    job["chartProgress"] = (job.get("chartProgress", 0) + count) % interval
+    if snapshots[-1][0] < count:
+        snapshots.append((count, {key: raw["overall"][:2] for key, raw in stats.items()}))
+    # The last partial interval is carried across updates and checkpoint transfers.
+    points = []
+    means = {key: bot["stats"]["mean"] for key, bot in world["bots"].items() if bot["stats"]["n"]}
+    previous = snapshots[0][1]
+    for offset, totals in snapshots[1:]:
+        for key, (n, net) in totals.items():
+            old_n, old_net = previous[key]
+            if n == old_n:
+                continue
+            means[key] = net / n
+            recent = job["recent"].setdefault(key, [0, 0])
+            recent[0] += net - old_net
+            recent[1] += n - old_n
+        if offset < count or not job["chartProgress"] or flush:
+            points.append(chart_point(job, world["trainingGames"] + offset, means))
+        previous = totals
+    if points:
+        write(db, "chart", read(db, "chart", []) + points)
     for key, raw in stats.items():
         bot = world["bots"][key]
         if key in weights:
             bot["weight"] = weights[key]
             bot["updates"] += 1
-        name = "stats/train/" + key
-        previous = read(db, name, metrics.empty())
         bot["stats"] = metrics.summary(raw)
         bot["games"] = bot["stats"]["n"]
-        recent = job["recent"].setdefault(key, [0, 0])
-        recent[0] += raw["overall"][1] - previous["overall"][1]
-        recent[1] += raw["overall"][0] - previous["overall"][0]
-        write(db, name, raw)
+        write(db, "stats/train/" + key, raw)
     if weights:
-        changed(world, pool)
-    world["trainingGames"] += cfg["c"]
-    every = max(1, 100000 // cfg["c"])
-    if job["step"] % every == 0 or job["done"] == job["total"] or job.get("request"):
-        chart_point(db, world, job)
+        changed(world, job["pool"])
+    world["trainingGames"] += count
 
 
 def commit_evaluation(db, world, job, stats):
@@ -81,9 +95,9 @@ def regular(store, world, job):
     runtime = Runtime(store.specs(roster), cfg["device"], cfg["threads"])
     schedule = Schedule(job["roster"], cfg)
     prefix = "pending/" + job["id"] + "/" if evaluation else "stats/train/"
-    limit = job["total"] // cfg["c"]
+    limit = (job["total"] + cfg["c"] - 1) // cfg["c"]
     for index in range(job["step"], limit):
-        lineups = schedule.batch(index, job["played"])
+        lineups = schedule.batch(index)
         selected = set(lineups.counts)
         if not evaluation and job["pool"] == "lab":
             selected = {key for key in selected if roster[key]["pool"] == "lab"}
@@ -96,10 +110,13 @@ def regular(store, world, job):
         with store.connect(False) as db:
             stats = {key: read(db, prefix + key, metrics.empty()) for key in selected}
         seed = sample_seed(job, "eval" if evaluation else "train", index)
-        for game in runtime.run(lineups, seed, learners, cfg["parallel"]):
-            metrics.record(stats, game)
-        weights = {key: store.save_weights(runtime.dump(key)) for key in learners}
-        yield len(lineups), stats, weights
+        games = runtime.batches(lineups, seed, learners, cfg["parallel"])
+        if evaluation:
+            records, _ = metrics.collect(stats, games)
+        else:
+            records = training_records(job, stats, games)
+        weights = {key: store.save_weights(runtime.dump(key)) for key in runtime.updated}
+        yield len(lineups), records, weights
 
 
 def test_lineups(roster, target, source, count, seed, *, control=False):
@@ -144,16 +161,14 @@ def robustness(store, world, job):
                 seed_batch = sample_seed(job, f"practice-{pair_index}", index)
                 lineups = MatchBatch(cfg["c"], lambda: test_lineups(
                     roster, target, source, cfg["c"], seed_batch, control=control))
-                for _ in runtime.run(lineups, seed_batch, {source}, cfg["parallel"]):
+                for _ in runtime.batches(lineups, seed_batch, {source}, cfg["parallel"]):
                     pass
                 job["temporary"]["challenger"] = store.save_weights(runtime.dump(source))
                 yield len(lineups), None, {}
             test_seed = sample_seed(job, "heldout", pair_index)
             lineups = MatchBatch(cfg["testGames"], lambda: test_lineups(
                 roster, target, source, cfg["testGames"], test_seed))
-            net = sum(game["net"][game["players"].index(target)]
-                      for game in runtime.run(lineups, test_seed, set(), cfg["parallel"]))
-            mean = net / len(lineups)
+            mean = metrics.mean_return(runtime.batches(lineups, test_seed, set(), cfg["parallel"]), target)
             job["temporary"].clear()
             if control:
                 job["before"] = mean
@@ -173,6 +188,13 @@ def gate_matches(seed, available, label, count):
         seats = [label, *rng.sample(available, 3)]
         rng.shuffle(seats)
         yield tuple(seats)
+
+
+def trainee_games(batches, key):
+    # Don't count a historical version of the trainee as a second current seat.
+    aliases = {"trainee": key, key: "历史版本"}
+    for lineups, net, results in batches:
+        yield [tuple(aliases.get(name, name) for name in row) for row in lineups], net, results
 
 
 def rollback(store, world, job):
@@ -202,21 +224,18 @@ def rollback(store, world, job):
                                  dict.fromkeys(team, cfg["c"]))
             with store.connect(False) as db:
                 stats = {key: read(db, "stats/train/" + key, metrics.empty())}
-            for game in runtime.run(lineups, seed, {"trainee"}, cfg["parallel"]):
-                # The snapshot may contain a previous version of the trainee.
-                # Exclude it from both training counts and self-opponent statistics.
-                aliases = {"trainee": key, key: "历史版本"}
-                game["players"] = [aliases.get(name, name) for name in game["players"]]
-                metrics.record(stats, game)
-            job["temporary"]["trainee"] = store.save_weights(runtime.dump("trainee"))
-            yield len(lineups), stats, {key: job["temporary"]["trainee"]}
+            games = runtime.batches(lineups, seed, {"trainee"}, cfg["parallel"])
+            records = training_records(job, stats, trainee_games(games, key))
+            updates = {}
+            if "trainee" in runtime.updated:
+                job["temporary"]["trainee"] = store.save_weights(runtime.dump("trainee"))
+                updates[key] = job["temporary"]["trainee"]
+            yield len(lineups), records, updates
         seed = sample_seed(job, "gate", generation)
         means = []
         for label in (gate, "trainee"):
             seats = MatchBatch(cfg["testGames"], lambda: gate_matches(seed, available, label, cfg["testGames"]))
-            net = sum(r["net"][r["players"].index(label)]
-                      for r in runtime.run(seats, seed, set(), cfg["parallel"]))
-            means.append(net / len(seats))
+            means.append(metrics.mean_return(runtime.batches(seats, seed, set(), cfg["parallel"]), label))
         passed = means[1] >= means[0]
         record = dict(generation=generation, gate=gate, threshold=means[0], mean=means[1], passed=passed)
         if not passed:
@@ -255,21 +274,31 @@ def run(store, job_id):
             if previous["status"] != "running":
                 return
             job["request"] = previous.get("request")
+            flush = job["done"] == job["total"] or bool(job["request"])
+            reschedule = (job["kind"] in CHART_KINDS and
+                          chart_interval(previous["config"]) != chart_interval(job["config"]))
             if job["kind"] == "evaluate":
                 commit_evaluation(db, live, job, records)
             elif job["kind"] == "robust":
                 if records:
                     live["bots"][records["target"]]["robust"].append(records)
-            elif job["kind"] == "rollback" and not weights:
+            elif job["kind"] == "rollback" and isinstance(records, dict):
                 apply_rollback(live, job, records)
-                if job["recent"] and (job["done"] == job["total"] or job["request"]):
-                    chart_point(db, live, job)
+                if job["recent"] and (flush or reschedule):
+                    means = {k: b["stats"]["mean"] for k, b in live["bots"].items() if b["stats"]["n"]}
+                    point = chart_point(job, live["trainingGames"], means)
+                    write(db, "chart", read(db, "chart", []) + [point])
             else:
-                record_batch(db, live, job, records, weights)
+                record_batch(db, live, job, records, weights, count, flush or reschedule)
+            if reschedule:
+                job["config"]["chartInterval"] = chart_interval(previous["config"])
+                job["chartProgress"] = 0
             if job["done"] == job["total"]:
                 job["status"] = "completed"
                 if job["config"]["autoEval"] and job["request"] != "cancel":
-                    config = dict(job["config"], kind="evaluate", mode="all", k=1, autoEval=False,
+                    cfg = job["config"]
+                    config = dict(cfg, kind="evaluate", mode="random", autoEval=False,
+                                  totalGames=cfg.get("evalGames", cfg["c"]),
                                   seed=sample_seed(job, "autoeval", 0) % 2**32)
                     auto = enqueue(live, config)
                     live["jobs"].remove(auto)

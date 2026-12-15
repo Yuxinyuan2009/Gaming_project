@@ -37,7 +37,8 @@ def native():
         sys.path.append(str(deps))
         import pybind11
 
-    sources = [HERE / filename for filename in ("bindings.cpp", "auction.h", "evaluate.h", "battle_rng.h", "__init__.py")]
+    sources = [HERE / filename for filename in ("bindings.cpp", "auction.h", "evaluate.h", "battle_rng.h",
+                                                "arena_stats.h", "__init__.py")]
     platform_key = (sys.platform, platform.machine(), platform.libc_ver(), pybind11.__version__)
     digest = sha256(b"".join(path.read_bytes() for path in sources) + repr(platform_key).encode())
     folder = SIMULATOR / "build" / digest.hexdigest()[:16]
@@ -138,3 +139,8 @@ class AuctionEnvironment:
             start = len(METRICS) + i * 4
             metrics[key] = result[:, start:start + 4]
         return self._view(batch), reward, done, metrics
+
+    def step_arena(self, actions):
+        """Private finite-batch path. Terminal rows persist in lineup order until reset."""
+        batch, net, done, results = self.batch.step(actions, True, True)
+        return self._view(batch), net, done, results

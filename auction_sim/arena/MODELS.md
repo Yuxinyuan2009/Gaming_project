@@ -2,6 +2,10 @@
 
 默认「随机初始化」上传 UTF-8 编码的 `model.py`，也可以附上 `config.json`。模型和单 Bot ZIP 含可执行的 Python 代码，仅从可信组员接收。运行训练或迁移到另一台电脑时，需在该机安装模型依赖。
 
+### 固定策略与临时冻结
+
+固定策略可在 `Model` 上声明 `arena_trainable = False`，或在 `config.json` 中写入 `"arena_trainable": false`。没有可求梯度参数且没有自定义 `update()` 的模型也按固定策略处理。上传时只创建一个 `a-b-0`，可参与评估和陪练，不参加复制或参数更新。再次导入其单 Bot ZIP 时选择「导入预训练权重」。可训练模型的实例从 `a-b-1` 起编号，训练过程中临时冻结保留实例号。
+
 ## 导入已有参数
 
 **在竞技场训练的 Bot** 可从「Bot 池」点「导出 Bot」，得到包含 `model.py`、`config.json`、`weights.pt` 的 ZIP。选择「上传模型」，填写上传者、名称、数量和参与池。选择下列任一导入模式，直接选择 ZIP，无需解压。导出取最近已保存的参数。若要带走正在训练的最新批次，先「保存并暂停」并等待「已暂停」。
@@ -87,6 +91,14 @@ pooled.index_add_(0, obs["owners"], encoded)
 | `loss(self, steps, returns)` | 返回当前并行批次按参赛局数平均的标量损失，平台按批次样本数加权，再调用 backward |
 | `accumulate(self, steps, returns, fraction, optimizer)` | 接管当前批次的梯度计算。实现后优先于 loss，负责自行调用 backward |
 | `update(self, optimizer)` | 每次更新区间结束时调用一次，接管裁剪与 optimizer.step |
+
+### 结算后监督学习
+
+需要仓值或第五轮对手报价作为训练标签时，可定义 `accumulate_settled(self, steps, values, rivals)`。在训练模式下，把要保留到结算的数据放进 `forward` 返回值的 `sample` 字段，未返回该字段的步骤跳过。该接口优先于 `accumulate` 和 `loss`。每个并行批次的所有房间都结束后，平台将 `(rows, sample)` 列表交给模型。按本模型的参赛席位排列，`values` 为结算仓值，`rivals` 为第五轮其他三席的报价，未出价填 0。用 `rows` 对齐到该步仍在行动的席位。金额均为未缩放整数。标签不进入决策输入，也不发送给房间中的对手。
+
+参考 [岭回归](../../bot_training/arena_models/value.py) 和 [第五轮报价](../../bot_training/arena_models/round5.py)。每个更新区间可能包含多个并行批次。自定义 `update` 可以在没有可用样本时返回 `False`，此时不保存新权重，也不增加更新次数。
+
+### 按终局回报训练
 
 `returns` 是本 Bot 在当前并行批次的终局回报向量。`steps` 按决策时间排列，每个元素含 `obs`、本模型的完整输出 `out` 以及索引向量 `rows`。通过 `returns[step["rows"]]` 可以找到对应决策的回报，避免把中途退场玩家的奖励错配到其他席位。例子如下。
 

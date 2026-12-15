@@ -40,11 +40,23 @@
       <div class="panel" id="active-job" hidden></div>
       <div class="split">
         <section class="panel graph">
-          <div class="section-head">
-            <h2>训练局均净收益</h2>
-            <div class="segments" id="series" aria-label="收益区间">
-              <button data-series="means" aria-pressed="true">累计</button>
-              <button data-series="recent" aria-pressed="false">最近区间</button>
+          <div class="graph-head">
+            <div class="section-head">
+              <h2>训练局均净收益</h2>
+              <div class="segments" id="series" aria-label="收益区间">
+                <button data-series="means" aria-pressed="true">累计</button>
+                <button data-series="recent" aria-pressed="false">最近区间</button>
+              </div>
+            </div>
+            <div class="section-head caption">
+              <div class="inline">
+                <label class="window-field">最近
+                  <input id="chart-window" type="number" min="1" max="9007199254740991" step="1" placeholder="全部"
+                         aria-label="折线图显示局数" aria-describedby="window-info" inputmode="numeric"> 局
+                </label>
+                <button type="button" class="text" id="window-all">显示全部</button>
+              </div>
+              <span id="window-info"></span>
             </div>
           </div>
           <div class="plot">
@@ -52,7 +64,10 @@
             <div class="placeholder" id="empty-graph">正在读取训练记录…</div>
             <div class="tooltip" id="chart-tip" hidden></div>
           </div>
-          <div class="section-head caption"><span id="refresh-info"></span><span>横轴 · 累计对局数</span></div>
+          <div class="section-head caption">
+            <div class="inline"><span id="refresh-info"></span><button type="button" class="text" id="chart-edit" hidden>调整间隔</button></div>
+            <span id="chart-limits"></span>
+          </div>
         </section>
         <section class="panel leaders">
           <div class="section-head"><h2>训练收益排行</h2><button class="text" id="all-lines">隐藏全部</button></div>
@@ -162,19 +177,19 @@
         <label data-kind="solo robust rollback">目标 Bot<select name="target" required></select></label>
         <label data-kind="rollback">起始代<select name="start" required></select></label>
         <label class="wide" data-kind="train evaluate">匹配方式<select name="mode">
+          <option value="random">完全随机 · 每局独立抽取 4 个 Bot</option>
           <option value="all">全组合 · 随机打乱全部四人组合</option>
-          <option value="random">随机匹配 · 按批分配对手</option>
         </select></label>
         <label data-kind="robust">挑战者来源<select name="challenger" required></select></label>
         <label data-kind="robust">挑战者初始权重<select name="init"><option value="copy">复制现有权重</option><option value="random">随机初始化</option></select></label>
         <label class="check wide" data-kind="robust"><input name="strict" type="checkbox">严格对照（额外训练一名普通挑战者）</label>
-        <label><span id="c-label">每组局数</span><input type="number" name="c" value="256" min="1" required></label>
+        <label data-random><span id="total-label">训练总局数</span><input name="totalGames" type="number" value="256" min="1" max="9007199254740991" required></label>
+        <label><span id="c-label">每组局数</span><input type="number" name="c" value="256" min="1" max="10000000" required></label>
         <label id="k-field"><span id="k-label">训练轮数</span><input type="number" name="k" value="1" min="1" required></label>
-        <label data-random>同一阵容连续局数<input name="group" type="number" value="1" min="1" required></label>
-        <label data-random>每批参与 Bot 数<input name="participants" type="number" value="0" min="0" required></label>
-        <small class="wide" data-random>连续局数填 1 时逐局随机，填每批局数时整批固定四人。参与数填 0 使用全池。</small>
         <label data-kind="robust rollback">独立测试局数<input type="number" name="testGames" value="1024" min="1" required></label>
-        <label data-kind="train solo" class="check wide"><input type="checkbox" name="autoEval">训练后加入全组合评估</label>
+        <label data-kind="train solo rollback">折线图记录间隔（局）<input type="number" name="chartInterval" value="100000" min="1" max="9007199254740991" required></label>
+        <label data-kind="train solo" class="check"><input type="checkbox" name="autoEval">训练后追加随机评估</label>
+        <label id="eval-games-field">追加评估局数<input name="evalGames" type="number" value="256" min="1" max="9007199254740991" required></label>
         <small class="wide" id="job-explanation"></small>
       </div>
       <details>
@@ -188,6 +203,15 @@
       </details>
       <output id="estimate" class="callout"></output>
       <div class="dialog-actions"><button class="primary" data-write>加入任务队列</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="chart-settings" aria-labelledby="chart-title">
+    <div class="dialog-head"><h2 id="chart-title">调整折线图间隔</h2><button data-close>关闭</button></div>
+    <form id="chart-form">
+      <label>每隔多少局记录一个点<input name="chartInterval" type="number" min="1" max="9007199254740991" required></label>
+      <p class="caption" id="chart-hint"></p>
+      <div class="dialog-actions"><button class="primary" data-write>保存间隔</button></div>
     </form>
   </dialog>
 

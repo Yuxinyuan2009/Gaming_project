@@ -1,5 +1,6 @@
 """Round-trip the arena through a ZIP and validate rollback on restore errors."""
 
+from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from .store import Store, create_bot, read, write
+from .identifiers import rename
+from .store import Store, create_bot, migrate, read, write
 from .transfer import export_zip, restore_zip
 
 
@@ -31,6 +33,35 @@ class TransferTest(unittest.TestCase):
                                       temporary={"trainee": self.a.save_weights(b"trainee")}))
             write(db, "chart", [{"games": 5}])
         self.a.save_weights(b"obsolete")
+
+    def test_upgrade_v1_preserves_frozen_learners_and_nested_references(self):
+        fixed, learner = "0-1-0", "1-1-1"
+        with self.a.edit() as (db, world):
+            world["bots"][learner].update(name="0-1-1", frozen=True, parent=fixed,
+                reports={"active": {"opponents": {fixed: 3}}},
+                robust=[dict(target=fixed, challenger=learner)])
+            world["history"].append(dict(roster=deepcopy(world["bots"]), born=[], retired=[fixed],
+                                         ranking=list(world["bots"])))
+            world["jobs"][0].update(status="paused", recent={fixed: [5, 1]},
+                config=dict(target=fixed, pairs=[[fixed, learner]]), attempts=[dict(gate=fixed)])
+            write(db, "chart", [dict(means={fixed: 3}, recent={fixed: 4})])
+            for path in ("stats/train/", "pending/job/"):
+                write(db, path + fixed, {"groups": {"opponent": {learner: [1, 2]}}})
+                write(db, path + learner, {"groups": {"opponent": {fixed: [1, 3]}}})
+            expected = deepcopy(world)
+            world["version"] = 1
+            old = {k: k[:-1] + "1" for k, b in world["bots"].items() if b.get("singleton")}
+            migrate(db, world, lambda data: rename(data, old))
+        upgraded = Store(self.a.root)
+        self.assertEqual(upgraded.load(), expected)
+        with upgraded.connect(False) as db:
+            self.assertEqual(read(db, "chart")[0]["means"], {fixed: 3})
+            for path in ("stats/train/", "pending/job/"):
+                self.assertIsNone(read(db, path + "0-1-1"))
+                self.assertEqual(read(db, path + learner)["groups"]["opponent"], {fixed: [1, 3]})
+                self.assertIsNotNone(read(db, path + fixed))
+        restore_zip(self.b, export_zip(upgraded))
+        self.assertEqual(Store(self.b.root).load(), expected)
 
     def test_archive(self):
         original = self.b.load()

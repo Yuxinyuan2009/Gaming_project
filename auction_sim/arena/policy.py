@@ -74,6 +74,7 @@ class Policy:
         with seeded(seed):
             model_class = _model_class(path, path.read_bytes())
             self.model = model_class(self.config)
+            self.supervised = hasattr(self.model, "accumulate_settled")
             self.custom_loss = hasattr(self.model, "accumulate") or hasattr(self.model, "loss")
             if weights is not None:
                 data = torch.load(weights, map_location="cpu", weights_only=True)
@@ -161,14 +162,16 @@ class Policy:
         return loss / len(returns)
 
     def update(self):
+        updated = True
         if hasattr(self.model, "update"):
-            self.model.update(self.optimizer)
+            updated = self.model.update(self.optimizer) is not False
         else:
             torch.nn.utils.clip_grad_norm_(self.model.parameters(), float(self.config.get("clip_norm", 1.0)),
                                            error_if_nonfinite=True)
             self.optimizer.step()
         self.optimizer.zero_grad(set_to_none=True)
         self.model.eval()
+        return updated
 
 
 def import_checkpoint(folder, seed, source, *, resume):

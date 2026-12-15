@@ -20,6 +20,9 @@ const color = x => x > 0 ? "positive" : x < 0 ? "negative" : "";
 const poolBots = pool => state.bots.filter(b => b.pool === pool);
 const evalPool = () => get("eval-pool").value;
 const pending = () => state.jobs.filter(j => ["running", "paused", "queued"].includes(j.status));
+const chartsTraining = job => ["train", "solo", "rollback"].includes(job.kind);
+const chartDefault = () => Number(localStorage.getItem("arena-chart-interval")) || 100000;
+const chartInterval = job => job.config.chartInterval ?? 100000;
 const userKey = "auction-arena-key";
 let key = sessionStorage.getItem(userKey) || "";
 let state, toastTimer, confirming;
@@ -221,6 +224,9 @@ function controls(job) {
   const buttons = row();
   if (!state.editable || (job.status === "running" && job.request)) return buttons;
   const choices = {running: ["pause", "cancel"], queued: ["pause", "cancel"], paused: ["resume", "cancel"]};
+  if (choices[job.status] && chartsTraining(job)) {
+    buttons.append(button("折线图间隔", () => editChart(job), "text", true));
+  }
   for (const action of choices[job.status] || []) {
     const label = {pause: "保存并暂停", resume: "继续", cancel: "取消任务"}[action];
     const control = () => api("control", {id: job.id, action});
@@ -252,14 +258,15 @@ function showJob(job) {
   const fields = [["类型", kinds[job.kind]], ["参与池", pools[job.pool]], ["状态", statuses[job.status]],
     ["进度（局）", num(job.done) + " / " + num(job.total)]];
   if (["train", "evaluate"].includes(job.kind)) {
-    fields.push(["匹配", cfg.mode === "all" ? "全组合" : "随机"]);
-    if (cfg.mode === "random") fields.push(["同组连续局数", num(cfg.group)], ["每批参与 Bot", cfg.participants || "全池"]);
+    fields.push(["匹配", cfg.mode === "all" ? "全组合" : cfg.totalGames ? "完全随机" : "随机（旧版）"]);
+    if (cfg.mode === "random" && cfg.group) fields.push(["同组连续局数", num(cfg.group)], ["每批参与 Bot", cfg.participants || "全池"]);
   }
   if (cfg.target) fields.push(["目标 Bot", cfg.target === "all" ? "全部" : cfg.target]);
   if (job.kind === "robust") fields.push(["挑战者", cfg.challenger === "auto" ? "自动" : cfg.challenger],
     ["初始权重", cfg.init === "copy" ? "复制" : "随机"], ["严格对照", cfg.strict ? "是" : "否"]);
   if (job.kind === "rollback") fields.push(["起始代", cfg.start]);
-  if (cfg.autoEval) fields.push(["完成后", "全组合评估"]);
+  if (chartsTraining(job)) fields.push(["折线图记录间隔", cfg.chartInterval ? num(cfg.chartInterval) + " 局" : "旧版 · 约 10 万局"]);
+  if (cfg.autoEval) fields.push(["完成后", cfg.evalGames ? "随机评估 " + num(cfg.evalGames) + " 局" : "全组合评估（旧版）"]);
   if (["rollback", "robust"].includes(job.kind)) fields.push(["测试局数", num(cfg.testGames)]);
   fields.push(["每组或每批局数", num(cfg.c)], ["轮数或批次数", num(cfg.k)], ["并行房间", num(cfg.parallel)],
     ["CPU 线程", num(cfg.threads)], ["设备", cfg.device], ["随机种子", cfg.seed], ["任务 ID", job.id],
@@ -285,17 +292,69 @@ function renderQueue(target, jobs) {
     "暂无任务。点击「新建任务」开始训练或评估。");
 }
 
-// Use the same colour on the curve, hover readout and ranking.
-const palette = ["#6de1d6", "#f0c485", "#d9a7fd", "#81bcff", "#ef8fa5", "#aed77b", "#ff9d72", "#bbbcff"];
+// Model registration order is independent of rankings and individual Bot copies.
+const palette = [
+  "#6de1d6", "#f0c485", "#d9a7fd", "#81bcff", "#ef8fa5", "#aed77b", "#ff9d72", "#bbbcff",
+  "#42bfef", "#f682dc", "#f5ed8c", "#66c48e", "#b4c9da", "#9c8aff", "#ff655f", "#29e9a6",
+];
+const profitLimit = 150000;
+const windowField = get("chart-window");
+const windowKey = "arena-chart-window";
+const savedWindow = Number(localStorage.getItem(windowKey));
+let windowGames = Number.isSafeInteger(savedWindow) && savedWindow > 0 ? savedWindow : 0;
+windowField.value = windowGames || "";
 let legends = [];
 let hovered = null;
-let hoverIndex = null;
+let hoverGame = null;
+let graphView = null;
+
+function profitLabel(value) {
+  if (value > profitLimit) return "≥ +15万";
+  if (value < -profitLimit) return "≤ −15万";
+  return num(value);
+}
+
+// Points are spaced by completed games, including partial batches and pauses.
+function lowerBound(points, games) {
+  let lo = 0, hi = points.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (points[mid].games < games) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+function chartWindow(history, size) {
+  const last = history.at(-1)?.games || 0;
+  const first = size ? Math.max(0, last - size) : 0;
+  const points = first ? history.slice(lowerBound(history, first)) : history;
+  return {first, last, points};
+}
+
+windowField.oninput = () => {
+  if (!windowField.validity.valid) {
+    renderGraph();
+    return;
+  }
+  windowGames = windowField.valueAsNumber || 0;
+  localStorage.setItem(windowKey, String(windowGames));
+  hoverGame = null;
+  renderGraph();
+};
+get("window-all").onclick = () => {
+  windowField.value = "";
+  windowField.oninput();
+};
 
 function renderLeaders() {
   const latest = state.chart.at(-1)?.[series] || {};
-  legends = state.bots.map((b, i) => ({
+  const modelColors = new Map(state.models.map((model, i) => [
+    model.id, palette[i] || "hsl(" + (137.51 * i % 360) + " 70% 70%)",
+  ]));
+  legends = state.bots.map(b => ({
     id: b.id, name: b.name, value: latest[b.id] ?? (series === "means" && b.stats?.n ? b.stats.mean : null),
-    stroke: palette[i] || "hsl(" + (137.51 * i % 360) + " 70% 70%)",
+    stroke: modelColors.get(b.model),
   })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
   const list = get("leader-list");
   list.replaceChildren(...legends.map(item => {
@@ -303,7 +362,7 @@ function renderLeaders() {
     const checkbox = node("input");
     checkbox.type = "checkbox";
     checkbox.checked = !hiddenLines.has(item.id);
-    checkbox.style.setProperty("--swatch", item.stroke);
+    entry.style.setProperty("--swatch", item.stroke);
     checkbox.setAttribute("aria-label", "显示 " + item.id + " 的训练曲线");
     checkbox.onchange = () => {
       if (checkbox.checked) hiddenLines.delete(item.id);
@@ -314,7 +373,7 @@ function renderLeaders() {
     entry.onpointerleave = () => { hovered = null; renderGraph(); };
     const title = node("div");
     title.append(botLink(item.id), node("small", item.name));
-    entry.append(checkbox, title, node("b", num(item.value), color(item.value)));
+    entry.append(checkbox, title, node("b", profitLabel(item.value), color(item.value)));
     return entry;
   }));
   if (!legends.length) list.append(node("p", "上传模型后可在这里查看 Bot 排名。", "empty"));
@@ -322,7 +381,7 @@ function renderLeaders() {
 
 function renderGraph() {
   if (!state || page !== "overview") return;
-  const points = state.chart;
+  const {first, last, points} = chartWindow(state.chart, windowGames);
   const lines = legends.filter(line => !hiddenLines.has(line.id));
   get("all-lines").textContent = lines.length ? "隐藏全部" : "显示全部";
   const canvas = get("curve");
@@ -335,26 +394,34 @@ function renderGraph() {
   const ctx = canvas.getContext("2d");
   ctx.scale(devicePixelRatio, devicePixelRatio);
   const startX = 61, endX = width - 13, startY = 12, endY = height - 26;
-  const last = points.at(-1)?.games || 1;
-  const x = games => startX + games / last * (endX - startX);
-  let high = -Infinity, low = Infinity;
-  for (const line of lines) {
-    for (const point of points) {
-      const value = point[series]?.[line.id];
-      if (!Number.isFinite(value)) continue;
-      high = Math.max(high, value);
-      low = Math.min(low, value);
-    }
-  }
-  const hasData = Number.isFinite(high);
+  const span = Math.max(1, last - first);
+  const x = games => startX + (games - first) / span * (endX - startX);
+  const hasData = points.some(point => lines.some(l => Number.isFinite(point[series]?.[l.id])));
+  graphView = hasData ? {first, span, points, startX, endX} : null;
+  const info = get("window-info");
+  info.classList.toggle("error-text", !windowField.validity.valid);
+  info.textContent = !windowField.validity.valid ? "请填写正整数，留空显示全部"
+    : points.length ? "第 " + num(first) + " – " + num(last) + " 局 · " + num(points.length) + " 个点" : "";
+  const latest = points.at(-1)?.[series] || {};
+  const above = lines.filter(l => latest[l.id] > profitLimit).length;
+  const below = lines.filter(l => latest[l.id] < -profitLimit).length;
+  get("chart-limits").textContent = above || below
+    ? "最新点 · " + above + " 个超上限，" + below + " 个低于下限"
+    : "显示范围 −15万 至 +15万";
   tip.hidden = true;
   empty.hidden = hasData;
-  get("refresh-info").textContent = hasData ? "约每 10 万局更新，任务结束时补记" : "";
+  const current = pending().find(j => chartsTraining(j) && j.status === "running");
+  const edit = get("chart-edit");
+  edit.hidden = !state.editable;
+  edit.textContent = current ? "调整间隔" : "设置默认间隔";
+  edit.onclick = () => editChart(current);
+  get("refresh-info").textContent = current ? "每 " + num(chartInterval(current)) + " 局记一点，批末显示"
+    : "新任务默认每 " + num(chartDefault()) + " 局记一点";
   if (!hasData) {
     if (!lines.length && legends.length) empty.textContent = "勾选排行中的 Bot 查看曲线。";
     else if (points.length) empty.textContent = "选中的 Bot 暂无对应收益数据。";
-    else if (pending().some(job => ["train", "solo"].includes(job.kind))) {
-      empty.textContent = "等待首个训练区间完成，约每 10 万局更新一次。";
+    else if (pending().some(chartsTraining)) {
+      empty.textContent = "等待首个训练区间完成，暂停或结束时会补记最后一个点。";
     } else {
       const frozen = !state.bots.some(b => b.pool !== "retired" && !b.frozen);
       const prompt = frozen ? "上传可训练模型后可在此查看实时收益。内置 Bot 可直接评估。" : "训练任务完成首段对局后，曲线将在这里更新。";
@@ -366,13 +433,7 @@ function renderGraph() {
     }
     return;
   }
-  const margin = Math.max(1, (high - low) * .1);
-  const interval = (high - low + 2 * margin) / 5;
-  const scale = 10 ** Math.floor(Math.log10(interval));
-  const unit = [1, 2, 2.5, 5, 10].find(d => d * scale >= interval) * scale;
-  high = Math.ceil((high + margin) / unit) * unit;
-  low = Math.floor((low - margin) / unit) * unit;
-  const y = value => startY + (high - value) / (high - low) * (endY - startY);
+  const y = value => startY + (1 - Math.max(-1, Math.min(1, value / profitLimit))) * (endY - startY) / 2;
   function line(x1, y1, x2, y2, stroke) {
     ctx.strokeStyle = stroke;
     ctx.beginPath();
@@ -383,20 +444,19 @@ function renderGraph() {
   ctx.fillStyle = "#a9bbca";
   ctx.font = "12px system-ui, sans-serif";
   ctx.textAlign = "right";
-  for (let i = 0; i <= Math.round((high - low) / unit); i++) {
-    const value = low + unit * i;
+  for (let value = -profitLimit; value <= profitLimit; value += 50000) {
     const position = y(value);
-    line(startX, position, endX, position, "#263d50");
-    ctx.fillText(compact.format(value), startX - 8, position + 4, startX - 10);
+    line(startX, position, endX, position, value === 0 ? "#658299" : "#263d50");
+    ctx.fillText((value > 0 ? "+" : "") + compact.format(value), startX - 8, position + 4, startX - 10);
   }
-  const ticks = Math.max(1, Math.min(last, Math.floor((endX - startX) / 86)));
+  const tickWidth = Math.max(86, ctx.measureText(num(last)).width + 22);
+  const ticks = Math.max(1, Math.min(span, Math.floor((endX - startX) / tickWidth)));
   for (let i = 0; i <= ticks; i++) {
-    const value = Math.round(last * i / ticks);
-    ctx.textAlign = i === ticks ? "right" : "center";
-    ctx.fillText(compact.format(value), x(value), height - 3);
+    const value = first + Math.round(span * (i / ticks));
+    ctx.textAlign = !i ? "left" : i === ticks ? "right" : "center";
+    ctx.fillText(num(value), x(value), height - 3, (endX - startX) / (ticks + 1));
   }
-  if (low < 0 && high > 0) line(startX, y(0), endX, y(0), "#658299");
-  const selected = points[hoverIndex];
+  const selected = hoverGame === null ? null : points.find(p => p.games === hoverGame);
   if (selected) {
     const xPos = x(selected.games);
     line(xPos, startY, xPos, endY, "#90aabb");
@@ -405,7 +465,7 @@ function renderGraph() {
     const entries = lines.filter(l => Number.isFinite(selected[series]?.[l.id]));
     const limit = Math.floor((height - 62) / 19);
     for (const l of entries.slice(0, limit)) {
-      const entry = row(node("span", l.id), node("span", num(selected[series][l.id])));
+      const entry = row(node("span", l.id), node("span", profitLabel(selected[series][l.id])));
       entry.style.color = l.stroke;
       tip.append(entry);
     }
@@ -441,18 +501,17 @@ function renderGraph() {
 }
 
 get("curve").onpointermove = e => {
-  const points = state?.chart;
-  if (!points?.length) return;
-  const games = points.at(-1).games * (e.offsetX - 61) / Math.max(1, e.currentTarget.clientWidth - 74);
-  let nearest = 0;
-  for (let i = 1; i < points.length; i++) {
-    if (Math.abs(points[i].games - games) < Math.abs(points[nearest].games - games)) nearest = i;
-  }
-  if (nearest === hoverIndex) return;
-  hoverIndex = nearest;
+  if (!graphView) return;
+  const {first, span, points, startX, endX} = graphView;
+  const games = first + span * (e.offsetX - startX) / Math.max(1, endX - startX);
+  const i = lowerBound(points, games);
+  const left = points[i - 1], right = points[i];
+  const nearest = !left || (right && right.games - games < games - left.games) ? right : left;
+  if (nearest.games === hoverGame) return;
+  hoverGame = nearest.games;
   renderGraph();
 };
-get("curve").onpointerleave = () => { hoverIndex = null; renderGraph(); };
+get("curve").onpointerleave = () => { hoverGame = null; renderGraph(); };
 get("all-lines").onclick = () => {
   if (legends.some(l => !hiddenLines.has(l.id))) legends.forEach(l => hiddenLines.add(l.id));
   else hiddenLines.clear();
@@ -481,7 +540,7 @@ function actions(b) {
   if (!state.editable) return options;
   if (!b.builtin) {
     if (b.pool !== "retired" && !b.frozen) options.append(button("单训", () => openTask("solo", b)));
-    options.append(botAction(b, b.frozen ? "unfreeze" : "freeze", b.frozen ? "解冻" : "冻结"));
+    if (!b.singleton) options.append(botAction(b, b.frozen ? "unfreeze" : "freeze", b.frozen ? "解冻" : "冻结"));
     options.append(button("导出 Bot", () => downloadZip("bot-export?id=" + encodeURIComponent(b.id), "bot-" + b.id)));
   }
   if (b.pool === "lab") options.append(botAction(b, "promote", "转正式"));
@@ -493,11 +552,11 @@ function actions(b) {
 function renderPool() {
   const search = get("find-bot").value.trim().toLowerCase();
   const bots = poolBots(pool).filter(b => (b.id + " " + b.name).toLowerCase().includes(search));
-  const note = {active: "冻结的 Bot 参与对局并保留现有权重。", lab: "实验 Bot 可与正式池对战，正式池作为冻结陪练。",
+  const note = {active: "编号末位为 0 的是固定策略。临时冻结的可训练 Bot 保留原编号和权重。", lab: "实验 Bot 可与正式池对战，正式池作为冻结陪练。",
     retired: "此处保留出生与淘汰代数。回溯训练可能使淘汰代早于出生代。"};
   get("pool-note").textContent = note[pool] + (pending().length ? " 修改池成员前请先完成或取消未结束的任务。" : "");
   table("pool-list", ["Bot", "模型", "参数", "出生代", "淘汰代", "亲本", "训练局数", "更新次数", "局均净收益", "操作"],
-    bots.map(b => [botLink(b.id), node("span", b.name, "ellip"), b.frozen ? "冻结" : "可训练",
+    bots.map(b => [botLink(b.id), node("span", b.name, "ellip"), b.singleton ? "冻结 · 唯一" : b.frozen ? "冻结" : "可训练",
       b.birth, b.death, b.parent, num(b.games), num(b.updates), money(b.stats?.n ? b.stats.mean : null), actions(b)]),
     search ? "没有找到匹配的 Bot。" : pools[pool] + "暂无 Bot。");
   table("model-list", ["模型编号", "模型名", "上传者", "正式", "实验", "已淘汰"], state.models.map(m => [
@@ -641,14 +700,17 @@ function updatePreview() {
   const list = ranked("active");
   const count = field.top.valueAsNumber * field.copies.valueAsNumber;
   const removes = field.remove.valueAsNumber;
-  const parents = list.slice(0, count ? field.top.valueAsNumber : 0).map(b => b.id).join("、");
+  const eligible = list.slice(0, Math.max(0, list.length - removes)).filter(b => !b.singleton);
+  const parents = eligible.slice(0, count ? field.top.valueAsNumber : 0).map(b => b.id).join("、");
   const discarded = list.slice(Math.max(0, list.length - removes)).map(b => b.id).join("、");
   get("noise-field").hidden = field.mode.value !== "mutate";
   field.noise.disabled = get("noise-field").hidden;
   field.noise.required = !field.noise.disabled;
   get("evolve-preview").textContent = "第 " + (state.generation + 1) + " 代预计 " + num(list.length - removes + count)
     + " 个 Bot。淘汰 " + (discarded || "0 个") + "，亲本 " + (parents || "0 个") + "，新增 " + num(count) + " 个。";
-  if (count && field.mode.value !== "copy" && list.slice(0, field.top.valueAsNumber).some(b => b.builtin)) {
+  if (count && field.top.valueAsNumber > eligible.length) {
+    get("evolve-preview").textContent += " 可复制的幸存 Bot 不足。";
+  } else if (count && field.mode.value !== "copy" && eligible.slice(0, field.top.valueAsNumber).some(b => b.builtin)) {
     get("evolve-preview").textContent += " 内置策略只支持直接复制。";
   }
 }
@@ -688,9 +750,12 @@ function configureTask() {
   for (const el of task.querySelectorAll("[data-kind]")) showField(el, el.dataset.kind.split(" ").includes(kind));
   for (const el of task.querySelectorAll("[data-except]")) showField(el, el.dataset.except !== kind);
   for (const el of task.querySelectorAll("[data-random]")) showField(el, random);
-  showField(get("k-field"), kind !== "evaluate" || random);
-  get("c-label").textContent = scheduled && !random ? "每个四人组合的局数" : "每批局数";
-  get("k-label").textContent = kind === "evaluate" ? "评估批次数" : kind === "rollback" ? "每代训练批次数"
+  showField(get("k-field"), !random && kind !== "evaluate");
+  showField(get("eval-games-field"), !field.autoEval.disabled && field.autoEval.checked);
+  get("total-label").textContent = kind === "evaluate" ? "评估总局数" : "训练总局数";
+  get("c-label").textContent = scheduled && !random ? "每个四人组合的局数"
+    : random && kind === "train" ? "参数更新间隔（全池局数）" : "每批局数";
+  get("k-label").textContent = kind === "rollback" ? "每代训练批次数"
     : scheduled && !random ? "全组合训练轮数" : "训练批次数";
   const targets = state.bots.filter(b => {
     if (kind === "rollback") return b.pool !== "lab" && !b.builtin && !b.frozen;
@@ -698,7 +763,7 @@ function configureTask() {
     return b.pool === selected && !b.frozen;
   });
   choices(field.target, targets, kind === "robust" ? new Option("全部目标", "all") : null);
-  const candidates = state.bots.filter(b => b.id !== field.target.value && !b.builtin &&
+  const candidates = state.bots.filter(b => b.id !== field.target.value && !b.builtin && !b.singleton &&
     (b.pool === selected || b.pool === "active"));
   choices(field.challenger, candidates, new Option("自动选取", "auto"));
   const prev = field.start.value;
@@ -721,6 +786,7 @@ function estimateTask() {
   const evaluation = cfg.kind === "evaluate";
   const rounds = cfg.k || 1;
   let total = cfg.c * rounds;
+  let rollbackGames;
   let note = "";
   let issue = "";
   if (cfg.kind === "train" || evaluation) {
@@ -729,9 +795,14 @@ function estimateTask() {
       note = num(n) + " 个 Bot，共 " + num(count) + " 种四人组合。";
       note += evaluation ? "每个组合评估一次，全程冻结参数。" : "每轮打乱组合顺序，每组打完后更新参赛模型。";
     } else {
-      note = evaluation ? "每批均衡随机分配对手，全程冻结参数。" : "每批随机匹配并累积梯度，批次结束后更新参赛模型。";
-      if (cfg.group > cfg.c) issue = "同一阵容连续局数不能超过每批局数。";
-      if (cfg.participants && (cfg.participants < 4 || cfg.participants > n)) issue = "参与数应为 0 或 4 至 " + n + "。";
+      total = cfg.totalGames;
+      if (!Number.isSafeInteger(total) || total < 1) issue = "请填写有效的总局数。";
+      note = "每局从 " + num(n) + " 个 Bot 中独立抽取 4 个，出场次数可不同。";
+      if (cfg.c > 0 && total > 0) {
+        const batches = Math.ceil(total / cfg.c);
+        note += "共 " + num(batches) + " 批，末批 " + num(total % cfg.c || cfg.c) + " 局。";
+        note += evaluation ? "评估全程冻结参数。" : "每批结束时，仅更新参赛且有训练样本的可训练 Bot。";
+      }
     }
     if (!evaluation && !members.some(b => !b.frozen)) issue = "请先上传可训练模型或解除冻结。";
   } else if (cfg.kind === "solo") {
@@ -745,6 +816,7 @@ function estimateTask() {
     if (!sourceCount || (cfg.target === "all" && sourceCount < 2 && selected === "active")) issue = "每个目标都需要另一个上传模型的 Bot 作为挑战者。";
   } else {
     const generations = state.history.filter(h => h.generation >= Number(cfg.start)).length;
+    rollbackGames = total * generations;
     total = (total + cfg.testGames * 2) * generations;
     note = "从历史快照逐代训练，对照最后一名幸存者。淘汰代记为最高生存代加一。";
     if (!cfg.target || !generations) issue = "需有进化快照和可回溯的正式或已淘汰 Bot。";
@@ -752,16 +824,32 @@ function estimateTask() {
   if (selected === "lab") note += " 正式池作为冻结陪练。";
   if (!members.length) issue = pools[selected] + "暂无 Bot。";
   if (n < 4) issue = "至少需要四个不同的 Bot。";
-  if (cfg.autoEval) total += cfg.c * count;
+  if (!Number.isInteger(cfg.c) || cfg.c < 1 || cfg.c > 10000000) issue = "每批或每组局数应为 1 至 10,000,000 的整数。";
+  if (chartsTraining(cfg)) {
+    if (!Number.isSafeInteger(cfg.chartInterval) || cfg.chartInterval < 1) issue = "折线图记录间隔应为正整数。";
+    else {
+      const points = Math.ceil((rollbackGames ?? total) / cfg.chartInterval);
+      note += " 折线图预计记录 " + num(points) + " 个点，批末显示。";
+      if (points > 10000) note += " 点数较多，建议调大记录间隔以减少存储和绘图开销。";
+    }
+  }
+  const training = total;
+  if (cfg.autoEval) {
+    if (!Number.isSafeInteger(cfg.evalGames) || cfg.evalGames < 1) issue = "请填写有效的追加评估局数。";
+    total += cfg.evalGames;
+  }
   if (total > Number.MAX_SAFE_INTEGER) issue = "总局数超出可显示范围，请调小参数。";
   get("job-explanation").textContent = note;
-  get("estimate").textContent = issue || "预计 " + num(total) + " 局" + (cfg.autoEval ? "（含后续评估）" : "");
+  get("estimate").textContent = issue || (cfg.autoEval
+    ? "训练 " + num(training) + " 局 + 随机评估 " + num(cfg.evalGames) + " 局，共 " + num(total) + " 局"
+    : "共 " + num(total) + " 局");
   task.querySelector("button").disabled = !state.editable || !!issue;
 }
 
 function openTask(kind, bot = null) {
   const field = task.elements;
   task.reset();
+  field.chartInterval.value = chartDefault();
   field.kind.value = kind;
   let selected = "active";
   if (page === "pool" && pool === "lab") selected = "lab";
@@ -786,6 +874,26 @@ function onSubmit(id, action) {
   };
 }
 
+function editChart(job) {
+  const form = get("chart-form");
+  form.dataset.job = job?.id || "";
+  form.elements.chartInterval.value = job ? chartInterval(job) : chartDefault();
+  get("chart-title").textContent = job ? "调整折线图间隔" : "新任务的默认折线图间隔";
+  get("chart-hint").textContent = job
+    ? kinds[job.kind] + " · " + pools[job.pool] + " · " + job.id + "。从下一批开始生效，保留已有记录，参数更新间隔不变。"
+    : "保存到当前浏览器，供之后新建的训练任务使用。已创建的任务保持原设置。";
+  openDialog("chart-settings");
+}
+
+onSubmit("chart-form", form => {
+  const id = form.dataset.job;
+  const interval = form.elements.chartInterval.valueAsNumber;
+  submit(get("chart-settings"), () => {
+    if (id) return api("control", {id, action: "chartInterval", chartInterval: interval});
+    localStorage.setItem("arena-chart-interval", String(interval));
+    renderGraph();
+  }, id ? "已保存折线图间隔，从下一批开始生效。" : "已保存新任务的默认折线图间隔。");
+});
 onSubmit("task-form", form => submit(get("task"), () => api("jobs", payload(form)), "已加入任务队列。", "overview"));
 onSubmit("weights", form => submit(null, async () => {
   await api("weights", payload(form));
@@ -909,7 +1017,7 @@ get("find-bot").oninput = () => { if (state) renderPool(); };
 get("eval-pool").onchange = () => { if (state) renderEvaluation(); };
 task.oninput = e => {
   if (e.target.name === "kind") task.elements.target.selectedIndex = -1;
-  if (["kind", "pool", "mode", "target"].includes(e.target.name)) configureTask();
+  if (["kind", "pool", "mode", "target", "autoEval"].includes(e.target.name)) configureTask();
   else estimateTask();
 };
 task.addEventListener("invalid", e => {

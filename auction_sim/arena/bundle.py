@@ -32,7 +32,12 @@ def export_bot(store, key):
         output = BytesIO()
         with ZipFile(output, "w") as archive:
             for name in SOURCES:
-                archive.writestr(name, (folder / name).read_bytes())
+                source = (folder / name).read_bytes()
+                if name == "config.json" and bot.get("singleton"):
+                    config = json.loads(source)
+                    config["arena_trainable"] = False
+                    source = json.dumps(config, ensure_ascii=False).encode()
+                archive.writestr(name, source)
             archive.writestr("weights.pt", blob)
         return output.getvalue()
 

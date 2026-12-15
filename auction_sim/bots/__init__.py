@@ -80,8 +80,7 @@ LEARNED_VERSIONS = {
 BOT_MODES = {
     "estimate": ("估值竞价", "用图鉴掉率和本席线索做手写估价，按轮次和已公开的对手报价决定出价。按预算选仪器。"),
     **{mode: (version.name, version.detail) for mode, version in LEARNED_VERSIONS.items()},
-    "fixed": ("固定轮转", "按席位从 666、667、668 或 669 起步，之后逐轮循环。"
-              "加赛遵守最低报价，常规轮随机用一件未用过的仪器。"),
+    "fixed": ("恒出 1", "不使用仪器，每轮和加赛都只出 1 金贝铢。"),
 }
 
 

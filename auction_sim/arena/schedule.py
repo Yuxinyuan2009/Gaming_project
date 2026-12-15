@@ -4,6 +4,9 @@ from collections import Counter
 from math import comb, gcd
 from random import Random
 
+CHART_KINDS = ("train", "solo", "rollback")
+DEFAULT_CHART_INTERVAL = 100_000
+
 
 class MatchBatch:
     """Replay a seed-derived lineup stream. Only the parallel chunk lives in memory."""
@@ -27,6 +30,10 @@ def number(data, field, default, low=1, high=1_000_000_000):
     return result
 
 
+def chart_interval(data):
+    return number(data, "chartInterval", DEFAULT_CHART_INTERVAL, high=2**53 - 1)
+
+
 def members(world, pool):
     return [key for key, bot in world["bots"].items()
             if bot["pool"] == "active" or (pool == "lab" and bot["pool"] == "lab")]
@@ -46,16 +53,25 @@ def configure(world, data):
     if n < 4 and kind != "rollback":
         raise ValueError("至少需要四个不同的 Bot。")
     c = number(data, "c", 256, high=10_000_000)
-    k = 1 if kind == "evaluate" and mode == "all" else number(data, "k", 1)
+    random_pool = kind in ("train", "evaluate") and mode == "random"
+    if random_pool and "totalGames" in data:
+        total = number(data, "totalGames", None, high=2**53 - 1)
+        k = (total + c - 1) // c
+    else:
+        # Older clients supply c and k instead of an exact game budget.
+        k = 1 if kind == "evaluate" and mode == "all" else number(data, "k", 1)
+        total = c * k
     config = dict(kind=kind, pool=pool, mode=mode, device=device, c=c, k=k,
                   seed=number(data, "seed", 42, 0, 2**53 - 1),
                   parallel=number(data, "parallel", 256, high=65536),
                   threads=number(data, "threads", 4, high=256),
-                  group=number(data, "group", 1, high=c) if mode == "random" else c,
-                  participants=number(data, "participants", 0, 0, n) if mode == "random" else 0,
                   autoEval=bool(data.get("autoEval") and kind in ("train", "solo")))
-    if 0 < config["participants"] < 4:
-        raise ValueError("随机匹配至少需要 4 个参与者。")
+    if random_pool:
+        config["totalGames"] = total
+    if kind in CHART_KINDS:
+        config["chartInterval"] = chart_interval(data)
+    if config["autoEval"]:
+        config["evalGames"] = number(data, "evalGames", c, high=2**53 - 1)
     eligible = [key for key in roster if world["bots"][key]["pool"] == pool]
     trainable = [key for key in eligible if not world["bots"][key]["frozen"]]
     if kind == "train" and not trainable:
@@ -67,7 +83,6 @@ def configure(world, data):
         raise ValueError("请选择本池中可训练的 Bot。")
     if kind in ("solo", "rollback", "robust"):
         config["target"] = target
-    total = c * k
     if kind in ("train", "evaluate") and mode == "all":
         total *= comb(n, 4)
     if kind in ("robust", "rollback"):
@@ -81,7 +96,8 @@ def configure(world, data):
             targets = eligible if target == "all" else [target]
             if init not in ("copy", "random"):
                 raise ValueError("挑战者初始化方式无效。")
-            candidates = [key for key in roster if not world["bots"][key]["builtin"]]
+            candidates = [key for key in roster if not world["bots"][key]["builtin"]
+                          and not world["bots"][key].get("singleton")]
             pairs = []
             for i, key in enumerate(targets):
                 allowed = [other for other in candidates if key != other]
@@ -106,7 +122,7 @@ def configure(world, data):
                 raise ValueError("该代尚无可用的进化前快照。")
             config.update(start=start, generations=generations)
             total = len(generations) * (k * c + 2 * test)
-    if total > 2**53 - 1:
+    if total + config.get("evalGames", 0) > 2**53 - 1:
         raise ValueError("总局数超出网页可精确显示的范围。")
     return config, roster, total
 
@@ -162,17 +178,18 @@ class Schedule:
                 else (self.first + index * self.stride) % self.count)
         return rank_group(self.names, rank)
 
-    def batch(self, step, played):
+    def batch(self, step):
         cfg = self.config
         if cfg["kind"] == "solo" or cfg["mode"] == "all":
             team = self.group(step) if cfg["kind"] != "solo" else self.solo(step)
             return MatchBatch(cfg["c"], lambda: balanced_seats(team, cfg["c"], Random(step + cfg["seed"])),
                               dict.fromkeys(team, cfg["c"]))
-        previous = played.copy()
-        batch = MatchBatch(cfg["c"], lambda: self.random_matches(step, previous.copy()))
-        for key, count in batch.counts.items():
-            played[key] = played.get(key, 0) + count
-        return batch
+        size = cfg["c"]
+        if "totalGames" in cfg:
+            size = min(size, cfg["totalGames"] - step * size)
+        if size <= 0:
+            raise IndexError("超出计划局数。")
+        return MatchBatch(size, lambda: self.random_matches(step, size))
 
     def solo(self, step):
         cfg = self.config
@@ -180,15 +197,7 @@ class Schedule:
         target = cfg["target"]
         return [target, *rng.sample([key for key in self.roster if key != target], 3)]
 
-    def random_matches(self, step, played):
-        cfg = self.config
-        rng = Random(f"{cfg['seed']}:seats:{step}")
-        # Randomize ties, keep exposure balanced even for small sub-pools.
-        pool = sorted(self.roster, key=lambda x: (played.get(x, 0), rng.random()))
-        pool = pool[:cfg["participants"] or len(pool)]
-        for start in range(0, cfg["c"], cfg["group"]):
-            size = min(cfg["group"], cfg["c"] - start)
-            team = sorted(pool, key=lambda x: (played.get(x, 0), rng.random()))[:4]
-            for key in team:
-                played[key] = played.get(key, 0) + size
-            yield from balanced_seats(team, size, rng)
+    def random_matches(self, step, size):
+        sample = Random(f"{self.config['seed']}:seats:{step}").sample
+        for _ in range(size):
+            yield tuple(sample(self.roster, 4))

@@ -1,6 +1,7 @@
 """Local admin endpoints and a single process queue for the training arena."""
 
 from ipaddress import ip_address
+from importlib.util import find_spec
 import logging
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from . import management
 from .schedule import members
-from .store import BUSY, Store
+from .store import BUSY, ROOT, Store
 
 SIM = Path(__file__).resolve().parents[1]
 
@@ -38,7 +39,11 @@ def running(pid):
 
 class Arena:
     def __init__(self, store=None):
+        first_launch = store is None and not (ROOT / "index.sqlite3").exists()
         self.store = store or Store()
+        if first_launch and find_spec("torch") and find_spec("numpy"):
+            from .roster import install
+            install(self.store)
         self.key = os.environ.get("AUCTION_ARENA_KEY") or token_urlsafe(18)
         self.lock = Lock()
         self.worker = None

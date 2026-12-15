@@ -94,6 +94,20 @@ class UploadTest(TestCase):
         upload(self.store, self.data)
         self.assertIn("3-1-1", self.store.load()["bots"])
 
+    def test_fixed_upload_stays_unique_after_reimport(self):
+        from .bundle import export_bot
+        source = PROBE.replace("class Model(torch.nn.Module):", "class Model(torch.nn.Module):\n    arena_trainable = False")
+        upload(self.store, dict(self.data, count=5, files={**self.data["files"], "model.py": source}))
+        blob = export_bot(self.store, "3-1-0")
+        meta = dict(self.data, files={}, count=3, mode="weights", checkpointName="fixed.zip")
+        raw = json.dumps(meta).encode() + b"\n" + blob
+        with read_upload(BytesIO(raw), len(raw)) as (data, checkpoint):
+            upload(self.store, data, checkpoint)
+        bots = self.store.load()["bots"]
+        self.assertEqual([k for k in bots if k.startswith("3-")], ["3-1-0", "3-2-0"])
+        self.assertTrue(bots["3-2-0"]["frozen"])
+        self.assertEqual(bots["3-2-0"]["weight"], bots["3-1-0"]["weight"])
+
     def test_reject_truncated_oversize_and_wrong_archive(self):
         meta = b'{"checkpointName":"x.pt"}\n'
         for size in (len(meta), len(meta) + 3, len(meta) + MAX_WEIGHTS + 1):
@@ -106,7 +120,7 @@ class UploadTest(TestCase):
         with self.assertRaisesRegex(ValueError, "迁移续训"), read_upload(BytesIO(raw), len(raw)):
             self.fail()
         with self.assertRaises(ValueError):
-            export_bot(self.store, "0-1-1")
+            export_bot(self.store, "0-1-0")
 
     def test_http_round_trip_and_lan_permissions(self):
         from server import Handler

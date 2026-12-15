@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from auction_engine import AuctionEnvironment
-from arena_obs import KITS, ROLES_IDX, batch_view
+from arena_obs import KITS, METRICS, ROLES_IDX, SEAT_METRICS, batch_view
 from battle.config import KIT_PRESET, ROLE_PRESET
 from effects import PACKS, QUALITY
 from game import Auction, Seat
@@ -86,6 +86,28 @@ class BatchTest(unittest.TestCase):
         self.assertFalse(reward[0].any())
         self.assertTrue(done[0])
         self.assertFalse(any(v[0].any() for v in result.values()))
+
+    def test_arena_preserves_terminal_rows_in_schedule_order_until_reset(self):
+        arena, reference = AuctionEnvironment(3), AuctionEnvironment(3)
+        for seed in (21, 42):
+            arena.reset_sparse(seed)
+            reference.reset_sparse(seed)
+            expected = np.zeros((3, 4), dtype=np.int64)
+            results = np.zeros((3, len(METRICS) + 4 * len(SEAT_METRICS)), dtype=np.int64)
+            for phase in range(11):
+                actions = np.zeros((3, 4), dtype=np.int64)
+                if phase % 2 or phase == 10:
+                    actions[0] = 1  # last to finish
+                    if phase == 1:
+                        actions[2, 1] = 20
+                _, delta, ended, rows = reference.step_sparse(actions)
+                expected += delta
+                results += np.column_stack([rows[key] for key in METRICS + SEAT_METRICS])
+                _, net, done, raw = arena.step_arena(actions)
+                np.testing.assert_array_equal(ended, done)
+                np.testing.assert_array_equal(net, expected)
+                np.testing.assert_array_equal(raw, results)
+            self.assertTrue(done.all())
 
     def test_metrics_use_last_decision_for_non_finalists(self):
         env = AuctionEnvironment(1)

@@ -1,4 +1,5 @@
 #include "evaluate.h"
+#include "arena_stats.h"
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
 #include <cstring>
@@ -245,6 +246,7 @@ class Batch {
     std::mt19937_64 seeds;
     std::vector<std::unique_ptr<Game>> games;
     bool sparse_mode = false;
+    std::optional<IntArray> arena_net, arena_results;
 
     std::unique_ptr<Game> next_game(const Loadout *fixed = nullptr) {
         auto auction_seed = seeds();
@@ -304,6 +306,8 @@ public:
                 if (role < 0 || role >= role_count || kit < 0 || kit >= kit_count)
                     throw std::invalid_argument("role or kit outside catalog");
         sparse_mode = sparse;
+        arena_net.reset();
+        arena_results.reset();
         seeds.seed(seed);
         games.clear();
         for (int k = 0; k < count; ++k) {
@@ -323,7 +327,7 @@ public:
         return sparse_observations();
     }
 
-    py::tuple step(Actions actions, bool sparse) {
+    py::tuple step(Actions actions, bool sparse, bool retain) {
         if (games.size() != static_cast<size_t>(count) || sparse != sparse_mode)
             throw std::runtime_error("call the matching reset method first");
         if (actions.ndim() != 2 || actions.shape(0) != count || actions.shape(1) != seats)
@@ -336,16 +340,27 @@ public:
                                                 + ", seat " + std::to_string(i));
             }
         }
-        py::array_t<std::int64_t> rewards({count, seats});
+        if (retain && !sparse) throw std::invalid_argument("retained results require finite rooms");
+        if (retain && !arena_net) {
+            arena_net.emplace(IntArray({count, seats}));
+            arena_results.emplace(IntArray({count, result_columns}));
+            std::fill_n(arena_net->mutable_data(), arena_net->size(), 0);
+            std::fill_n(arena_results->mutable_data(), arena_results->size(), 0);
+        }
+        IntArray rewards = retain ? *arena_net : IntArray({count, seats});
         py::array_t<bool> done(count);
-        std::fill_n(rewards.mutable_data(), rewards.size(), 0);
-        IntArray results({sparse ? count : 0, result_columns});
+        if (!retain) std::fill_n(rewards.mutable_data(), rewards.size(), 0);
+        IntArray results = retain ? *arena_results : IntArray({sparse ? count : 0, result_columns});
         for (int k = 0; k < count; ++k) {
+            if (retain && !games[k]) {
+                *done.mutable_data(k) = true;
+                continue;
+            }
             Result result{};
             bool finished = !games[k] || games[k]->step(actions.data(k), rewards.mutable_data(k),
                                                          sparse ? &result : nullptr);
             *done.mutable_data(k) = finished;
-            if (sparse) std::memcpy(results.mutable_data(k), &result, sizeof(result));
+            if (sparse && (!retain || finished)) std::memcpy(results.mutable_data(k), &result, sizeof(result));
             if (finished) games[k] = sparse ? nullptr : next_game();
         }
         if (sparse) return py::make_tuple(sparse_observations(), rewards, done, results);
@@ -355,6 +370,7 @@ public:
 }
 
 PYBIND11_MODULE(_auction_batch, module) {
+    bind_arena_stats(module);
     py::class_<Rules>(module, "Rules")
         .def(py::init<const py::dict &>())
         .def("draw", &Rules::draw)
@@ -381,5 +397,6 @@ PYBIND11_MODULE(_auction_batch, module) {
         .def(py::init<int, const py::dict &>())
         .def("reset", &Batch::reset)
         .def("reset_sparse", &Batch::reset_sparse)
-        .def("step", &Batch::step, py::arg("actions").noconvert(), py::arg("sparse") = false);
+        .def("step", &Batch::step, py::arg("actions").noconvert(), py::arg("sparse") = false,
+             py::arg("retain") = false);
 }

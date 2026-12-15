@@ -6,11 +6,6 @@ from itertools import islice
 import logging
 from pathlib import Path
 from random import Random
-import sys
-
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 
 def initialize(folder, seed, source=None, noise=0.0):
@@ -128,9 +123,7 @@ class Builtin:
 
     def __init__(self, mode, factory):
         from bots.controllers import build_controllers
-        from bots.fixed_bid import FixedBidStrategy
-
-        self.fixed = tuple(FixedBidStrategy(i) for i in range(4)) if mode == "fixed" else None
+        self.fixed = mode == "fixed"
         self.strategy = build_controllers([0], [mode], factory, Random(0), None, None, {})[0].strategy
         if not self.fixed:
             self.prices, self.priors = _valuation_table(factory)
@@ -144,34 +137,36 @@ class Builtin:
         fields = prior[:, 0], prior[:, 1], np.maximum(price, 0), price >= 0, width >= 0, item >= 0
         return [np.bincount(owners, weights=field, minlength=len(batch["dense"])).tolist() for field in fields]
 
-    def actions(self, batch, seats, rng, *, room_rngs=None):
+    def views(self, batch):
+        """Reconstruct the legacy features from this seat's revealed data only."""
         from arena_obs import KITS
         from bots.valuation import VisibleFacts
-        from game import MAX_BID
-
-        if not self.fixed:
-            prior, area, known, prices, outlines, identities = self._summaries(batch)
-            history = batch["bids"].tolist()
-            offsets = batch["owners"].searchsorted(range(len(seats) + 1))
-        result = []
+        prior, area, known, prices, outlines, identities = self._summaries(batch)
+        history = batch["bids"].tolist()
         for i, row in enumerate(batch["dense"].tolist()):
-            if room_rngs is not None:
-                rng = room_rngs[seats[i] // 4]
             turn = int(row[2])
             kit = KITS[int(row[5])]
-            view = dict(round=turn, ready=True, minimum=int(batch["minimum"][i]),
-                        tool_slots=[j for j, enabled in enumerate(row[15:23]) if enabled])
-            if self.fixed:
-                strategy = self.fixed[seats[i] % 4]
-            else:
-                strategy = self.strategy
-                facts = VisibleFacts(prior[i], area[i], int(known[i]), int(prices[i]), int(row[66]),
-                                     tuple(row[60:66]), int(outlines[i]), int(identities[i]))
-                view.update(you=0, visible=batch["items"][offsets[i]:offsets[i + 1]], facts=facts,
-                            lot_count=int(row[7]) if row[7] >= 0 else None,
-                            lot_area=int(row[8]) if row[8] >= 0 else None,
-                            history=[{"bids": bids} for bids in history[i][max(0, turn - 4):turn - 1]])
-            if row[1]:
+            facts = VisibleFacts(prior[i], area[i], int(known[i]), int(prices[i]), int(row[66]),
+                                 tuple(row[60:66]), int(outlines[i]), int(identities[i]))
+            view = dict(round=turn, ready=True, minimum=int(batch["minimum"][i]), you=0,
+                        tool_slots=[j for j, enabled in enumerate(row[15:23]) if enabled],
+                        visible_count=int(row[59]), facts=facts,
+                        lot_count=int(row[7]) if row[7] >= 0 else None,
+                        lot_area=int(row[8]) if row[8] >= 0 else None,
+                        history=[{"bids": bids} for bids in history[i][max(0, turn - 4):turn - 1]])
+            yield view, kit, bool(row[1])
+
+    def actions(self, batch, seats, rng, *, room_rngs=None):
+        from game import MAX_BID
+
+        if self.fixed:
+            return (batch["dense"][:, 1] == 0).astype("int64")
+        strategy = self.strategy
+        result = []
+        for i, (view, kit, instrument) in enumerate(self.views(batch)):
+            if room_rngs is not None:
+                rng = room_rngs[seats[i] // 4]
+            if instrument:
                 slot = strategy.choose_instrument(view, kit, rng)
                 result.append(0 if slot is None else slot + 1)
             else:
@@ -213,6 +208,7 @@ class Runtime:
         factory = _warehouse_factory()
         self.policies = {}
         self.builtins = {}
+        self.updated = set()
         self.environment = lru_cache(maxsize=2)(lambda size: AuctionEnvironment(size, factory))
         if any(not spec.get("builtin") for spec in specs.values()):
             import torch
@@ -231,6 +227,22 @@ class Runtime:
         return self.policies[name].dump()
 
     def run(self, lineups, seed, train_ids, parallel):
+        """Diagnostic API. Production jobs consume the packed matrices in batches()."""
+        from arena_obs import KITS, METRICS, ROLES_IDX, SEAT_METRICS
+
+        for batch, net, results in self.batches(lineups, seed, train_ids, parallel):
+            for lineup, rewards, data in zip(batch, net, results):
+                record = dict(zip(METRICS, data[:len(METRICS)].tolist()))
+                record.update(zip(SEAT_METRICS, data[len(METRICS):].reshape(-1, 4).tolist()))
+                record["players"] = list(lineup)
+                record["net"] = rewards.tolist()
+                record["roles"] = [ROLES_IDX[role] for role in record["roles"]]
+                record["kits"] = [KITS[kit] for kit in record["kits"]]
+                if record["winner"] < 0:
+                    record["winner"] = None
+                yield record
+
+    def batches(self, lineups, seed, train_ids, parallel):
         """Play complete episodes with frozen opponents, then update all learners together."""
         from contextlib import nullcontext
 
@@ -242,6 +254,7 @@ class Runtime:
         if set(totals) - self.policies.keys() - self.builtins.keys():
             raise ValueError("对战席位中含未知 Bot。")
         learners = set(train_ids) & totals.keys() & self.policies.keys()
+        self.updated.clear()
         for name in totals:
             if name in self.policies:
                 self.policies[name].begin(name in learners)
@@ -257,16 +270,16 @@ class Runtime:
             pairs = [(seeds.getrandbits(64), seeds.getrandbits(64)) for _ in batch]
             context = seeded(action_seeds.getrandbits(64), self.device) if self.policies else nullcontext()
             with context:
-                records = self._play(batch, pairs, learners, totals, action_seeds)
+                net, results = self._play(batch, pairs, learners, totals, action_seeds)
                 if start + len(batch) == len(lineups):
                     for name in sorted(learners):
-                        self.policies[name].update()
-            yield from records
-            del records
+                        if self.policies[name].update():
+                            self.updated.add(name)
+            yield batch, net, results
 
     def _play(self, lineups, pairs, learners, totals, rng):
         import numpy as np
-        from arena_obs import KITS, ROLES_IDX
+        from arena_obs import METRICS
 
         if self.policies:
             import torch
@@ -284,9 +297,11 @@ class Runtime:
         trajectories = defaultdict(list)
         memories = {}
         finished = np.zeros(count, dtype=bool)
-        net = np.zeros((count, 4), dtype=np.int64)
-        records = [None] * count
+        supervised = {name for name in learners if self.policies[name].supervised}
+        fifth = np.zeros((count, 4), dtype=np.int64) if supervised else None
+        phase = 0
         while not finished.all():
+            phase += 1
             active = obs["dense"][:, :, 0].astype(bool)
             active[finished] = False
             offsets = np.searchsorted(obs["owners"], np.arange(count * 4 + 1))
@@ -313,7 +328,10 @@ class Runtime:
                 pending.append((selected, out["action"]))
                 if name in learners:
                     row_ids = torch.as_tensor(rows, device=self.device)
-                    if policy.custom_loss:
+                    if policy.supervised:
+                        if "sample" in out:
+                            trajectories[name].append((row_ids, out["sample"]))
+                    elif policy.custom_loss:
                         trajectories[name].append(dict(rows=row_ids, obs=inputs, out=out))
                     else:
                         # Keep only the differentiable outputs. Backward retains any tensors it needs.
@@ -323,18 +341,20 @@ class Runtime:
                 # Transfer a single action buffer back to the CPU even with several CUDA policies.
                 targets, result = zip(*pending)
                 actions.ravel()[np.concatenate(targets)] = torch.cat(result).cpu().numpy()
-            obs, rewards, done, metrics = env.step_sparse(actions)
-            for index in np.flatnonzero(done & ~finished):
-                net[index] = rewards[index]
-                record = {key: value[index].tolist() for key, value in metrics.items()}
-                record["players"] = list(lineups[index])
-                record["net"] = rewards[index].tolist()
-                record["roles"] = [ROLES_IDX[role] for role in record["roles"]]
-                record["kits"] = [KITS[kit] for kit in record["kits"]]
-                if record["winner"] < 0:
-                    record["winner"] = None
-                records[index] = record
-            finished |= done
+            if phase == 10 and fifth is not None:
+                # The tiebreaker can overwrite bids in the final settlement.
+                fifth[:] = actions
+            obs, net, finished, results = env.step_arena(actions)
         for name, steps in trajectories.items():
-            self.policies[name].accumulate(steps, net.ravel()[positions[name]], totals[name])
-        return records
+            if name in supervised:
+                # Delayed labels only. Never add ground truth to a decision input.
+                rooms, own = divmod(positions[name], 4)
+                values = results[rooms, METRICS.index("value")]
+                opponents = (own[:, None] + np.arange(1, 4)) % 4
+                rivals = fifth[rooms[:, None], opponents]
+                self.policies[name].model.accumulate_settled(
+                    steps, torch.as_tensor(values, device=self.device),
+                    torch.as_tensor(rivals, device=self.device))
+            else:
+                self.policies[name].accumulate(steps, net.ravel()[positions[name]], totals[name])
+        return net, results

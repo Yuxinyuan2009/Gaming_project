@@ -26,6 +26,12 @@ while True:
 - 每个房间结算一次并保持 `done=True`。结算当步 `rewards[N,4]` 给出扣除费用后的净收益，之后为 0。用 `metrics["rounds"] > 0` 定位当步结算的房间。结束后再次调用 `reset_sparse` 开新批次。
 - 旧接口 `reset/step` 仍返回 74 维数组，结算后自动开新局。两种接口分别配对使用。
 
+## 竞技场结算与统计
+
+`Runtime.batches()` 使用内部接口 `step_arena`。每个并行批次按赛程顺序保留结算矩阵和四席净收益，直到所有房间都结束。普通 `step_sparse` 仍只在房间刚结算的那一步返回奖励。终局信息仅用于结算、统计和训练标签，不进入模型决策输入。
+
+`ArenaStats` 在一次参数更新内跨并行批次累加，按折线图间隔采集每个 Bot 的局数与收益和。收益平方和用双字累计，合并历史记录时保留 Python 任意精度整数。分组编号与 `auction_sim/arena/metrics.py` 的展示标签对应。可在 `auction_sim` 目录运行 `python -m unittest arena.test_metrics` 校验旧版逐局实现与新统计结果是否一致。
+
 ## 模型可见信息
 
 批量引擎的前两维为房间和席位。竞技场分配到单个模型时会合并为一维 `B`，并重排 `owners`。`arena_obs.batch_view(view)` 在网页房间从该玩家的视角构建同样的输入。除 `dense` 为 float32，其余均为 int64。各字段以自身为第 0 席，其余席位沿座次循环。

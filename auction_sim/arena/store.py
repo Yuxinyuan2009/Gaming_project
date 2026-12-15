@@ -9,13 +9,14 @@ from secrets import randbits
 import sqlite3
 from tempfile import NamedTemporaryFile
 
-from bots import BOT_MODES
+from bots import BOT_MODES, WEB_MODES
 from . import metrics
+from .identifiers import VERSION, upgrade
 
 ROOT = Path(os.environ.get("AUCTION_ARENA_DIR", Path(__file__).resolve().parents[1] / "build" / "arena"))
-VERSION = 1
 BUSY = {"running", "queued", "paused"}
 BUILTINS = ("estimate", "learned-100k", "learned-100k-value", "fixed")
+LEGACY_SEARCH = ("learned", "learned-v2-bid-v5", "learned-v2-opponent", "learned-v2-trajectory")
 
 
 def initial_world():
@@ -23,19 +24,23 @@ def initial_world():
                  jobs=[], history=[], trainingGames=0, weights=dict(stability=0.5, robustness=0))
     for index, mode in enumerate(BUILTINS, 1):
         key = f"0-{index}"
-        world["models"][key] = dict(id=key, owner=0, name=BOT_MODES[mode][0], builtin=mode, counter=0)
+        world["models"][key] = dict(id=key, owner=0, name=BOT_MODES[mode][0], builtin=mode, counter=0,
+                                    singleton=True)
         create_bot(world, key, "active")
     return world
 
 
 def create_bot(world, model, pool, parent=None):
     info = world["models"][model]
+    if info.get("singleton") and info["counter"]:
+        raise ValueError("固定策略只保留一个本体，无法生成副本。")
     info["counter"] += 1
-    key = f"{model}-{info['counter']}"
+    key = f"{model}-{0 if info.get('singleton') else info['counter']}"
     birth = world["generation"] if pool == "active" else None
     bot = dict(id=key, model=model, name=info["name"], builtin=info.get("builtin"), pool=pool,
                seed=randbits(53), weight=None, birth=birth, death=None, survived=None, parent=parent,
-               frozen=bool(info.get("builtin")), games=0, updates=0, stats=metrics.summary(metrics.empty()),
+               singleton=bool(info.get("singleton")),
+               frozen=bool(info.get("builtin") or info.get("singleton")), games=0, updates=0, stats=metrics.summary(metrics.empty()),
                reports={}, robust=[])
     world["bots"][key] = bot
     return bot
@@ -78,6 +83,18 @@ def forget(db, key):
     db.execute("DELETE FROM records WHERE key=?", (key,))
 
 
+def migrate(db, world, transform=upgrade):
+    """The caller holds the write transaction. Roll back every key on failure."""
+    records = {key: json.loads(value) for key, value in db.execute("SELECT key,value FROM records WHERE key!='world'")}
+    before = set(records)
+    records["world"] = world
+    transform(records)
+    for path in before - records.keys():
+        forget(db, path)
+    for path, value in records.items():
+        write(db, path, value)
+
+
 def put(path, data):
     if path.is_file():
         return
@@ -113,8 +130,14 @@ class Store:
         self.models = self.root / "models"
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-            if not read(db, "world"):
+            world = read(db, "world")
+            if not world:
                 write(db, "world", initial_world())
+            elif world["version"] != VERSION:
+                from .service import running
+                if any(j["status"] == "running" and running(j.get("pid")) for j in world["jobs"]):
+                    raise ValueError("旧版任务仍在执行，请先暂停任务再升级编号。")
+                migrate(db, world)
 
     @contextmanager
     def connect(self, update=True):
@@ -160,7 +183,7 @@ class Store:
         world = self.load()
         result = {}
         for key, bot in world["bots"].items():
-            if bot["builtin"] and not bot["parent"] and bot["pool"] == "active" and bot["builtin"] != "fixed":
+            if bot["builtin"] in WEB_MODES and not bot["parent"] and bot["pool"] == "active":
                 continue
             age = "实验池" if bot["birth"] is None else f"第 {bot['birth']} 代出生"
             if bot["death"] is not None:
