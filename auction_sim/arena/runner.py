@@ -295,6 +295,7 @@ class Runtime:
                 positions[name].append(room * 4 + seat)
         positions = {name: np.array(seats, dtype=np.int64) for name, seats in positions.items()}
         trajectories = defaultdict(list)
+        branches = defaultdict(list)
         memories = {}
         finished = np.zeros(count, dtype=bool)
         supervised = {name for name in learners if self.policies[name].supervised}
@@ -307,6 +308,7 @@ class Runtime:
             offsets = np.searchsorted(obs["owners"], np.arange(count * 4 + 1))
             actions = np.zeros((count, 4), dtype=np.int64)
             pending = []
+            requests, samples = {}, {}
             for name, seats in positions.items():
                 rows = np.flatnonzero(active.ravel()[seats])
                 if not len(rows):
@@ -327,6 +329,13 @@ class Runtime:
                 memories[name] = rows, out.get("memory")
                 pending.append((selected, out["action"]))
                 if name in learners:
+                    if hasattr(policy.model, "accumulate_branches"):
+                        if "branch_bids" in out:
+                            if phase not in (8, 10):
+                                raise ValueError("仅支持第四、第五轮报价分支。")
+                            requests[name] = selected, out["branch_bids"]
+                            samples[name] = out["sample"]
+                        continue
                     row_ids = torch.as_tensor(rows, device=self.device)
                     if policy.supervised:
                         if "sample" in out:
@@ -341,10 +350,18 @@ class Runtime:
                 # Transfer a single action buffer back to the CPU even with several CUDA policies.
                 targets, result = zip(*pending)
                 actions.ravel()[np.concatenate(targets)] = torch.cat(result).cpu().numpy()
+            if requests:
+                from .branches import replay
+                labels = replay(self, env, lineups, positions, memories, actions, requests,
+                                pairs[0][0] ^ (phase << 48))
+                for name, (net, rivals) in labels.items():
+                    branches[name].append((samples[name], net, rivals))
             if phase == 10 and fifth is not None:
                 # The tiebreaker can overwrite bids in the final settlement.
                 fifth[:] = actions
             obs, net, finished, results = env.step_arena(actions)
+        for name, steps in branches.items():
+            self.policies[name].model.accumulate_branches(steps)
         for name, steps in trajectories.items():
             if name in supervised:
                 # Delayed labels only. Never add ground truth to a decision input.

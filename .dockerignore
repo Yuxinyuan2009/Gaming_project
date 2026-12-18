@@ -7,6 +7,12 @@
 !bot_training/*.py
 !bot_training/arena_models/
 !bot_training/arena_models/*.py
+!bot_training/arena_models/round45.json
+!bot_training/round5/
+!bot_training/round5/strengthened/
+!bot_training/round5/strengthened/arena_export/
+!bot_training/round5/strengthened/arena_export/model.py
+!bot_training/round5/strengthened/arena_export/config.json
 !bot_training/linear_arena/
 !bot_training/linear_arena/model.py
 !bot_training/reports/

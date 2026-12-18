@@ -241,7 +241,8 @@ public:
 };
 
 class Batch {
-    Settings cfg;
+    // A fork has independent game and RNG state but uses the same immutable catalog.
+    std::shared_ptr<const Settings> cfg;
     int count;
     std::mt19937_64 seeds;
     std::vector<std::unique_ptr<Game>> games;
@@ -250,7 +251,7 @@ class Batch {
 
     std::unique_ptr<Game> next_game(const Loadout *fixed = nullptr) {
         auto auction_seed = seeds();
-        return std::make_unique<Game>(cfg, auction_seed, seeds(), fixed);
+        return std::make_unique<Game>(*cfg, auction_seed, seeds(), fixed);
     }
 
     py::array_t<float> observations() const {
@@ -293,7 +294,19 @@ class Batch {
 public:
     Batch(int size, const py::dict &data) : count(size) {
         if (size < 1) throw std::invalid_argument("num_envs must be positive");
-        cfg = parse_settings(data);
+        cfg = std::make_shared<Settings>(parse_settings(data));
+    }
+
+    Batch(const Batch &parent, const std::vector<int> &rooms)
+        : cfg(parent.cfg), count(static_cast<int>(rooms.size())), sparse_mode(true) {
+        if (!parent.sparse_mode || rooms.empty())
+            throw std::invalid_argument("fork requires live finite rooms");
+        games.reserve(count);
+        for (int k : rooms) {
+            if (k < 0 || k >= parent.count || !parent.games.at(k))
+                throw std::invalid_argument("cannot fork an invalid or settled room");
+            games.emplace_back(std::make_unique<Game>(*parent.games[k]));
+        }
     }
 
     void start(std::uint64_t seed, const SeedPairs &pairs, const std::vector<Loadout> &loadouts, bool sparse) {
@@ -313,7 +326,7 @@ public:
         for (int k = 0; k < count; ++k) {
             const Loadout *fixed = loadouts.empty() ? nullptr : &loadouts[k];
             games.push_back(pairs.empty() ? next_game(fixed) :
-                std::make_unique<Game>(cfg, pairs[k][0], pairs[k][1], fixed));
+                std::make_unique<Game>(*cfg, pairs[k][0], pairs[k][1], fixed));
         }
     }
 
@@ -395,6 +408,9 @@ PYBIND11_MODULE(_auction_batch, module) {
         .def("valuation", &RoomGame::valuation);
     py::class_<Batch>(module, "Batch")
         .def(py::init<int, const py::dict &>())
+        .def("fork", [](const Batch &parent, const std::vector<int> &rooms) {
+            return std::make_unique<Batch>(parent, rooms);
+        })
         .def("reset", &Batch::reset)
         .def("reset_sparse", &Batch::reset_sparse)
         .def("step", &Batch::step, py::arg("actions").noconvert(), py::arg("sparse") = false,

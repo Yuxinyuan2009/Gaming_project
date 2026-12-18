@@ -131,11 +131,11 @@ class LifecycleTest(TestCase):
                 returns.extend(dict(zip(lineup, values)) for lineup, values in zip(players, net.tolist()))
                 yield players, net, results
 
-        def change_in_flight(job, stats, games):
+        def change_in_flight(job, stats, games, start):
             if not job["step"]:
                 with self.store.edit() as (db, world):
                     control(db, world, dict(id=job["id"], action="chartInterval", chartInterval=5))
-            return training_records(job, stats, track(games))
+            return training_records(job, stats, track(games), start)
 
         with patch("arena.worker.training_records", change_in_flight):
             run(self.store, self.store.load()["jobs"][0]["id"])

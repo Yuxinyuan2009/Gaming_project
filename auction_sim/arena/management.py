@@ -5,7 +5,7 @@ import shutil
 from time import time
 from uuid import uuid4
 
-from . import metrics
+from . import metrics, recent
 from .schedule import CHART_KINDS, chart_interval, configure, members, number
 from .store import BUSY, changed, create_bot, forget, read, report_for, write
 
@@ -117,6 +117,11 @@ def erase(db, world, key):
             raw = read(db, name)
             raw["groups"].get("opponent", {}).pop(key, None)
             write(db, name, raw)
+    index = read(db, recent.INDEX)
+    if index:
+        for frame in index:
+            frame["totals"].pop(key, None)
+        write(db, recent.INDEX, index)
     chart = read(db, "chart", [])
     for point in chart:
         point["means"].pop(key, None)
@@ -169,7 +174,8 @@ def evolve(store, world, data):
     if copies and top > len(parents):
         raise ValueError("可复制的幸存 Bot 不足，固定策略只保留一个本体。")
     outgoing = world["generation"]
-    snapshot = {key: {field: world["bots"][key][field] for field in ("model", "builtin", "seed", "weight")}
+    snapshot = {key: {field: world["bots"][key][field] for field in ("model", "builtin", "seed", "weight", "original")
+                      if field in world["bots"][key]}
                 for key in ids}
     world["generation"] += 1
     for key in ids:
@@ -235,8 +241,9 @@ def control(db, world, data):
         raise ValueError("操作与任务状态不匹配。")
 
 
-def bot_view(world, bot):
-    return {**{key: value for key, value in bot.items() if key not in ("weight", "reports", "robust")},
+def bot_view(world, bot, start):
+    return {**{key: value for key, value in bot.items() if key not in ("weight", "reports", "robust", "totalNet")},
+            "recent": recent.summary(bot, start),
             "evaluation": report_for(world, bot)}
 
 
@@ -244,6 +251,7 @@ def view(store, route, args):
     with store.connect(False) as db:
         world = read(db, "world")
         if route == "state":
+            start, _ = recent.window(db, world)
             jobs = [{k: v for k, v in job.items() if k not in ("temporary", "played", "recent")}
                     for job in world["jobs"]]
             history = [{k: item[k] for k in ("generation", "retired", "born", "mode")}
@@ -251,7 +259,8 @@ def view(store, route, args):
             return dict(generation=world["generation"], poolVersion=world["poolVersion"],
                         models=list(world["models"].values()), weights=world["weights"], jobs=jobs,
                         history=history, chart=read(db, "chart", []), trainingGames=world["trainingGames"],
-                        bots=[bot_view(world, bot) for bot in world["bots"].values()])
+                        windowGames=world["trainingGames"] - start["at"],
+                        bots=[bot_view(world, bot, start) for bot in world["bots"].values()])
         if route == "bot":
             key = args.get("id")
             bot = world["bots"].get(key)
@@ -259,8 +268,11 @@ def view(store, route, args):
                 raise ValueError("该 Bot 不存在。")
             pool = args.get("pool") or ("lab" if bot["pool"] == "lab" else "active")
             evaluation = read(db, f"stats/{pool}/{key}")
-            return dict(bot=bot_view(world, bot), robust=bot["robust"],
-                        training=metrics.detail(read(db, f"stats/train/{key}", metrics.empty())),
+            start, detailed_at = recent.window(db, world)
+            training, covered = recent.detail(db, bot, start, detailed_at)
+            return dict(bot=bot_view(world, bot, start), robust=bot["robust"], training=training,
+                        windowGames=world["trainingGames"] - start["at"],
+                        detailGames=world["trainingGames"] - covered,
                         evaluation=metrics.detail(evaluation) if evaluation else None)
         if route == "matrix":
             pool = args.get("pool", "active")

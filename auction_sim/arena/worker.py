@@ -5,7 +5,7 @@ import sys
 from time import monotonic
 import traceback
 
-from . import metrics
+from . import metrics, recent
 from .management import enqueue, finish
 from .runner import Runtime, initialize
 from .schedule import CHART_KINDS, MatchBatch, Schedule, balanced_seats, chart_interval
@@ -26,12 +26,13 @@ def chart_point(job, games, means):
     return dict(games=games, means=means.copy(), recent=recent)
 
 
-def training_records(job, stats, batches):
-    return metrics.collect(stats, batches, chart_interval(job["config"]), job.get("chartProgress", 0))
+def training_records(job, stats, batches, start):
+    return recent.collect(stats, batches, chart_interval(job["config"]), job.get("chartProgress", 0), start)
 
 
 def record_batch(db, world, job, records, weights, count, flush):
-    stats, snapshots = records
+    stats, snapshots, frames = records
+    recent.save(db, world, frames)
     interval = chart_interval(job["config"])
     job["chartProgress"] = (job.get("chartProgress", 0) + count) % interval
     if snapshots[-1][0] < count:
@@ -46,9 +47,9 @@ def record_batch(db, world, job, records, weights, count, flush):
             if n == old_n:
                 continue
             means[key] = net / n
-            recent = job["recent"].setdefault(key, [0, 0])
-            recent[0] += net - old_net
-            recent[1] += n - old_n
+            segment = job["recent"].setdefault(key, [0, 0])
+            segment[0] += net - old_net
+            segment[1] += n - old_n
         if offset < count or not job["chartProgress"] or flush:
             points.append(chart_point(job, world["trainingGames"] + offset, means))
         previous = totals
@@ -61,6 +62,7 @@ def record_batch(db, world, job, records, weights, count, flush):
             bot["updates"] += 1
         bot["stats"] = metrics.summary(raw)
         bot["games"] = bot["stats"]["n"]
+        bot["totalNet"] = raw["overall"][1]
         write(db, "stats/train/" + key, raw)
     if weights:
         changed(world, job["pool"])
@@ -95,6 +97,7 @@ def regular(store, world, job):
     runtime = Runtime(store.specs(roster), cfg["device"], cfg["threads"])
     schedule = Schedule(job["roster"], cfg)
     prefix = "pending/" + job["id"] + "/" if evaluation else "stats/train/"
+    start = world["trainingGames"]
     limit = (job["total"] + cfg["c"] - 1) // cfg["c"]
     for index in range(job["step"], limit):
         lineups = schedule.batch(index)
@@ -114,7 +117,8 @@ def regular(store, world, job):
         if evaluation:
             records, _ = metrics.collect(stats, games)
         else:
-            records = training_records(job, stats, games)
+            records = training_records(job, stats, games, start)
+            start += len(lineups)
         weights = {key: store.save_weights(runtime.dump(key)) for key in runtime.updated}
         yield len(lineups), records, weights
 
@@ -199,6 +203,7 @@ def trainee_games(batches, key):
 
 def rollback(store, world, job):
     cfg = job["config"]
+    start = world["trainingGames"]
     key = cfg["target"]
     width = cfg["k"] + 1
     stages = cfg["generations"]
@@ -225,7 +230,8 @@ def rollback(store, world, job):
             with store.connect(False) as db:
                 stats = {key: read(db, "stats/train/" + key, metrics.empty())}
             games = runtime.batches(lineups, seed, {"trainee"}, cfg["parallel"])
-            records = training_records(job, stats, trainee_games(games, key))
+            records = training_records(job, stats, trainee_games(games, key), start)
+            start += len(lineups)
             updates = {}
             if "trainee" in runtime.updated:
                 job["temporary"]["trainee"] = store.save_weights(runtime.dump("trainee"))

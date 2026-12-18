@@ -22,7 +22,7 @@ def export_bot(store, key):
         bot = read(db, "world")["bots"].get(key)
         if not bot or bot["builtin"]:
             raise ValueError("仅支持导出已上传的 Bot。")
-        folder = store.models / bot["model"]
+        folder = store.model_folder(bot)
         weights = store.weights / bot["weight"]
         if weights.stat().st_size > MAX_WEIGHTS:
             raise ValueError("单个 Bot 权重超过 512 MiB，请使用整库迁移。")

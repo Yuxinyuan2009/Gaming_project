@@ -144,7 +144,7 @@ def main():
     if args.mirror:
         result["mirrors"] = {}
         for k, spec in store.specs(bots).items():
-            model = bots[k]["model"]
+            model = k if bots[k].get("original") else bots[k]["model"]
             if model in result["mirrors"]:
                 continue
             speed, rounds = mirror(spec, False)

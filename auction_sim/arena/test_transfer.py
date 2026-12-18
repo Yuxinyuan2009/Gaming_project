@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from .identifiers import rename
 from .store import Store, create_bot, migrate, read, write
-from .transfer import export_zip, restore_zip
+from .transfer import MODEL, export_zip, restore_zip
 
 
 class TransferTest(unittest.TestCase):
@@ -80,6 +80,24 @@ class TransferTest(unittest.TestCase):
         self.assertTrue((self.b.models / "1-1" / "model.py").exists())
         with self.b.connect(False) as db:
             self.assertEqual(read(db, "chart"), [{"games": 5}])
+
+    def test_reserved_series(self):
+        with self.a.edit() as (_, world):
+            model = "2-0"
+            folder = self.a.models / model
+            folder.mkdir()
+            (folder / "model.py").write_text("class Model: pass")
+            (folder / "config.json").write_text("{}")
+            world["models"][model] = dict(id=model, owner=2, name="神秘bot", counter=0)
+            bot = create_bot(world, model, "active")
+            bot["weight"] = self.a.save_weights(b"test")
+            bot["frozen"] = True
+        restore_zip(self.b, export_zip(self.a))
+        world = self.b.load()
+        self.assertEqual(world["bots"]["2-0-1"], bot)
+        self.assertEqual(create_bot(world, model, "active")["id"], "2-0-2")
+        for invalid in ("1-0", "2-00", "2-0-1", "2-0/..", "4-0"):
+            self.assertIsNone(MODEL.fullmatch(invalid))
 
     def test_rollback_if_swapping_weights_fails(self):
         archive = export_zip(self.a)

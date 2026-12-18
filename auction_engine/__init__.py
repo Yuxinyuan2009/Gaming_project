@@ -144,3 +144,9 @@ class AuctionEnvironment:
         """Private finite-batch path. Terminal rows persist in lineup order until reset."""
         batch, net, done, results = self.batch.step(actions, True, True)
         return self._view(batch), net, done, results
+
+    def fork(self, rooms):
+        """Clone selected active rooms before applying alternative bids."""
+        other = type(self).__new__(type(self))
+        other.batch = self.batch.fork(rooms)
+        return other

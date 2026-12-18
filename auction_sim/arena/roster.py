@@ -32,15 +32,17 @@ def add_member(store, world, key):
     return bot
 
 
-def register(store, world, key, name, source, config, *, locked=False):
-    folder = store.models / key
-    files = {"model.py": source.read_bytes(),
-             "config.json": json.dumps(config, ensure_ascii=False, indent=2).encode()}
+def write_model(folder, files):
     for filename, content in files.items():
         path = folder / filename
         if path.exists() and path.read_bytes() != content:
-            raise ValueError(f"模型目录 {key} 已有其他文件，未覆盖。")
+            raise ValueError(f"模型目录 {folder.name} 已有其他文件，未覆盖。")
         put(path, content)
+
+
+def register(store, world, key, name, source, config, *, locked=False):
+    write_model(store.models / key, {"model.py": source.read_bytes(),
+                                     "config.json": json.dumps(config, ensure_ascii=False, indent=2).encode()})
     world["models"][key] = dict(id=key, owner=int(key[0]), name=name, counter=0, singleton=locked)
     for _ in range(1 if locked else TRAINABLE_COUNT):
         add_member(store, world, key)
@@ -51,11 +53,32 @@ def scaling(path):
     return {k: data[k] for k in ("mean", "scale")}
 
 
+def add_round45(store, world):
+    """Keep the author's original export separate from the five fresh learners."""
+    if "4-2" in world["models"]:
+        return False
+    idle(world)
+    models = TRAINING / "arena_models"
+    register(store, world, "4-2", "Round45 · 第四、第五轮竞价", models / "round45.py",
+             json.loads((models / "round45.json").read_bytes()))
+    world["models"]["4-2"]["hasOriginal"] = True
+    bot = create_bot(world, "4-2", "active", original=True)
+    source = TRAINING / "round5" / "strengthened" / "arena_export"
+    folder = store.model_folder(bot)
+    write_model(folder, {name: (source / name).read_bytes() for name in ("model.py", "config.json")})
+    bot.update(name="Round45 · 原版", initMode="preset",
+               weight=store.save_weights(initialize(folder, bot["seed"])))
+    world["bots"] = dict(sorted(world["bots"].items(),
+                                key=lambda pair: tuple(map(int, pair[0].split("-")))))
+    changed(world, "active")
+    return True
+
+
 def install(store):
     """Atomic registration. Do not reseed after deletion, training or a restart."""
     with store.edit() as (db, world):
         if world.get("teamRoster"):
-            return False
+            return add_round45(store, world)
         idle(world)
         original = {f"0-{i}-0": mode for i, mode in enumerate(BUILTINS, 1)}
         if (world["history"] or world["trainingGames"] or
@@ -93,16 +116,13 @@ def install(store):
         config = scaling(BOTS / "round5.json")
         config.update(learning_rate=.001, threshold=20000)
         register(store, world, "4-1", "第五轮神经网络竞价", models / "round5.py", config)
-        world["bots"] = dict(sorted(world["bots"].items(),
-                                    key=lambda pair: tuple(map(int, pair[0].split("-")))))
         world["teamRoster"] = 1
-        changed(world, "active")
-        return True
+        return add_round45(store, world)
 
 
 if __name__ == "__main__":
     arena = Store()
-    if not arena.load().get("teamRoster"):
+    if "4-2" not in arena.load()["models"]:
         backup = arena.root.parent / ("before-team-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".zip")
         backup.write_bytes(export_zip(arena))
         print("Backup:", backup)

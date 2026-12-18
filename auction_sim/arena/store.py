@@ -30,18 +30,24 @@ def initial_world():
     return world
 
 
-def create_bot(world, model, pool, parent=None):
+def create_bot(world, model, pool, parent=None, *, original=False):
     info = world["models"][model]
+    if original and (not info.get("hasOriginal") or f"{model}-0" in world["bots"]):
+        raise ValueError("该模型没有独立原版，或原版已经存在。")
     if info.get("singleton") and info["counter"]:
         raise ValueError("固定策略只保留一个本体，无法生成副本。")
-    info["counter"] += 1
-    key = f"{model}-{0 if info.get('singleton') else info['counter']}"
+    if not original:
+        info["counter"] += 1
+    fixed = original or bool(info.get("singleton"))
+    key = f"{model}-{0 if fixed else info['counter']}"
     birth = world["generation"] if pool == "active" else None
     bot = dict(id=key, model=model, name=info["name"], builtin=info.get("builtin"), pool=pool,
                seed=randbits(53), weight=None, birth=birth, death=None, survived=None, parent=parent,
-               singleton=bool(info.get("singleton")),
-               frozen=bool(info.get("builtin") or info.get("singleton")), games=0, updates=0, stats=metrics.summary(metrics.empty()),
+               singleton=fixed, frozen=bool(info.get("builtin") or fixed),
+               games=0, updates=0, stats=metrics.summary(metrics.empty()),
                reports={}, robust=[])
+    if original:
+        bot["original"] = True
     world["bots"][key] = bot
     return bot
 
@@ -165,9 +171,13 @@ class Store:
         put(self.weights / name, data)
         return name
 
+    def model_folder(self, bot):
+        folder = self.models / bot["model"]
+        return folder / "original" if bot.get("original") else folder
+
     def specs(self, bots):
         return {key: dict(builtin=bot.get("builtin"), seed=bot["seed"],
-                          folder=None if bot.get("builtin") else self.models / bot["model"],
+                          folder=None if bot.get("builtin") else self.model_folder(bot),
                           weights=self.weights / bot["weight"] if bot["weight"] else None)
                 for key, bot in bots.items()}
 

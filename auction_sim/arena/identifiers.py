@@ -50,6 +50,8 @@ def rename(records, changes):
         for field in ("recent", "means"):
             if field in point:
                 point[field] = mapping(point[field])
+    for frame in records.get("trainingWindow", []):
+        frame["totals"] = mapping(frame["totals"])
     for path in list(records):
         if path.startswith(("stats/", "pending/")):
             groups = records[path]["groups"]

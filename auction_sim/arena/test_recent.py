@@ -1,0 +1,91 @@
+"""Check global rolling statistics against the actual subset of settled games."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, skipUnless
+from unittest.mock import patch
+
+from . import metrics, recent
+from .management import manage_bot, view
+from .store import Store, read
+from .test_runner import NATIVE
+from .transfer import export_zip, restore_zip
+from .worker import record_batch, training_records
+
+
+@skipUnless(NATIVE, "需要 C++ 统计模块")
+class RecentTest(TestCase):
+    def setUp(self):
+        import numpy as np
+        from arena_obs import METRICS, SEAT_METRICS
+
+        self.enterContext(patch.object(recent, "STEP", 4))
+        self.enterContext(patch.object(recent, "WINDOW", 8))
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.store = Store(self.root / "arena")
+        self.ids = list(self.store.load()["bots"])
+        a, b, c, d = self.ids
+        self.players = [(a if i % 3 else "guest", b, c, d if i < 12 else "old")
+                        for i in range(24)]
+        self.net = np.array([[-2_000_000_000 + i if i < 16 else i, i * i, -i, i + 10]
+                             for i in range(24)], dtype=np.int64)
+        self.results = np.zeros((24, len(METRICS) + 4 * len(SEAT_METRICS)), dtype=np.int64)
+        self.results[:, METRICS.index("rounds")] = 5
+        self.results[:, METRICS.index("value")] = 10000
+        self.results[:, METRICS.index("winner")] = 1
+        self.job = dict(config=dict(chartInterval=5), recent={}, pool="active")
+
+    def games(self, first, last):
+        return self.players[first:last], self.net[first:last], self.results[first:last]
+
+    def commit(self, end, keys, flush=False):
+        with self.store.edit() as (db, world):
+            first = world["trainingGames"]
+            stats = {key: read(db, "stats/train/" + key, metrics.empty()) for key in keys}
+            batches = (self.games(i, min(end, i + 7)) for i in range(first, end, 7))
+            records = training_records(self.job, stats, batches, first)
+            record_batch(db, world, self.job, records, {}, end-first, flush)
+
+    def test_window_across_batches_checkpoint_and_deletion(self):
+        self.commit(6, self.ids)
+        self.commit(13, self.ids)
+        other = Store(self.root / "restored")
+        restore_zip(other, export_zip(self.store))
+        self.store = other
+        self.commit(24, self.ids[:3], True)
+        state = view(other, "state", {})
+        self.assertEqual([p["games"] for p in state["chart"]], [5, 10, 15, 20, 24])
+        self.assertEqual(state["windowGames"], 8)
+        wanted, _ = metrics.collect({key: metrics.empty() for key in self.ids}, [self.games(16, 24)])
+        for bot in state["bots"]:
+            key = bot["id"]
+            report = view(other, "bot", {"id": key})
+            self.assertEqual(report["training"], metrics.detail(wanted[key]))
+            n, net = wanted[key]["overall"][:2]
+            self.assertEqual(bot["recent"], dict(n=n, mean=net/n if n else None))
+        self.assertGreater(state["bots"][0]["recent"]["mean"], 0)
+        self.assertLess(state["bots"][0]["stats"]["mean"], 0)
+        with other.edit() as (db, world):
+            self.assertEqual([p["at"] for p in read(db, recent.INDEX)], [16, 20, 24])
+            manage_bot(db, world, dict(id=self.ids[0], action="delete"))
+            self.assertNotIn(self.ids[0], str(read(db, recent.INDEX)))
+            self.assertFalse(db.execute("SELECT 1 FROM records WHERE key LIKE ?",
+                                        ("stats/window/%/" + self.ids[0],)).fetchone())
+
+    def test_backfill_verified_unequal_counts_and_partial_detail(self):
+        self.commit(12, self.ids, True)
+        with self.store.edit() as (db, world):
+            # Legacy checkpoints retain only chart means and cumulative totals.
+            db.execute("DELETE FROM records WHERE key=? OR key LIKE 'stats/window/%'", (recent.INDEX,))
+            for bot in world["bots"].values():
+                bot.pop("totalNet", None)
+            recent.save(db, world)
+        key = self.ids[1]
+        report = view(self.store, "bot", {"id": key})
+        self.assertEqual(report["windowGames"], 7)
+        self.assertEqual(report["bot"]["recent"], dict(n=7, mean=sum(i*i for i in range(5, 12))/7))
+        self.assertEqual(report["detailGames"], 0)
+        self.commit(14, self.ids[:3], True)
+        report = view(self.store, "bot", {"id": key})
+        self.assertEqual(report["detailGames"], 2)
+        self.assertEqual(report["training"]["overall"]["mean"], (12**2 + 13**2)/2)

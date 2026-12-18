@@ -113,6 +113,12 @@ def loss(self, steps, returns):
 
 `fraction` 为本批次参赛局数占该 Bot 整个更新区间参赛局数的比例。手动累积时可使用 `(mean_loss * fraction).backward()`。每次更新前平台清空梯度，在所有并行批次完成后统一提交权重。
 
+### 候选出价回放
+
+[Round45](../../bot_training/arena_models/round45.py) 使用 `accumulate_branches(self, steps)`。定义此方法后，在训练模式下的第四、第五轮报价时，可随 `action` 返回 `branch_bids` 和 `sample`。前者是每个活跃席位的合法候选报价，类型为 `torch.int64`，形状为 `[B, 候选数]`。后者由模型自定。回放接口优先于其他损失接口。
+
+引擎分别改变一个席位的本轮报价，保留其他席位本轮决定，在独立的房间副本中继续决策至结算。相同报价只回放一次。主对局全部结束后，模型收到按轮次排列的 `(sample, net, rivals)` 列表。后两个值是 NumPy 整数数组，分别表示各候选的终局净收益和其余三席本轮报价。回放只提供训练标签，评估和真人房间不执行。对手若使用随机策略，回放使用独立随机流。
+
 ## 权重和续训
 
 训练检查点保存 `model.state_dict()`、`optimizer.state_dict()`。需要迁移的自定义训练状态应注册为模型缓冲区或放入优化器状态，仅使用张量与可由 `torch.load(weights_only=True)` 恢复的基本类型。续训会恢复优化器。复制会重置优化器，扰动复制会给每个可学习参数加上零均值、指定标准差的独立高斯噪声。

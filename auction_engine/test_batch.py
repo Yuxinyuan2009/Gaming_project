@@ -14,6 +14,34 @@ from warehouse import WarehouseFactory
 
 
 class BatchTest(unittest.TestCase):
+    def test_bid_fork_keeps_rng_and_parent_independent(self):
+        env = AuctionEnvironment(1)
+        env.reset_sparse(137)
+        for phase in range(7):
+            env.step_arena(np.full((1, 4), 500000 if phase % 2 else 0, np.int64))
+        for rooms in ([], [-1], [1]):
+            with self.assertRaises(ValueError):
+                env.fork(rooms)
+        branch = env.fork([0, 0])
+        bids = np.full((1, 4), 500000, np.int64)
+        _, _, done, _ = branch.step_arena(np.array([[900000, 500000, 500000, 500000], *bids], np.int64))
+        self.assertEqual(done.tolist(), [True, False])
+        with self.assertRaises(ValueError):
+            branch.fork([0])
+        env.step_arena(bids)
+        for action in (0, 500000, 500000):
+            obs, net, finished, result = env.step_arena(np.full((1, 4), action, np.int64))
+            actions = np.zeros((2, 4), np.int64)
+            actions[1] = action
+            other, rewards, ended, metrics = branch.step_arena(actions)
+            for key in obs:
+                if key != "owners":
+                    np.testing.assert_array_equal(obs[key], other[key] if key == "items" else other[key][1:])
+            np.testing.assert_array_equal(net, rewards[1:])
+            np.testing.assert_array_equal(result, metrics[1:])
+            np.testing.assert_array_equal(finished, ended[1:])
+        self.assertTrue(finished.all())
+
     def test_sparse_games_and_public_cards(self):
         factory = WarehouseFactory()
         env = AuctionEnvironment(1, factory)

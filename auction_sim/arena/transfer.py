@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 BRANCH = "arena-checkpoint"
 FILE = "arena.zip"
 TIP = "checkpoint_tip"
-MODEL = re.compile(r"[0-4]-[1-9][0-9]*")
+MODEL = re.compile(r"(?:[0-4]-[1-9][0-9]*|2-0)")
 WEIGHT = re.compile(r"[a-f0-9]{64}\.pt")
 
 
@@ -39,6 +39,10 @@ def _files(records):
     for key, model in world["models"].items():
         if not MODEL.fullmatch(key) or model["id"] != key or int(key[0]) != model["owner"]:
             raise ValueError("检查点的模型编号错误。")
+        if model.get("hasOriginal"):
+            if model.get("builtin") or model.get("singleton"):
+                raise ValueError("固定策略不能挂载额外原版。")
+            expected.update({f"models/{key}/original/model.py", f"models/{key}/original/config.json"})
         if model.get("builtin"):
             allowed = {0: BUILTINS, 1: LEGACY_SEARCH}.get(model["owner"], ())
             if model["builtin"] not in allowed:
@@ -50,11 +54,13 @@ def _files(records):
     for roster in [world["bots"], *(h["roster"] for h in world["history"])]:
         for key, bot in roster.items():
             model = world["models"][bot["model"]]
-            suffix = "-0" if model.get("singleton") else r"-[1-9][0-9]*"
+            if bot.get("original") and not model.get("hasOriginal"):
+                raise ValueError("检查点缺少原版模型。")
+            fixed = bool(model.get("singleton") or bot.get("original"))
+            suffix = "-0" if fixed else r"-[1-9][0-9]*"
             if not re.fullmatch(re.escape(model["id"]) + suffix, key) or bot.get("id", key) != key:
                 raise ValueError("检查点的 Bot 编号错误。")
-            if roster is world["bots"] and (bool(bot.get("singleton")) != bool(model.get("singleton"))
-                                            or model.get("singleton") and not bot["frozen"]):
+            if roster is world["bots"] and (bool(bot.get("singleton")) != fixed or fixed and not bot["frozen"]):
                 raise ValueError("检查点的固定策略状态错误。")
             if bot["builtin"] != model.get("builtin") or (not bot["builtin"] and not bot["weight"]):
                 raise ValueError("模型和 Bot 信息不匹配。")

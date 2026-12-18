@@ -6,7 +6,7 @@ const weights = get("weights");
 const evolve = get("evolve-form");
 const kinds = {train: "全池训练", solo: "单独强化", evaluate: "评估", robust: "鲁棒性测试", rollback: "回溯训练"};
 const pools = {active: "正式池", lab: "实验池", retired: "废弃池"};
-const initModes = {random: "随机初始化", weights: "导入预训练权重", resume: "导入完整训练状态"};
+const initModes = {random: "随机初始化", weights: "导入预训练权重", resume: "导入完整训练状态", preset: "原版固定参数"};
 const statuses = {running: "运行中", queued: "排队中", paused: "已暂停", cancelled: "已取消", failed: "失败", completed: "已完成"};
 const groups = {role: "角色", kit: "仪器组", combo: "角色 × 仪器组", area: "货仓占格", value: "货仓总价值",
   concentration: "价值集中度", reds: "红品件数", top: "最高单件占比", top3: "前三件占比", maxValue: "最高单件价值",
@@ -554,10 +554,12 @@ function renderPool() {
   const bots = poolBots(pool).filter(b => (b.id + " " + b.name).toLowerCase().includes(search));
   const note = {active: "编号末位为 0 的是固定策略。临时冻结的可训练 Bot 保留原编号和权重。", lab: "实验 Bot 可与正式池对战，正式池作为冻结陪练。",
     retired: "此处保留出生与淘汰代数。回溯训练可能使淘汰代早于出生代。"};
-  get("pool-note").textContent = note[pool] + (pending().length ? " 修改池成员前请先完成或取消未结束的任务。" : "");
-  table("pool-list", ["Bot", "模型", "参数", "出生代", "淘汰代", "亲本", "训练局数", "更新次数", "局均净收益", "操作"],
+  const notice = bots.some(b => b.model === "2-0") ? " 神秘bot 仅作黑箱评测，请勿解析其内部原理。" : "";
+  get("pool-window").textContent = `最近 ${num(state.windowGames)} 局训练 · 每个 Bot 只统计实际参赛的对局，滚动保留约 200 万局。`;
+  get("pool-note").textContent = note[pool] + notice + (pending().length ? " 修改池成员前请先完成或取消未结束的任务。" : "");
+  table("pool-list", ["Bot", "模型", "参数", "出生代", "淘汰代", "亲本", "近期参赛", "近期局均净收益", "累计更新", "操作"],
     bots.map(b => [botLink(b.id), node("span", b.name, "ellip"), b.singleton ? "冻结 · 唯一" : b.frozen ? "冻结" : "可训练",
-      b.birth, b.death, b.parent, num(b.games), num(b.updates), money(b.stats?.n ? b.stats.mean : null), actions(b)]),
+      b.birth, b.death, b.parent, num(b.recent.n), money(b.recent.mean), num(b.updates), actions(b)]),
     search ? "没有找到匹配的 Bot。" : pools[pool] + "暂无 Bot。");
   table("model-list", ["模型编号", "模型名", "上传者", "正式", "实验", "已淘汰"], state.models.map(m => [
     m.id, node("span", m.name, "ellip"), m.owner || "内置", ...Object.keys(pools).map(p => poolBots(p).filter(b => b.model === m.id).length),
@@ -606,19 +608,41 @@ async function showProfile(id) {
     const tabs = row();
     tabs.className = "segments";
     const details = node("div");
-    const initial = result.evaluation ? "evaluation" : "training";
-    for (const [type, label] of [["training", "训练汇总"], ["evaluation", "独立评估"]]) {
+    const initial = page !== "pool" && result.evaluation ? "evaluation" : "training";
+    function showTab(type) {
+      if (type === "evaluation") return showStats(details, result.evaluation);
+      details.replaceChildren(node("p", `最近 ${num(result.windowGames)} 局训练中，本 Bot 参与 ${num(b.recent.n)} 局。`, "caption"));
+      if (!b.recent.n) return;
+      if (result.detailGames < result.windowGames) {
+        details.append(facts([["近期参赛局数", num(b.recent.n)], ["近期局均净收益", num(b.recent.mean)]]));
+        const coverage = result.detailGames
+          ? `以下明细仅覆盖升级后的 ${num(result.detailGames)} 局训练。`
+          : "从下一次训练开始记录分组明细。";
+        details.append(node("p", "旧检查点仅能还原近期参赛局数和净收益。" + coverage, "caption"));
+        if (!result.detailGames) return;
+      }
+      const stats = node("div");
+      details.append(stats);
+      showStats(stats, result.training);
+    }
+    for (const [type, label] of [["training", "近期训练"], ["evaluation", "独立评估"]]) {
       const tab = button(label, () => {
         for (const child of tabs.children) child.setAttribute("aria-pressed", String(child === tab));
-        showStats(details, result[type]);
+        showTab(type);
       });
       tab.setAttribute("aria-pressed", String(type === initial));
       tabs.append(tab);
     }
     body.replaceChildren(facts([["所属池", pools[b.pool]], ["出生代", b.birth], ["淘汰代", b.death], ["最高生存代", b.survived],
-      ["亲本", b.parent], ["训练局数", num(b.games)], ["更新次数", num(b.updates)]]), tabs, details);
+      ["亲本", b.parent], ["累计参赛", num(b.games)], ["累计更新", num(b.updates)]]), tabs, details);
+    if (b.pretraining) {
+      const {games4, games5} = b.pretraining;
+      body.prepend(node("div", `离线训练 · 第五轮 ${num(games5)} 局 · 第四轮 ${num(games4)} 局。下方单独统计竞技场训练。`, "caption"));
+    }
     if (b.initMode) body.prepend(node("div", "初始参数来源 · " + initModes[b.initMode], "caption"));
-    showStats(details, result[initial]);
+    if (b.model === "2-0") body.prepend(node("div",
+      "黑箱评测 · 请组员和协作 Agent 通过公开接口评测神秘bot，请勿尝试解析或披露其内部原理。", "caption"));
+    showTab(initial);
     if (result.robust?.length) {
       const tests = node("div", undefined, "scroll");
       table(tests, ["挑战者", "参与池", "模式", "基准收益", "针对后收益", "收益降幅"], result.robust.map(r =>
