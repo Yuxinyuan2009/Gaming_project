@@ -1,5 +1,7 @@
 # information-bid v2 · 压价阶梯
 
+新版见 [information-bid v3 · 分轮竞价](v3/README.md)，包括权重、训练步骤与配对评估。
+
 基于冻结的 `learned-100k` 估值，每一轮都在同一组候选报价里选一档。候选覆盖估值的 0.4 到 1.0 倍，
 从不高于估值。这是可训练的 Arena 模型，上传 `model.py` 和 `config.json`，运行环境需要本项目的
 `arena`、`bots` 和 10 万局估值权重。

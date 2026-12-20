@@ -8,6 +8,8 @@
 
 ## 训练竞技场
 
+在「上传模型」中选择「导入预训练权重」，可直接导入 [information-bid v3 单 Bot ZIP](bot_training/information_bid/v3/information-bid-v3.zip)。[模型说明](bot_training/information_bid/v3/README.md)包含训练命令、配对测试与竞技场排名。
+
 **小组共用一个模型池时，只需一台电脑启动服务。** 其他组员用浏览器打开主机发来的地址，进入「训练竞技场」，输入主机终端显示的管理口令。各自在本机启动服务会得到各自的模型池。`git pull` 只更新项目代码，换机续训请按[检查点交接步骤](auction_sim/arena/TRANSFER.md)操作。
 
 ### 主机启动
