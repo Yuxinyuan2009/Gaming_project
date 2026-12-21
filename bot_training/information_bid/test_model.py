@@ -106,7 +106,7 @@ class InformationBidTest(unittest.TestCase):
     def test_arena_training_and_evaluation(self):
         with TemporaryDirectory() as temp:
             store = Store(Path(temp))
-            files = {name: (HERE / name).read_text() for name in ("model.py", "config.json")}
+            files = {name: (HERE / name).read_text(encoding="utf-8") for name in ("model.py", "config.json")}
             upload(store, dict(owner=1, name="information", pool="lab", count=1, files=files))
             with store.edit() as (_, world):
                 job = enqueue(world, dict(kind="train", pool="lab", mode="random",

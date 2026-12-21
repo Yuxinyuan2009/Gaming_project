@@ -13,7 +13,7 @@ namespace {
 constexpr int features = 74;
 constexpr int extra_columns = sizeof(Extra) / sizeof(std::int64_t);
 constexpr int result_columns = sizeof(Result) / sizeof(std::int64_t);
-static_assert(extra_columns == 75 && result_columns == 26);
+static_assert(extra_columns == 75 && result_columns == 30);
 
 using IntArray = py::array_t<std::int64_t>;
 using Actions = py::array_t<std::int64_t, py::array::c_style>;

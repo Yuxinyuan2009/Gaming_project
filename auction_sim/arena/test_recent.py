@@ -10,7 +10,7 @@ from .management import manage_bot, view
 from .store import Store, read
 from .test_runner import NATIVE
 from .transfer import export_zip, restore_zip
-from .worker import record_batch, training_records
+from .worker import commit_evaluation, record_batch, training_records
 
 
 @skipUnless(NATIVE, "需要 C++ 统计模块")
@@ -89,3 +89,48 @@ class RecentTest(TestCase):
         report = view(self.store, "bot", {"id": key})
         self.assertEqual(report["detailGames"], 2)
         self.assertEqual(report["training"]["overall"]["mean"], (12**2 + 13**2)/2)
+
+    def test_usage_window_and_old_data(self):
+        key = self.ids[1]
+        self.commit(8, self.ids)
+        get = lambda: view(self.store, "usage", {"id": key})
+        self.assertEqual((get()["n"], get()["covered"]), (8, 0))
+        # Turn one always uses a tool, so the skip counter never increases.
+        self.results[8:, -3] = 0x12
+        self.results[12:16, -3] = 0x3
+        self.results[16:, -3] = 0x1312
+        self.commit(12, self.ids)
+        self.assertEqual((get()["n"], get()["covered"]), (8, 4))
+        self.commit(20, self.ids)
+        usage = get()
+        self.assertEqual((usage["n"], usage["covered"]), (8, 8))
+        rounds = usage["kits"][0]["rounds"]
+        self.assertEqual([r["n"] for r in rounds], [8, 4, 4, 4, 0])
+        self.assertEqual(rounds[0]["rates"][:3], [0, .5, .5])
+        self.assertEqual(rounds[2]["counts"][2], 4)
+        self.assertIsNone(rounds[4]["rates"][0])
+
+    def test_eval_usage_history_cleanup_and_restore(self):
+        key = self.ids[1]
+        for job_id, trace in (("a", 0x12), ("b", 0x1)):
+            self.results[:, -3] = trace
+            self.results[1::2, 19] = 1
+            cfg = dict(id=job_id, roster=[key], pool="active", done=4, total=4,
+                       status="completed", kind="evaluate", config={})
+            stats, _ = metrics.collect({key: metrics.empty()}, [self.games(0, 4)])
+            with self.store.edit() as (db, world):
+                world["jobs"].append(cfg)
+                commit_evaluation(db, world, cfg, stats)
+        other = Store(self.root / "copy")
+        restore_zip(other, export_zip(self.store))
+        first = view(other, "usage", dict(id=key, job="a"))
+        last = view(other, "usage", dict(id=key, job="b"))
+        self.assertEqual([g["games"] for g in first["kits"][:2]], [2, 2])
+        self.assertEqual(first["kits"][0]["rounds"][0]["rates"][1], 1)
+        self.assertEqual(last["kits"][0]["rounds"][0]["rates"][1], 0)
+        with self.assertRaises(ValueError):
+            view(other, "usage", dict(id=self.ids[2], job="a"))
+        with other.edit() as (db, world):
+            manage_bot(db, world, dict(id=key, action="delete"))
+            self.assertIsNone(read(db, "usage/a/" + key))
+            self.assertIsNone(read(db, "usage/b/" + key))

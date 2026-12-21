@@ -14,6 +14,7 @@ MAX_META = 2 * 1024**2
 MAX_WEIGHTS = 512 * 1024**2
 MAX_PACKAGE = MAX_WEIGHTS + MAX_META + 4096
 SOURCES = ("model.py", "config.json")
+AUTHOR_TAG = b"auction-arena-author="
 
 
 def export_bot(store, key):
@@ -31,6 +32,9 @@ def export_bot(store, key):
             raise ValueError("权重文件校验失败。")
         output = BytesIO()
         with ZipFile(output, "w") as archive:
+            owner = int(bot["model"].split("-")[0])
+            if owner:
+                archive.comment = AUTHOR_TAG + str(owner).encode("ascii")
             for name in SOURCES:
                 source = (folder / name).read_bytes()
                 if name == "config.json" and bot.get("singleton"):
@@ -65,7 +69,9 @@ def _unpack(bundle, dest):
             files = {name: archive.read(name).decode("utf-8-sig") for name in SOURCES}
             with archive.open("weights.pt") as weights:
                 _copy(weights, dest, size)
-            return files
+            tag = archive.comment
+            author = int(tag[-1:]) if tag in {AUTHOR_TAG + str(i).encode("ascii") for i in range(1, 5)} else None
+            return files, author
     except (BadZipFile, RuntimeError, EOFError) as error:
         raise ValueError("无法读取单 Bot ZIP 文件。") from error
 
@@ -93,7 +99,9 @@ def read_upload(stream, length):
             if data.get("files"):
                 raise ValueError("单 Bot ZIP 中已有模型和配置，请勿重复选择。")
             with SpooledTemporaryFile(max_size=8 * 1024**2) as weights:
-                data["files"] = _unpack(source, weights)
+                data["files"], author = _unpack(source, weights)
+                if author is not None:
+                    data["owner"] = author
                 yield data, weights
         else:
             yield data, source

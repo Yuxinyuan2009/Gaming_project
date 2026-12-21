@@ -160,21 +160,32 @@ def _difference(current, base):
 
     groups = {name: delta(table, base["groups"].get(name, {}))
               for name, table in current["groups"].items()}
-    return dict(overall=list(map(sub, current["overall"], base["overall"])),
+    # Slot zero is a skip count, not a sample count. It can stay unchanged
+    # while every action in a window uses an instrument.
+    tools = {}
+    for kit, counts in current.get("tools", {}).items():
+        prior = base.get("tools", {}).get(kit)
+        tools[kit] = list(map(sub, counts, prior)) if prior else counts
+    return dict(overall=list(map(sub, current["overall"], base["overall"])), tools=tools,
                 bid=current.get("bid", 0) - base.get("bid", 0),
                 tail=delta(current["tail"], base["tail"]),
                 groups={name: rows for name, rows in groups.items() if rows})
 
 
-def detail(db, bot, start, detailed_at):
+def window_stats(db, bot, start, detailed_at):
     key = bot["id"]
     current = read(db, "stats/train/" + key, metrics.empty())
     # A Bot born inside the window already has complete grouped data.
     if not start["totals"].get(key, [0])[0]:
-        return metrics.detail(current), start["at"]
+        return current, start["at"]
     base = read(db, f"stats/window/{detailed_at}/{key}")
     if base is None:
         # A legacy archive viewed before its first post-upgrade write has
         # no detailed baseline yet. Never substitute lifetime performance.
-        return metrics.detail(metrics.empty()), detailed_at
-    return metrics.detail(_difference(current, base)), detailed_at
+        return metrics.empty(), detailed_at
+    return _difference(current, base), detailed_at
+
+
+def detail(db, bot, start, detailed_at):
+    raw, covered = window_stats(db, bot, start, detailed_at)
+    return metrics.detail(raw), covered

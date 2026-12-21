@@ -3,6 +3,31 @@
 import re
 
 VERSION = 2
+AUTHORS = {0: "内置", 1: "yuxinyuan", 2: "L_Hospital_", 3: "组员 3", 4: "complexor"}
+
+
+def reassign(records, changes):
+    """Change model prefixes with their Bot IDs. Caller moves matching model folders."""
+    world = records["world"]
+    models = world["models"]
+    if (not changes.keys() <= models.keys() or set(changes.values()) & models.keys()
+            or len(set(changes.values())) != len(changes)):
+        raise ValueError("原模型不存在或新编号已占用。")
+    for source, dest in changes.items():
+        if (not re.fullmatch(r"[1-4]-[1-9][0-9]*", dest) or models[source].get("builtin")
+                or not re.fullmatch(r"[1-4]-[1-9][0-9]*", source)):
+            raise ValueError("只能为非保留的自定义模型更正作者。")
+    for source, dest in changes.items():
+        model = models.pop(source)
+        model.update(id=dest, owner=int(dest[0]))
+        models[dest] = model
+    ids = {}
+    for roster in [world["bots"], *(item["roster"] for item in world["history"])]:
+        for key, bot in roster.items():
+            if bot["model"] in changes:
+                bot["model"] = changes[bot["model"]]
+                ids[key] = bot["model"] + "-" + key.rsplit("-", 1)[1]
+    rename(records, ids)
 
 
 def rename(records, changes):
@@ -53,8 +78,8 @@ def rename(records, changes):
     for frame in records.get("trainingWindow", []):
         frame["totals"] = mapping(frame["totals"])
     for path in list(records):
-        if path.startswith(("stats/", "pending/")):
-            groups = records[path]["groups"]
+        if path.startswith(("stats/", "pending/", "usage/")):
+            groups = records[path].get("groups", {})
             if "opponent" in groups:
                 groups["opponent"] = mapping(groups["opponent"])
             prefix, old = path.rsplit("/", 1)

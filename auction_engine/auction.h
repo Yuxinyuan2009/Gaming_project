@@ -211,6 +211,8 @@ struct Seat {
     Evidence evidence{};
     Evidence seen_markers{};
     std::array<int, 5> tool_history{};
+    // Settlement only. One nibble per round: absent, skipped, or slot + 2.
+    std::int64_t tool_choices = 0;
     std::array<int, 3> fortune{};
 };
 
@@ -227,7 +229,7 @@ struct Extra {
 
 struct Result {
     std::int64_t area, count, value, winner, price, rounds, red, max_item, top3, sum_squares;
-    std::int64_t fees[seats], roles[seats], kits[seats], bids[seats];
+    std::int64_t fees[seats], roles[seats], kits[seats], bids[seats], tool_choices[seats];
 };
 
 enum ClueSource { public_event, role_event, observer_event, tool_event };
@@ -535,6 +537,8 @@ public:
     bool step(const std::int64_t *actions, std::int64_t *reward, Result *result = nullptr) {
         if (instruments) {
             for (int i = 0; i < seats; ++i) {
+                if (players[i].active)
+                    players[i].tool_choices |= (actions[i] + 1) << (4 * (round - 1));
                 if (actions[i]) use_tool(i, actions[i] - 1);
             }
             instruments = false;
@@ -578,6 +582,7 @@ public:
                 result->fees[i] = players[i].fees;
                 result->roles[i] = players[i].role;
                 result->kits[i] = players[i].kit;
+                result->tool_choices[i] = players[i].tool_choices;
                 // Only players tied for first take part in the tiebreaker.
                 // An inactive seat's placeholder zero is not a voluntary pass.
                 result->bids[i] = round == 6 && !players[i].active ? history[4][i] : actions[i];

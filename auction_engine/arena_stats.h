@@ -56,6 +56,8 @@ struct ArenaStats {
     using Matrix = py::array_t<I, py::array::c_style>;
     using Pair = std::array<I, 2>;
     using Buckets = std::unordered_map<int, ArenaRow>;
+    static constexpr int choices = 1 + max_tools;
+    using KitCounts = std::array<I, 5 * choices>;
     enum Group { role, kit, combo, area, value_band, concentration, reds, top, top3,
                  max_value, rounds, opponent, group_count };
     struct Stats {
@@ -63,6 +65,7 @@ struct ArenaStats {
         I bids = 0;
         std::array<Buckets, group_count> groups;
         std::unordered_map<int, Pair> tail;
+        std::array<KitCounts, kit_count> tools{};
     };
 
     std::vector<Stats> tracked;
@@ -112,6 +115,18 @@ struct ArenaStats {
             const I amount = net[i];
             s.overall.record(amount, r, i);
             if (!detailed) continue;
+            auto trace = r.tool_choices[i];
+            if (trace) {
+                if (r.kits[i] < 0 || r.kits[i] >= kit_count)
+                    throw std::invalid_argument("invalid instrument kit");
+                auto &counts = s.tools[r.kits[i]];
+                for (int turn = 0; turn < 5 && trace; ++turn, trace >>= 4) {
+                    const int code = trace & 15;
+                    if (code < 1 || code > choices)
+                        throw std::invalid_argument("invalid instrument decision");
+                    ++counts[turn * choices + code - 1];
+                }
+            }
             s.bids += r.bids[i];
             const int sign = amount < 0 ? -1 : 1;
             const auto magnitude = sign * static_cast<std::uint64_t>(amount);
@@ -158,7 +173,15 @@ struct ArenaStats {
                 for (const auto &[id, row] : table) values[py::int_(id)] = row.pack();
                 groups.append(values);
             }
-            rows.append(py::make_tuple(s.overall.pack(), s.bids, s.tail, groups));
+            py::dict tools;
+            if (detailed) {
+                for (int kit = 0; kit < kit_count; ++kit) {
+                    const auto &counts = s.tools[kit];
+                    if (std::any_of(counts.begin(), counts.begin() + choices, [](I n) { return n != 0; }))
+                        tools[py::int_(kit)] = py::cast(counts);
+                }
+            }
+            rows.append(py::make_tuple(s.overall.pack(), s.bids, s.tail, groups, tools));
         }
         return py::make_tuple(names, rows, snapshots);
     }

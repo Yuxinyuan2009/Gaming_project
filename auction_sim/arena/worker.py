@@ -79,6 +79,9 @@ def commit_evaluation(db, world, job, stats):
     for key in job["roster"]:
         raw = read(db, prefix + key)
         bot = world["bots"][key]
+        # Keep only kit counters for past evaluations, not whole rounds or full reports.
+        write(db, f"usage/{job['id']}/{key}",
+              dict(n=raw["overall"][0], tools=raw.get("tools", {})) if raw else dict(n=0, tools={}))
         if raw:
             result = metrics.evaluation(raw)
             result.update(version=version(world, pool), job=job["id"])

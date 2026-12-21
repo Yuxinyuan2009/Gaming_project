@@ -6,6 +6,7 @@ from time import time
 from uuid import uuid4
 
 from . import metrics, recent
+from .identifiers import AUTHORS
 from .schedule import CHART_KINDS, chart_interval, configure, members, number
 from .store import BUSY, changed, create_bot, forget, read, report_for, write
 
@@ -85,6 +86,7 @@ def upload(store, data, checkpoint=None):
 def erase(db, world, key):
     # Keep the high-water mark on the model to prevent accidental ID reuse.
     del world["bots"][key]
+    db.execute("DELETE FROM records WHERE key LIKE ?", ("usage/%/" + key,))
     for bot in world["bots"].values():
         if bot["parent"] == key:
             bot["parent"] = None
@@ -256,16 +258,30 @@ def view(store, route, args):
                     for job in world["jobs"]]
             history = [{k: item[k] for k in ("generation", "retired", "born", "mode")}
                        for item in world["history"]]
-            return dict(generation=world["generation"], poolVersion=world["poolVersion"],
+            return dict(generation=world["generation"], poolVersion=world["poolVersion"], authors=AUTHORS,
                         models=list(world["models"].values()), weights=world["weights"], jobs=jobs,
                         history=history, chart=read(db, "chart", []), trainingGames=world["trainingGames"],
                         windowGames=world["trainingGames"] - start["at"],
                         bots=[bot_view(world, bot, start) for bot in world["bots"].values()])
-        if route == "bot":
+        if route in ("bot", "usage"):
             key = args.get("id")
             bot = world["bots"].get(key)
             if not bot:
                 raise ValueError("该 Bot 不存在。")
+            if route == "usage":
+                job_id = args.get("job")
+                if job_id:
+                    job = next((j for j in world["jobs"] if j["id"] == job_id and j["kind"] == "evaluate"
+                                and j["status"] == "completed" and key in j["roster"]), None)
+                    if not job:
+                        raise ValueError("所选评估未完成或未包含该 Bot。")
+                    data = read(db, f"usage/{job_id}/{key}")
+                    return dict(job=job_id, games=job["done"], n=data["n"] if data else None,
+                                **metrics.instrument_usage(data or {}))
+                start, at = recent.window(db, world)
+                raw, _ = recent.window_stats(db, bot, start, at)
+                return dict(job=None, games=world["trainingGames"] - start["at"],
+                            n=recent.summary(bot, start)["n"], **metrics.instrument_usage(raw))
             pool = args.get("pool") or ("lab" if bot["pool"] == "lab" else "active")
             evaluation = read(db, f"stats/{pool}/{key}")
             start, detailed_at = recent.window(db, world)

@@ -89,7 +89,7 @@
             <button data-pool="lab" aria-pressed="false">实验池</button>
             <button data-pool="retired" aria-pressed="false">废弃池</button>
           </div>
-          <input id="find-bot" aria-label="按编号或模型名搜索" type="search" placeholder="搜索编号或模型名">
+          <input id="find-bot" aria-label="按编号、模型名或原作者搜索" type="search" placeholder="搜索编号、模型名或原作者">
         </div>
         <p id="pool-window"></p>
         <p class="caption" id="pool-note"></p>
@@ -220,7 +220,7 @@
     <div class="dialog-head"><h2 id="upload-title">上传模型</h2><button data-close>关闭</button></div>
     <form id="upload-form">
       <div class="fields">
-        <label>上传者编号<select name="owner"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>模型原作者<select name="owner" required></select></label>
         <label>模型名称<input name="name" maxlength="64" required placeholder="输入架构名或版本"></label>
         <label>初始化 Bot 数<input type="number" name="count" value="1" min="1" max="1000" required></label>
         <label>加入<select name="pool"><option value="lab">实验池</option><option value="active">正式池</option></select></label>

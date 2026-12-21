@@ -27,7 +27,7 @@ EXTRA = {
 }
 METRICS = ("area", "count", "value", "winner", "price", "rounds", "red",
            "max_item", "top3", "sum_squares")
-SEAT_METRICS = ("fees", "roles", "kits", "bids")
+SEAT_METRICS = ("fees", "roles", "kits", "bids", "tool_choices")
 
 
 @lru_cache(maxsize=1)

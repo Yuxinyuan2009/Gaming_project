@@ -99,7 +99,7 @@ class UploadTest(TestCase):
         source = PROBE.replace("class Model(torch.nn.Module):", "class Model(torch.nn.Module):\n    arena_trainable = False")
         upload(self.store, dict(self.data, count=5, files={**self.data["files"], "model.py": source}))
         blob = export_bot(self.store, "3-1-0")
-        meta = dict(self.data, files={}, count=3, mode="weights", checkpointName="fixed.zip")
+        meta = dict(self.data, owner=1, files={}, count=3, mode="weights", checkpointName="fixed.zip")
         raw = json.dumps(meta).encode() + b"\n" + blob
         with read_upload(BytesIO(raw), len(raw)) as (data, checkpoint):
             upload(self.store, data, checkpoint)

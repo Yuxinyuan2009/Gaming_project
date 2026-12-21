@@ -27,6 +27,26 @@ def detail(raw):
     return {"overall": summary(raw), "groups": groups}
 
 
+def instrument_usage(raw):
+    """Convert per-kit counters to conditional probabilities only on request."""
+    from arena_obs import KITS
+    from effects import PACKS
+
+    kits = []
+    width = 9  # Skip followed by up to eight kit slots (ArenaStats::choices).
+    for key in KITS:
+        name, pack = PACKS[key]
+        flat = raw.get("tools", {}).get(key, [0] * (5 * width))
+        rounds = []
+        for offset in range(0, 5 * width, width):
+            counts = flat[offset:offset + len(pack) + 1]
+            n = sum(counts)
+            rounds.append(dict(n=n, counts=counts, rates=[c / n if n else None for c in counts]))
+        kits.append(dict(id=key, name=name, choices=["未使用", *(tool[0] for tool in pack)],
+                         games=rounds[0]["n"], rounds=rounds))
+    return dict(kits=kits, covered=sum(kit["games"] for kit in kits))
+
+
 def spread(opponents):
     return _engine().opponent_spread(list(opponents.values()))
 
@@ -71,6 +91,7 @@ def _merge(table, key, delta):
 
 def collect(stats, batches, interval=0, progress=0):
     """Aggregate a whole optimizer batch, including partial chart intervals."""
+    from arena_obs import KITS
     accumulator = _engine().ArenaStats(list(stats), interval, progress, True)
     for players, net, results in batches:
         accumulator.add(players, net, results)
@@ -83,11 +104,13 @@ def collect(stats, batches, interval=0, progress=0):
             snapshots.append((offset, {key: [n + dn, total + dt]
                                         for (key, (n, total)), (dn, dt) in zip(start.items(), deltas)}))
     labels = (*_labels(), ("opponent", names))
-    for raw, (overall, bids, tail, groups) in zip(stats.values(), rows):
+    for raw, (overall, bids, tail, groups, tools) in zip(stats.values(), rows):
         if not overall[0]:
             continue
         _merge(raw, "overall", overall)
         raw["bid"] = raw.get("bid", 0) + bids
+        for kit, counts in tools.items():
+            _merge(raw.setdefault("tools", {}), KITS[kit], counts)
         for bucket, delta in tail.items():
             _merge(raw["tail"], str(bucket), delta)
         for (field, keys), values in zip(labels, groups, strict=True):

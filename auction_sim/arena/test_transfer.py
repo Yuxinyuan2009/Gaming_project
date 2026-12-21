@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from .identifiers import rename
+from .identifiers import rename, reassign
 from .store import Store, create_bot, migrate, read, write
 from .transfer import MODEL, export_zip, restore_zip
 
@@ -80,6 +80,18 @@ class TransferTest(unittest.TestCase):
         self.assertTrue((self.b.models / "1-1" / "model.py").exists())
         with self.b.connect(False) as db:
             self.assertEqual(read(db, "chart"), [{"games": 5}])
+
+    def test_reassign_author_keeps_history_and_instrument_counts(self):
+        with self.a.edit() as (db, world):
+            world["history"] = [dict(roster=deepcopy(world["bots"]), born=["1-1-1"],
+                                     retired=[], ranking=["1-1-1"])]
+            write(db, "usage/job/1-1-1", {"n": 7})
+            migrate(db, world, lambda records: reassign(records, {"1-1": "4-2"}))
+            self.assertEqual(world["models"]["4-2"]["owner"], 4)
+            self.assertEqual(world["history"][0]["roster"]["4-2-1"]["model"], "4-2")
+            self.assertEqual(world["bots"]["4-2-1"]["id"], "4-2-1")
+            self.assertEqual(read(db, "usage/job/4-2-1"), {"n": 7})
+            self.assertIsNone(read(db, "usage/job/1-1-1"))
 
     def test_reserved_series(self):
         with self.a.edit() as (_, world):

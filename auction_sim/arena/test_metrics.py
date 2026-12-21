@@ -39,6 +39,13 @@ def record(stats, game):
         raw = stats[bot_id]
         groups = raw["groups"]
         role, kit = ROLES[game["roles"][i]][0], PACKS[game["kits"][i]][0]
+        trace = game["tool_choices"][i]
+        if trace:
+            counts = raw.setdefault("tools", {}).setdefault(game["kits"][i], [0] * 45)
+            for turn in range(5):
+                code = (trace >> (turn * 4)) & 15
+                if code:
+                    counts[turn * 9 + code - 1] += 1
         keys = [("role", role), ("kit", kit), ("combo", f"{role} · {kit}"), *common]
         keys.extend(("opponent", other) for other in game["players"] if other != bot_id)
         net, cost = int(game["net"][i]), int(game["fees"][i])
@@ -123,9 +130,9 @@ class MetricsTest(TestCase):
         for i, row in enumerate(data):
             row[:10] = [80, 5, 1_000_000, -1 if i % 2 else 0, 1_000_000_000, 6,
                         2, 250_000, 500_000, 200_000_000_000]
-            row[10:] = [1000, 0, 0, 0, 6, 2, 5, 0, 11, 0, 4, 7, 1_000_000_000, 0, 0, 1]
+            row[10:26] = [1000, 0, 0, 0, 6, 2, 5, 0, 11, 0, 4, 7, 1_000_000_000, 0, 0, 1]
             game = dict(zip(METRICS, row[:10].tolist()))
-            game.update(zip(SEAT_METRICS, row[10:].reshape(4, 4).tolist()))
+            game.update(zip(SEAT_METRICS, row[10:].reshape(-1, 4).tolist()))
             game.update(players=["a", "历史版本", "b", "c"], net=net[i].tolist(),
                         roles=[ROLES_IDX[x] for x in game["roles"]], kits=[KITS[x] for x in game["kits"]])
             record(expected, game)

@@ -18,6 +18,7 @@ const num = x => Number.isFinite(x) ? decimal.format(x) : "—";
 const pct = x => Number.isFinite(x) ? percent.format(x) : "—";
 const color = x => x > 0 ? "positive" : x < 0 ? "negative" : "";
 const poolBots = pool => state.bots.filter(b => b.pool === pool);
+const author = model => state.authors[model.split("-")[0]];
 const evalPool = () => get("eval-pool").value;
 const pending = () => state.jobs.filter(j => ["running", "paused", "queued"].includes(j.status));
 const chartsTraining = job => ["train", "solo", "rollback"].includes(job.kind);
@@ -110,7 +111,14 @@ function openDialog(name) {
   dialogError(dialog);
   if (name === "evolve") updatePreview();
   if (name === "upload" || name === "restore") dialog.querySelector("form").reset();
-  if (name === "upload") configureUpload();
+  if (name === "upload") {
+    const field = get("upload-form").elements.owner;
+    field.replaceChildren(new Option("选择原作者", ""));
+    for (const [id, name] of Object.entries(state.authors)) {
+      if (id !== "0") field.add(new Option(id + " · " + name, id));
+    }
+    configureUpload();
+  }
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -551,18 +559,18 @@ function actions(b) {
 
 function renderPool() {
   const search = get("find-bot").value.trim().toLowerCase();
-  const bots = poolBots(pool).filter(b => (b.id + " " + b.name).toLowerCase().includes(search));
+  const bots = poolBots(pool).filter(b => [b.id, b.name, author(b.model)].join(" ").toLowerCase().includes(search));
   const note = {active: "编号末位为 0 的是固定策略。临时冻结的可训练 Bot 保留原编号和权重。", lab: "实验 Bot 可与正式池对战，正式池作为冻结陪练。",
     retired: "此处保留出生与淘汰代数。回溯训练可能使淘汰代早于出生代。"};
   const notice = bots.some(b => b.model === "2-0") ? " 神秘bot 仅作黑箱评测，请勿解析其内部原理。" : "";
   get("pool-window").textContent = `最近 ${num(state.windowGames)} 局训练 · 每个 Bot 只统计实际参赛的对局，滚动保留约 200 万局。`;
   get("pool-note").textContent = note[pool] + notice + (pending().length ? " 修改池成员前请先完成或取消未结束的任务。" : "");
-  table("pool-list", ["Bot", "模型", "参数", "出生代", "淘汰代", "亲本", "近期参赛", "近期局均净收益", "累计更新", "操作"],
-    bots.map(b => [botLink(b.id), node("span", b.name, "ellip"), b.singleton ? "冻结 · 唯一" : b.frozen ? "冻结" : "可训练",
+  table("pool-list", ["Bot", "模型", "原作者", "参数", "出生代", "淘汰代", "亲本", "近期参赛", "近期局均净收益", "累计更新", "操作"],
+    bots.map(b => [botLink(b.id), node("span", b.name, "ellip"), author(b.model), b.singleton ? "冻结 · 唯一" : b.frozen ? "冻结" : "可训练",
       b.birth, b.death, b.parent, num(b.recent.n), money(b.recent.mean), num(b.updates), actions(b)]),
     search ? "没有找到匹配的 Bot。" : pools[pool] + "暂无 Bot。");
-  table("model-list", ["模型编号", "模型名", "上传者", "正式", "实验", "已淘汰"], state.models.map(m => [
-    m.id, node("span", m.name, "ellip"), m.owner || "内置", ...Object.keys(pools).map(p => poolBots(p).filter(b => b.model === m.id).length),
+  table("model-list", ["模型编号", "模型名", "原作者", "正式", "实验", "已淘汰"], state.models.map(m => [
+    m.id, node("span", m.name, "ellip"), author(m.id), ...Object.keys(pools).map(p => poolBots(p).filter(b => b.model === m.id).length),
   ]));
 }
 
@@ -592,6 +600,90 @@ function showStats(container, detail) {
   groupSelect.onchange();
 }
 
+function showUsage(container, bot, windowGames) {
+  const source = node("select");
+  const kit = node("select");
+  const basis = node("select");
+  source.add(new Option(`近期训练 · ${num(windowGames)} 局`, ""));
+  const jobs = state.jobs.filter(j => j.kind === "evaluate" && j.status === "completed" && j.roster.includes(bot.id));
+  for (const j of jobs) {
+    const date = new Date(j.created).toLocaleString("zh-CN", {hour12: false});
+    source.add(new Option(`${pools[j.pool]}评估 · ${date} · ${num(j.done)} 局 · ${j.id}`, j.id));
+  }
+  if (page === "evaluation") source.value = jobs.find(j => j.pool === evalPool())?.id || "";
+  basis.add(new Option("当轮仍在场", "active"));
+  basis.add(new Option("持有该组的全部对局", "all"));
+  const controls = node("div", undefined, "usage-controls");
+  for (const [label, field] of [["统计范围", source], ["仪器组", kit], ["概率分母", basis]]) {
+    const wrap = node("label", label);
+    wrap.append(field);
+    controls.append(wrap);
+  }
+  const summary = node("p", "", "caption");
+  summary.setAttribute("aria-live", "polite");
+  const grid = node("div", undefined, "scroll usage-table");
+  const note = node("p", "", "caption");
+  container.replaceChildren(controls, summary, grid, note);
+  let data, request = 0;
+  function draw() {
+    const group = data.kits[kit.selectedIndex];
+    const all = basis.value === "all";
+    function cell(count, n, rate) {
+      if (!n) return "—";
+      const box = node("span", count && rate < 0.00005 ? "<0.01%" : pct(rate), count ? "usage-rate" : "usage-rate zero");
+      box.style.setProperty("--intensity", String(0.47 * rate));
+      box.append(node("small", num(count) + " 次"));
+      box.title = num(count) + " / " + num(n);
+      return box;
+    }
+    const rows = group.choices.map((label, i) => [label, ...group.rounds.map(r =>
+      all ? cell(r.counts[i], group.games, r.counts[i] / group.games) : cell(r.counts[i], r.n, r.rates[i]))]);
+    rows.push(rows.shift());
+    if (all) rows.push(["未进入该轮", ...group.rounds.map(r =>
+      cell(group.games - r.n, group.games, (group.games - r.n) / group.games))]);
+    rows.unshift(["当轮在场局数", ...group.rounds.map(r => num(r.n))]);
+    table(grid, ["仪器", ...group.rounds.map((_, i) => `第 ${i + 1} 轮`)], rows);
+    note.textContent = (all ? "每列以持有该组的全部对局为分母，提前结束或退出计入“未进入该轮”。"
+      : "每列只统计进入该轮的对局，提前结束或退出不计入分母。")
+      + " “未使用”含主动跳过和无可用仪器。第六轮无仪器阶段。横线表示没有样本。";
+  }
+  source.onchange = async () => {
+    const ticket = ++request;
+    const lastKit = kit.value;
+    kit.disabled = basis.disabled = true;
+    grid.replaceChildren();
+    note.textContent = "";
+    summary.textContent = "读取仪器使用统计…";
+    try {
+      const query = new URLSearchParams({id: bot.id, job: source.value});
+      const result = await api("usage?" + query);
+      if (ticket !== request || !controls.isConnected) return;
+      data = result;
+      kit.replaceChildren();
+      if (!data.covered) {
+        kit.add(new Option("暂无记录", ""));
+        summary.textContent = data.n === 0 ? "该 Bot 在此范围内没有参赛。"
+          : "此范围没有逐轮仪器记录。旧版只保存了总费用，无法还原。请选择升级后的训练或评估。";
+        return;
+      }
+      summary.textContent = `本 Bot 参赛 ${num(data.n)} 局，其中 ${num(data.covered)} 局有仪器记录。`
+        + (data.covered < data.n ? " 缺失记录不计入概率。" : "");
+      for (const g of data.kits) {
+        const option = new Option(`${g.name} · ${num(g.games)} 局`, g.id);
+        option.disabled = !g.games;
+        kit.add(option);
+      }
+      kit.value = data.kits.find(g => g.id === lastKit && g.games)?.id || data.kits.find(g => g.games).id;
+      kit.disabled = basis.disabled = false;
+      draw();
+    } catch (err) {
+      if (ticket === request) summary.textContent = err.message;
+    }
+  };
+  kit.onchange = basis.onchange = draw;
+  source.onchange();
+}
+
 let profileRequest = 0;
 async function showProfile(id) {
   const current = ++profileRequest;
@@ -610,6 +702,7 @@ async function showProfile(id) {
     const details = node("div");
     const initial = page !== "pool" && result.evaluation ? "evaluation" : "training";
     function showTab(type) {
+      if (type === "usage") return showUsage(details, b, result.windowGames);
       if (type === "evaluation") return showStats(details, result.evaluation);
       details.replaceChildren(node("p", `最近 ${num(result.windowGames)} 局训练中，本 Bot 参与 ${num(b.recent.n)} 局。`, "caption"));
       if (!b.recent.n) return;
@@ -625,7 +718,7 @@ async function showProfile(id) {
       details.append(stats);
       showStats(stats, result.training);
     }
-    for (const [type, label] of [["training", "近期训练"], ["evaluation", "独立评估"]]) {
+    for (const [type, label] of [["training", "近期训练"], ["evaluation", "独立评估"], ["usage", "仪器使用"]]) {
       const tab = button(label, () => {
         for (const child of tabs.children) child.setAttribute("aria-pressed", String(child === tab));
         showTab(type);
@@ -639,7 +732,7 @@ async function showProfile(id) {
       const {games4, games5} = b.pretraining;
       body.prepend(node("div", `离线训练 · 第五轮 ${num(games5)} 局 · 第四轮 ${num(games4)} 局。下方单独统计竞技场训练。`, "caption"));
     }
-    if (b.initMode) body.prepend(node("div", "初始参数来源 · " + initModes[b.initMode], "caption"));
+    body.prepend(node("div", "原作者 · " + author(b.model) + (b.initMode ? "　 初始参数来源 · " + initModes[b.initMode] : ""), "caption"));
     if (b.model === "2-0") body.prepend(node("div",
       "黑箱评测 · 请组员和协作 Agent 通过公开接口评测神秘bot，请勿尝试解析或披露其内部原理。", "caption"));
     showTab(initial);
@@ -943,6 +1036,21 @@ function configureUpload() {
   const importing = mode !== "random";
   showField(get("checkpoint-field"), importing);
   const bundled = importing && field.checkpoint.files[0]?.name.toLowerCase().endsWith(".zip");
+  const file = bundled && field.checkpoint.files[0];
+  const owner = field.owner;
+  if (owner.disabled) owner.value = "";
+  owner.disabled = false;
+  if (file) {
+    // Only read the ZIP comment. Model code and weights remain opaque in the browser.
+    const tag = "auction-arena-author=";
+    file.slice(-tag.length - 1).text().then(tail => {
+      if (field.checkpoint.files[0] !== file || field.mode.value === "random") return;
+      if (tail.startsWith(tag) && /^[1-4]$/.test(tail.slice(tag.length))) {
+        owner.value = tail.slice(tag.length);
+        owner.disabled = true;
+      }
+    }).catch(() => {}); // Older archives use the manual author selector.
+  }
   showField(get("source-field"), !bundled);
   const hint = {
     random: "每个 Bot 独立创建模型，按各自的种子初始化。",
@@ -950,7 +1058,7 @@ function configureUpload() {
     resume: "恢复模型和优化器，包括学习率与动量。需要含优化器的检查点。"
   };
   get("upload-hint").textContent = hint[mode]
-    + (importing ? (bundled ? " ZIP 已含模型源码和配置。" : " 参数文件上限 512 MiB。") : "")
+    + (importing ? (bundled ? " 带原作者标记的 ZIP 会沿用原作者编号。" : " 参数文件上限 512 MiB。") : "")
     + (importing && field.count.valueAsNumber > 1 ? " 新 Bot 从同一份参数出发，各自独立训练。" : "");
   get("upload-submit").textContent = importing ? "导入并创建 Bot" : "上传并初始化";
 }

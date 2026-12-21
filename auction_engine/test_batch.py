@@ -137,6 +137,17 @@ class BatchTest(unittest.TestCase):
                 np.testing.assert_array_equal(raw, results)
             self.assertTrue(done.all())
 
+    def test_instrument_trace_distinguishes_skip_exit_and_tiebreak(self):
+        env = AuctionEnvironment(1)
+        env.reset_sparse(21, loadouts=[[(0, 0)] * 4])
+        for turn in range(5):
+            actions = [[0, turn + 1, 0, 5 if turn == 0 else 0]]
+            env.step_sparse(np.array(actions, dtype=np.int64))
+            env.step_sparse(np.array([[0, 100, 100, 100]], dtype=np.int64))
+        _, _, done, result = env.step_sparse(np.array([[0, 120, 130, 140]], dtype=np.int64))
+        self.assertTrue(done[0])
+        self.assertEqual(result["tool_choices"][0].tolist(), [0x1, 0x65432, 0x11111, 0x11116])
+
     def test_metrics_use_last_decision_for_non_finalists(self):
         env = AuctionEnvironment(1)
         env.reset_sparse(21)
