@@ -1,0 +1,16 @@
+{
+  "tool_plan": "F--Q-",
+  "extra_fee_cap": 2000,
+  "early_caps": [
+    650013,
+    750013,
+    850013
+  ],
+  "third_sensitivity": 0.25,
+  "tail_scale": 0.75,
+  "keep_mix": 0.25,
+  "learning_rate": 3e-05,
+  "q4_mix": 0.5,
+  "q5_mix": 0.5,
+  "q_margin": 0.02
+}
