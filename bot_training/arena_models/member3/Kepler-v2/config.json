@@ -1,0 +1,18 @@
+{
+  "tools": [
+    0,
+    -1,
+    -1,
+    1,
+    -1
+  ],
+  "members": 2,
+  "learning_rate": 2.5e-05,
+  "late_weight": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "tail_weight": 0.85,
+  "cost": 5000
+}
