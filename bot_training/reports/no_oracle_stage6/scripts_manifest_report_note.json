@@ -1,0 +1,8 @@
+{
+  "written_at": "2026-12-22T14:13:41+0800",
+  "reason": "report-only wording edit in stage6_report.py (B-only strong-opponent sentence) and one blank line before section six; STAGE6.md regenerated. No numbers, policies, scenes or records changed.",
+  "script": "bot_training/no_oracle/stage6_report.py",
+  "hash_in_scripts_manifest_final": null,
+  "final_hash": "30f55ce1027408a1830f4d3879fbcea54aafa7e55c33fca7b73cfdc8aaffafdc",
+  "regenerated_stage6_sha256": "d555c76c1617a193d91b6856d25cc381a6548fddb522555ef43dbca05ddf3c95"
+}

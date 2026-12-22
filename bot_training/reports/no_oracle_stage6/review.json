@@ -1,0 +1,7 @@
+{
+  "phase": "review",
+  "skipped": true,
+  "reason": "no candidate passed development; retain B (stage-five deliverable)",
+  "selected_kind": "B",
+  "passed": false
+}
