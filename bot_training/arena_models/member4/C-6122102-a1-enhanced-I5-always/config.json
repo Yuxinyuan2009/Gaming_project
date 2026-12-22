@@ -1,0 +1,10 @@
+{
+  "variant": "C",
+  "components": 1,
+  "auxiliary": false,
+  "inference": "median",
+  "intervention": {
+    "kind": "I5",
+    "mode": "always"
+  }
+}
