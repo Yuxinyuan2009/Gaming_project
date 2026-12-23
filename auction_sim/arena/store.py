@@ -30,16 +30,21 @@ def initial_world():
     return world
 
 
-def create_bot(world, model, pool, parent=None, *, original=False):
+def create_bot(world, model, pool, parent=None, *, original=False, instance=None):
     info = world["models"][model]
     if original and (not info.get("hasOriginal") or f"{model}-0" in world["bots"]):
         raise ValueError("该模型没有独立原版，或原版已经存在。")
     if info.get("singleton") and info["counter"]:
         raise ValueError("固定策略只保留一个本体，无法生成副本。")
-    if not original:
+    if instance is not None:
+        if (original or info.get("singleton") or type(instance) is not int or instance < 1
+                or f"{model}-{instance}" in world["bots"]):
+            raise ValueError("该实例编号不可用。")
+        info["counter"] = max(info["counter"], instance)
+    elif not original:
         info["counter"] += 1
     fixed = original or bool(info.get("singleton"))
-    key = f"{model}-{0 if fixed else info['counter']}"
+    key = f"{model}-{0 if fixed else (instance or info['counter'])}"
     birth = world["generation"] if pool == "active" else None
     bot = dict(id=key, model=model, name=info["name"], builtin=info.get("builtin"), pool=pool,
                seed=randbits(53), weight=None, birth=birth, death=None, survived=None, parent=parent,
@@ -53,6 +58,10 @@ def create_bot(world, model, pool, parent=None, *, original=False):
 
 
 def changed(world, pool):
+    # Lineups from before a roster change must not contribute to the next point.
+    tail = world.get("chartTail")
+    if tail and (pool != "lab" or tail["scope"]["pool"] == "lab"):
+        world.pop("chartTail", None)
     world["labVersion"] += 1
     if pool != "lab":
         world["poolVersion"] += 1

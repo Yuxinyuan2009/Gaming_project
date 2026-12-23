@@ -122,6 +122,55 @@ class UploadTest(TestCase):
         with self.assertRaises(ValueError):
             export_bot(self.store, "0-1-0")
 
+    def entry(self, i, **options):
+        config = dict(arena_release=f"2-999-{i}", arena_trainable=i != 0, amount=321456)
+        files = {**self.data["files"], "config.json": json.dumps(config)}
+        return dict({**self.data, "mode": "weights", "files": files, "owner": 2}, **options)
+
+    def test_numbered_entries_preserve_seats(self):
+        from .transfer import export_zip, restore_zip
+        for i in (3, 0, 2, 1):
+            upload(self.store, self.entry(i), saved(self.state))
+            key = f"2-999-{i}"
+            bot = self.store.load()["bots"][key]
+            self.assertEqual(bot["frozen"], i == 0)
+            self.assertEqual(bot["singleton"], i == 0)
+            self.assertEqual(self.checkpoint(key)["model"], self.state)
+            world = self.store.load()
+            with self.assertRaisesRegex(ValueError, "未覆盖"):
+                upload(self.store, self.entry(i), saved(self.state))
+            self.assertEqual(world, self.store.load())
+        upload(self.store, dict(self.data, owner=2), None)
+        self.assertIn("2-1-1", self.store.load()["bots"])
+        with TemporaryDirectory() as root:
+            second = Store(root)
+            for i in range(4):
+                meta = dict(self.data, owner=1, files={}, mode="weights", checkpointName="x.zip")
+                raw = json.dumps(meta).encode() + b"\n" + export_bot(self.store, f"2-999-{i}")
+                with read_upload(BytesIO(raw), len(raw)) as (data, checkpoint):
+                    upload(second, data, checkpoint)
+                self.assertIn(f"2-999-{i}", second.load()["bots"])
+                export_zip(second)
+            restore_zip(second, export_zip(self.store))
+            self.assertEqual(self.store.load(), second.load())
+
+    def test_numbered_import_failure_preserves_roster(self):
+        world = self.store.load()
+        for data in [self.entry(0, owner=3), self.entry(1, count=3), self.entry(4)]:
+            with self.assertRaises(ValueError):
+                upload(self.store, data, saved(self.state))
+        with self.assertRaises(ValueError):
+            upload(self.store, self.entry(0), saved({"invalid": self.param.detach()}))
+        self.assertEqual(self.store.load(), world)
+        self.assertFalse((self.store.models / "2-999").exists())
+        upload(self.store, self.entry(0), saved(self.state))
+        world = self.store.load()
+        bad = self.entry(1)
+        bad["files"]["model.py"] += "\n"
+        with self.assertRaisesRegex(ValueError, "版本不同"):
+            upload(self.store, bad, saved(self.state))
+        self.assertEqual(self.store.load(), world)
+
     def test_http_round_trip_and_lan_permissions(self):
         from server import Handler
 

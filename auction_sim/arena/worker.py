@@ -6,7 +6,7 @@ from time import monotonic
 import traceback
 
 from . import metrics, recent
-from .management import enqueue, finish
+from .management import chart_scope, enqueue, finish
 from .runner import Runtime, initialize
 from .schedule import CHART_KINDS, MatchBatch, Schedule, balanced_seats, chart_interval
 from .store import Store, changed, forget, read, version, write
@@ -30,11 +30,13 @@ def training_records(job, stats, batches, start):
     return recent.collect(stats, batches, chart_interval(job["config"]), job.get("chartProgress", 0), start)
 
 
-def record_batch(db, world, job, records, weights, count, flush):
+def record_batch(db, world, job, records, weights, count):
     stats, snapshots, frames = records
     recent.save(db, world, frames)
+    world.pop("chartTail", None)
     interval = chart_interval(job["config"])
-    job["chartProgress"] = (job.get("chartProgress", 0) + count) % interval
+    progress = job.get("chartProgress", 0)
+    job["chartProgress"] = (progress + count) % interval
     if snapshots[-1][0] < count:
         snapshots.append((count, {key: raw["overall"][:2] for key, raw in stats.items()}))
     # The last partial interval is carried across updates and checkpoint transfers.
@@ -50,7 +52,7 @@ def record_batch(db, world, job, records, weights, count, flush):
             segment = job["recent"].setdefault(key, [0, 0])
             segment[0] += net - old_net
             segment[1] += n - old_n
-        if offset < count or not job["chartProgress"] or flush:
+        if (progress + offset) % interval == 0:
             points.append(chart_point(job, world["trainingGames"] + offset, means))
         previous = totals
     if points:
@@ -272,6 +274,16 @@ def run(store, job_id):
     job = current(world, job_id)
     if job["status"] != "running":
         return
+    if job["kind"] in CHART_KINDS:
+        tail = world.get("chartTail")
+        if not job["step"] and tail and tail["scope"] == chart_scope(job):
+            job.update(chartProgress=tail["progress"], recent=tail["recent"])
+        if job.get("chartProgress") and not job["recent"]:
+            # Older workers flushed a point on pause but kept the interval offset.
+            with store.connect(False) as db:
+                chart = read(db, "chart", [])
+            if chart and chart[-1]["games"] == world["trainingGames"]:
+                job["chartProgress"] = 0
     execute = {"robust": robustness, "rollback": rollback}.get(job["kind"], regular)
     started, start_games = monotonic(), job["done"]
     for count, records, weights in execute(store, world, job):
@@ -283,7 +295,6 @@ def run(store, job_id):
             if previous["status"] != "running":
                 return
             job["request"] = previous.get("request")
-            flush = job["done"] == job["total"] or bool(job["request"])
             reschedule = (job["kind"] in CHART_KINDS and
                           chart_interval(previous["config"]) != chart_interval(job["config"]))
             if job["kind"] == "evaluate":
@@ -293,15 +304,12 @@ def run(store, job_id):
                     live["bots"][records["target"]]["robust"].append(records)
             elif job["kind"] == "rollback" and isinstance(records, dict):
                 apply_rollback(live, job, records)
-                if job["recent"] and (flush or reschedule):
-                    means = {k: b["stats"]["mean"] for k, b in live["bots"].items() if b["stats"]["n"]}
-                    point = chart_point(job, live["trainingGames"], means)
-                    write(db, "chart", read(db, "chart", []) + [point])
             else:
-                record_batch(db, live, job, records, weights, count, flush or reschedule)
+                record_batch(db, live, job, records, weights, count)
             if reschedule:
                 job["config"]["chartInterval"] = chart_interval(previous["config"])
                 job["chartProgress"] = 0
+                job["recent"].clear()
             if job["done"] == job["total"]:
                 job["status"] = "completed"
                 if job["config"]["autoEval"] and job["request"] != "cancel":
@@ -318,7 +326,7 @@ def run(store, job_id):
                 job["status"] = "paused" if job["request"] == "pause" else "cancelled"
             previous.update(job)
             if job["status"] in ("completed", "cancelled"):
-                finish(db, previous)
+                finish(db, live, previous)
         if job["status"] != "running":
             break
         if job["step"] % 16 == 0 and job["kind"] != "evaluate":
@@ -336,5 +344,5 @@ if __name__ == "__main__":
         with store.edit() as (db, world):
             job = current(world, job_id)
             job.update(status="failed", error=str(error)[:600] or type(error).__name__)
-            finish(db, job)
+            finish(db, world, job)
         store.collect()

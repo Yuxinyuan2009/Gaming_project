@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import SpooledTemporaryFile
 from zipfile import BadZipFile, ZipFile
 
+from .release import ENTRIES
 from .store import read
 
 MAX_META = 2 * 1024**2
@@ -20,7 +21,8 @@ AUTHOR_TAG = b"auction-arena-author="
 def export_bot(store, key):
     # Hold the same DB lock used by Store.collect until all snapshot bytes are read.
     with store.connect() as db:
-        bot = read(db, "world")["bots"].get(key)
+        world = read(db, "world")
+        bot = world["bots"].get(key)
         if not bot or bot["builtin"]:
             raise ValueError("仅支持导出已上传的 Bot。")
         folder = store.model_folder(bot)
@@ -37,9 +39,12 @@ def export_bot(store, key):
                 archive.comment = AUTHOR_TAG + str(owner).encode("ascii")
             for name in SOURCES:
                 source = (folder / name).read_bytes()
-                if name == "config.json" and bot.get("singleton"):
+                if name == "config.json" and (bot.get("singleton") or key in ENTRIES):
                     config = json.loads(source)
-                    config["arena_trainable"] = False
+                    if bot.get("singleton"):
+                        config["arena_trainable"] = False
+                    if key in ENTRIES and world["models"][bot["model"]].get("numberedRelease"):
+                        config["arena_release"] = key
                     source = json.dumps(config, ensure_ascii=False).encode()
                 archive.writestr(name, source)
             archive.writestr("weights.pt", blob)

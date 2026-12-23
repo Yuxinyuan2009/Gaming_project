@@ -1,5 +1,6 @@
 """Pool mutations, scoring and public views. Changes commit with their snapshot."""
 
+import json
 import math
 import shutil
 from time import time
@@ -7,6 +8,7 @@ from uuid import uuid4
 
 from . import metrics, recent
 from .identifiers import AUTHORS
+from .release import SERIES, install_entry
 from .schedule import CHART_KINDS, chart_interval, configure, members, number
 from .store import BUSY, changed, create_bot, forget, read, report_for, write
 
@@ -44,11 +46,20 @@ def upload(store, data, checkpoint=None):
         raise ValueError("模型包需要 model.py，可选 config.json。")
     if not all(isinstance(value, str) for value in files.values()):
         raise ValueError("模型文件必须为 UTF-8 文本。")
+    config = json.loads(files.get("config.json", "{}").lstrip("\ufeff"))
+    if not isinstance(config, dict):
+        raise ValueError("模型配置应为 JSON 对象。")
     with store.edit() as (_, world):
         idle(world)
+        if "arena_release" in config:
+            install_entry(store, world, config, files, owner, pool, mode, count, checkpoint)
+            changed(world, pool)
+            return
         newest = max((int(model.split("-")[1]) for model in world["models"]
-                      if model.startswith(f"{owner}-")), default=0)
+                      if model.startswith(f"{owner}-") and model != SERIES), default=0)
         model = f"{owner}-{newest + 1}"
+        if model == SERIES:
+            model = f"{owner}-{newest + 2}"
         folder = store.models / model
         folder.mkdir(parents=True, exist_ok=True)
         try:
@@ -210,7 +221,16 @@ def enqueue(world, data):
     return job
 
 
-def finish(db, job):
+def chart_scope(job):
+    return dict(kind=job["kind"], pool=job["pool"], target=job["config"].get("target"),
+                interval=chart_interval(job["config"]))
+
+
+def finish(db, world, job):
+    # Carry only the latest unfinished training interval. Evaluations leave it intact.
+    if job.get("chartProgress") and job["status"] in ("completed", "cancelled"):
+        world["chartTail"] = dict(scope=chart_scope(job), progress=job["chartProgress"],
+                                  recent=job["recent"])
     # Preserve the task settings and result, drop temporary counters and staging data.
     for field in ("recent", "played", "temporary", "before", "request", "pid", "chartProgress"):
         job.pop(field, None)
@@ -230,6 +250,7 @@ def control(db, world, data):
             job["config"]["chartInterval"] = interval
             if job["status"] != "running":
                 job["chartProgress"] = 0
+                job["recent"].clear()
     elif action == "resume" and job["status"] == "paused":
         job.update(status="queued", request=None, error="")
     elif action in ("pause", "cancel") and job["status"] in BUSY:
@@ -238,7 +259,7 @@ def control(db, world, data):
         else:
             job["status"] = "paused" if action == "pause" else "cancelled"
             if action == "cancel":
-                finish(db, job)
+                finish(db, world, job)
     else:
         raise ValueError("操作与任务状态不匹配。")
 
@@ -258,7 +279,9 @@ def view(store, route, args):
                     for job in world["jobs"]]
             history = [{k: item[k] for k in ("generation", "retired", "born", "mode")}
                        for item in world["history"]]
+            tail = world.get("chartTail")
             return dict(generation=world["generation"], poolVersion=world["poolVersion"], authors=AUTHORS,
+                        chartTail=dict(tail["scope"], progress=tail["progress"]) if tail else None,
                         models=list(world["models"].values()), weights=world["weights"], jobs=jobs,
                         history=history, chart=read(db, "chart", []), trainingGames=world["trainingGames"],
                         windowGames=world["trainingGames"] - start["at"],

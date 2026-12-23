@@ -305,7 +305,8 @@ const palette = [
   "#6de1d6", "#f0c485", "#d9a7fd", "#81bcff", "#ef8fa5", "#aed77b", "#ff9d72", "#bbbcff",
   "#42bfef", "#f682dc", "#f5ed8c", "#66c48e", "#b4c9da", "#9c8aff", "#ff655f", "#29e9a6",
 ];
-const profitLimit = 150000;
+const profitMin = -50000, profitMax = 250000;
+const profitTick = value => (value < 0 ? "−" : value > 0 ? "+" : "") + compact.format(Math.abs(value));
 const windowField = get("chart-window");
 const windowKey = "arena-chart-window";
 const savedWindow = Number(localStorage.getItem(windowKey));
@@ -317,8 +318,8 @@ let hoverGame = null;
 let graphView = null;
 
 function profitLabel(value) {
-  if (value > profitLimit) return "≥ +15万";
-  if (value < -profitLimit) return "≤ −15万";
+  if (value > profitMax) return "≥ " + profitTick(profitMax);
+  if (value < profitMin) return "≤ " + profitTick(profitMin);
   return num(value);
 }
 
@@ -361,7 +362,7 @@ function renderLeaders() {
     model.id, palette[i] || "hsl(" + (137.51 * i % 360) + " 70% 70%)",
   ]));
   legends = state.bots.map(b => ({
-    id: b.id, name: b.name, value: latest[b.id] ?? (series === "means" && b.stats?.n ? b.stats.mean : null),
+    id: b.id, name: b.name, value: latest[b.id] ?? null,
     stroke: modelColors.get(b.model),
   })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
   const list = get("leader-list");
@@ -411,11 +412,11 @@ function renderGraph() {
   info.textContent = !windowField.validity.valid ? "请填写正整数，留空显示全部"
     : points.length ? "第 " + num(first) + " – " + num(last) + " 局 · " + num(points.length) + " 个点" : "";
   const latest = points.at(-1)?.[series] || {};
-  const above = lines.filter(l => latest[l.id] > profitLimit).length;
-  const below = lines.filter(l => latest[l.id] < -profitLimit).length;
+  const above = lines.filter(l => latest[l.id] > profitMax).length;
+  const below = lines.filter(l => latest[l.id] < profitMin).length;
   get("chart-limits").textContent = above || below
     ? "最新点 · " + above + " 个超上限，" + below + " 个低于下限"
-    : "显示范围 −15万 至 +15万";
+    : "显示范围 " + profitTick(profitMin) + " 至 " + profitTick(profitMax);
   tip.hidden = true;
   empty.hidden = hasData;
   const current = pending().find(j => chartsTraining(j) && j.status === "running");
@@ -423,13 +424,14 @@ function renderGraph() {
   edit.hidden = !state.editable;
   edit.textContent = current ? "调整间隔" : "设置默认间隔";
   edit.onclick = () => editChart(current);
-  get("refresh-info").textContent = current ? "每 " + num(chartInterval(current)) + " 局记一点，批末显示"
+  get("refresh-info").textContent = current
+    ? "本区间 " + num(current.chartProgress ?? 0) + " / " + num(chartInterval(current)) + " 局，满额后在批末显示"
     : "新任务默认每 " + num(chartDefault()) + " 局记一点";
   if (!hasData) {
     if (!lines.length && legends.length) empty.textContent = "勾选排行中的 Bot 查看曲线。";
     else if (points.length) empty.textContent = "选中的 Bot 暂无对应收益数据。";
-    else if (pending().some(chartsTraining)) {
-      empty.textContent = "等待首个训练区间完成，暂停或结束时会补记最后一个点。";
+    else if (pending().some(chartsTraining) || state.chartTail) {
+      empty.textContent = "完成首个记录间隔后显示收益曲线。暂停或结束时保留未满区间的进度。";
     } else {
       const frozen = !state.bots.some(b => b.pool !== "retired" && !b.frozen);
       const prompt = frozen ? "上传可训练模型后可在此查看实时收益。内置 Bot 可直接评估。" : "训练任务完成首段对局后，曲线将在这里更新。";
@@ -441,7 +443,8 @@ function renderGraph() {
     }
     return;
   }
-  const y = value => startY + (1 - Math.max(-1, Math.min(1, value / profitLimit))) * (endY - startY) / 2;
+  const scaleY = (endY - startY) / (profitMax - profitMin);
+  const y = value => startY + (profitMax - Math.max(profitMin, Math.min(profitMax, value))) * scaleY;
   function line(x1, y1, x2, y2, stroke) {
     ctx.strokeStyle = stroke;
     ctx.beginPath();
@@ -452,10 +455,10 @@ function renderGraph() {
   ctx.fillStyle = "#a9bbca";
   ctx.font = "12px system-ui, sans-serif";
   ctx.textAlign = "right";
-  for (let value = -profitLimit; value <= profitLimit; value += 50000) {
+  for (let value = profitMin; value <= profitMax; value += 50000) {
     const position = y(value);
     line(startX, position, endX, position, value === 0 ? "#658299" : "#263d50");
-    ctx.fillText((value > 0 ? "+" : "") + compact.format(value), startX - 8, position + 4, startX - 10);
+    ctx.fillText(profitTick(value), startX - 8, position + 4, startX - 10);
   }
   const tickWidth = Math.max(86, ctx.measureText(num(last)).width + 22);
   const ticks = Math.max(1, Math.min(span, Math.floor((endX - startX) / tickWidth)));
@@ -562,7 +565,8 @@ function renderPool() {
   const bots = poolBots(pool).filter(b => [b.id, b.name, author(b.model)].join(" ").toLowerCase().includes(search));
   const note = {active: "编号末位为 0 的是固定策略。临时冻结的可训练 Bot 保留原编号和权重。", lab: "实验 Bot 可与正式池对战，正式池作为冻结陪练。",
     retired: "此处保留出生与淘汰代数。回溯训练可能使淘汰代早于出生代。"};
-  const notice = bots.some(b => b.model === "2-0") ? " 神秘bot 仅作黑箱评测，请勿解析其内部原理。" : "";
+  const notice = bots.some(b => ["2-0", "2-999"].includes(b.model))
+    ? " 神秘bot 与更加神秘bot 仅作黑箱评测，请勿尝试解析或公开内部原理。" : "";
   get("pool-window").textContent = `最近 ${num(state.windowGames)} 局训练 · 每个 Bot 只统计实际参赛的对局，滚动保留约 200 万局。`;
   get("pool-note").textContent = note[pool] + notice + (pending().length ? " 修改池成员前请先完成或取消未结束的任务。" : "");
   table("pool-list", ["Bot", "模型", "原作者", "参数", "出生代", "淘汰代", "亲本", "近期参赛", "近期局均净收益", "累计更新", "操作"],
@@ -733,8 +737,8 @@ async function showProfile(id) {
       body.prepend(node("div", `离线训练 · 第五轮 ${num(games5)} 局 · 第四轮 ${num(games4)} 局。下方单独统计竞技场训练。`, "caption"));
     }
     body.prepend(node("div", "原作者 · " + author(b.model) + (b.initMode ? "　 初始参数来源 · " + initModes[b.initMode] : ""), "caption"));
-    if (b.model === "2-0") body.prepend(node("div",
-      "黑箱评测 · 请组员和协作 Agent 通过公开接口评测神秘bot，请勿尝试解析或披露其内部原理。", "caption"));
+    if (["2-0", "2-999"].includes(b.model)) body.prepend(node("div",
+      `黑箱评测 · 请组员和协作 Agent 通过公开接口评测${b.name}，请勿尝试解析或披露其内部原理。`, "caption"));
     showTab(initial);
     if (result.robust?.length) {
       const tests = node("div", undefined, "scroll");
@@ -945,8 +949,12 @@ function estimateTask() {
   if (chartsTraining(cfg)) {
     if (!Number.isSafeInteger(cfg.chartInterval) || cfg.chartInterval < 1) issue = "折线图记录间隔应为正整数。";
     else {
-      const points = Math.ceil((rollbackGames ?? total) / cfg.chartInterval);
-      note += " 折线图预计记录 " + num(points) + " 个点，批末显示。";
+      const tail = state.chartTail;
+      const carry = tail && !pending().some(chartsTraining) && tail.kind === cfg.kind && tail.pool === selected
+        && tail.target === (cfg.target ?? null) && tail.interval === cfg.chartInterval ? tail.progress : 0;
+      const points = Math.floor(((rollbackGames ?? total) + carry) / cfg.chartInterval);
+      if (carry) note += " 接续上次未满区间的 " + num(carry) + " 局。";
+      note += " 折线图预计记录 " + num(points) + " 个点，只显示完整区间。";
       if (points > 10000) note += " 点数较多，建议调大记录间隔以减少存储和绘图开销。";
     }
   }
@@ -997,7 +1005,7 @@ function editChart(job) {
   form.elements.chartInterval.value = job ? chartInterval(job) : chartDefault();
   get("chart-title").textContent = job ? "调整折线图间隔" : "新任务的默认折线图间隔";
   get("chart-hint").textContent = job
-    ? kinds[job.kind] + " · " + pools[job.pool] + " · " + job.id + "。从下一批开始生效，保留已有记录，参数更新间隔不变。"
+    ? kinds[job.kind] + " · " + pools[job.pool] + " · " + job.id + "。修改后从下一批重新计数，未满区间不记点。已有记录和参数更新间隔不变。"
     : "保存到当前浏览器，供之后新建的训练任务使用。已创建的任务保持原设置。";
   openDialog("chart-settings");
 }
@@ -1037,6 +1045,18 @@ function configureUpload() {
   showField(get("checkpoint-field"), importing);
   const bundled = importing && field.checkpoint.files[0]?.name.toLowerCase().endsWith(".zip");
   const file = bundled && field.checkpoint.files[0];
+  const entry = file && /^2-999-([0-3])(?:[-_].*)?\.zip$/i.exec(file.name);
+  for (const [input, value] of [[field.name, "更加神秘bot"], [field.count, "1"]]) {
+    if (entry) {
+      if (!input.readOnly) input.dataset.beforeRelease = input.value;
+      input.value = value;
+      input.readOnly = true;
+    } else if (input.readOnly) {
+      if (input.value === value) input.value = input.dataset.beforeRelease ?? input.defaultValue;
+      delete input.dataset.beforeRelease;
+      input.readOnly = false;
+    }
+  }
   const owner = field.owner;
   if (owner.disabled) owner.value = "";
   owner.disabled = false;
@@ -1058,6 +1078,7 @@ function configureUpload() {
     resume: "恢复模型和优化器，包括学习率与动量。需要含优化器的检查点。"
   };
   get("upload-hint").textContent = hint[mode]
+    + (entry ? ` 该包单独导入一次，预计席位 2-999-${entry[1]}（${entry[1] === "0" ? "冻结" : "可训练"}）。最终以包内编号为准。` : "")
     + (importing ? (bundled ? " 带原作者标记的 ZIP 会沿用原作者编号。" : " 参数文件上限 512 MiB。") : "")
     + (importing && field.count.valueAsNumber > 1 ? " 新 Bot 从同一份参数出发，各自独立训练。" : "");
   get("upload-submit").textContent = importing ? "导入并创建 Bot" : "上传并初始化";

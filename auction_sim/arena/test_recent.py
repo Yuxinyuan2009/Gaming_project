@@ -7,10 +7,10 @@ from unittest.mock import patch
 
 from . import metrics, recent
 from .management import manage_bot, view
-from .store import Store, read
+from .store import Store, read, write
 from .test_runner import NATIVE
 from .transfer import export_zip, restore_zip
-from .worker import commit_evaluation, record_batch, training_records
+from .worker import chart_point, commit_evaluation, record_batch, training_records
 
 
 @skipUnless(NATIVE, "需要 C++ 统计模块")
@@ -38,13 +38,13 @@ class RecentTest(TestCase):
     def games(self, first, last):
         return self.players[first:last], self.net[first:last], self.results[first:last]
 
-    def commit(self, end, keys, flush=False):
+    def commit(self, end, keys):
         with self.store.edit() as (db, world):
             first = world["trainingGames"]
             stats = {key: read(db, "stats/train/" + key, metrics.empty()) for key in keys}
             batches = (self.games(i, min(end, i + 7)) for i in range(first, end, 7))
             records = training_records(self.job, stats, batches, first)
-            record_batch(db, world, self.job, records, {}, end-first, flush)
+            record_batch(db, world, self.job, records, {}, end-first)
 
     def test_window_across_batches_checkpoint_and_deletion(self):
         self.commit(6, self.ids)
@@ -52,9 +52,10 @@ class RecentTest(TestCase):
         other = Store(self.root / "restored")
         restore_zip(other, export_zip(self.store))
         self.store = other
-        self.commit(24, self.ids[:3], True)
+        self.commit(24, self.ids[:3])
         state = view(other, "state", {})
-        self.assertEqual([p["games"] for p in state["chart"]], [5, 10, 15, 20, 24])
+        self.assertEqual([p["games"] for p in state["chart"]], [5, 10, 15, 20])
+        self.assertEqual(self.job["chartProgress"], 4)
         self.assertEqual(state["windowGames"], 8)
         wanted, _ = metrics.collect({key: metrics.empty() for key in self.ids}, [self.games(16, 24)])
         for bot in state["bots"]:
@@ -73,9 +74,12 @@ class RecentTest(TestCase):
                                         ("stats/window/%/" + self.ids[0],)).fetchone())
 
     def test_backfill_verified_unequal_counts_and_partial_detail(self):
-        self.commit(12, self.ids, True)
+        self.commit(12, self.ids)
         with self.store.edit() as (db, world):
-            # Legacy checkpoints retain only chart means and cumulative totals.
+            # Legacy checkpoints forced a final, partial point at game 12.
+            means = {key: b["stats"]["mean"] for key, b in world["bots"].items()}
+            write(db, "chart", read(db, "chart") + [chart_point(self.job, 12, means)])
+            self.job["chartProgress"] = 0
             db.execute("DELETE FROM records WHERE key=? OR key LIKE 'stats/window/%'", (recent.INDEX,))
             for bot in world["bots"].values():
                 bot.pop("totalNet", None)
@@ -85,7 +89,7 @@ class RecentTest(TestCase):
         self.assertEqual(report["windowGames"], 7)
         self.assertEqual(report["bot"]["recent"], dict(n=7, mean=sum(i*i for i in range(5, 12))/7))
         self.assertEqual(report["detailGames"], 0)
-        self.commit(14, self.ids[:3], True)
+        self.commit(14, self.ids[:3])
         report = view(self.store, "bot", {"id": key})
         self.assertEqual(report["detailGames"], 2)
         self.assertEqual(report["training"]["overall"]["mean"], (12**2 + 13**2)/2)

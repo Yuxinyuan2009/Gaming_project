@@ -46,6 +46,9 @@ def rename(records, changes):
 
     world = records["world"]
     world["bots"] = mapping(world["bots"])
+    if tail := world.get("chartTail"):
+        tail["recent"] = mapping(tail["recent"])
+        tail["scope"]["target"] = key(tail["scope"]["target"])
     for name, bot in world["bots"].items():
         bot["id"] = name
         bot["parent"] = key(bot["parent"])

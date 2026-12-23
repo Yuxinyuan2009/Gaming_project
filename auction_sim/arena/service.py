@@ -81,7 +81,7 @@ class Arena:
                 # Rollback can retire or reinstate a bot while a later job waits.
                 if job["roster"] != members(world, job["pool"]):
                     job.update(status="failed", error="回溯后参赛名单已变，请按新名单创建任务。")
-                    management.finish(db, job)
+                    management.finish(db, world, job)
                     continue
                 job_id = job["id"]
                 try:
