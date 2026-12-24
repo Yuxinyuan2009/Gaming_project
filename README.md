@@ -8,7 +8,11 @@
 
 ## 训练竞技场
 
-在「上传模型」中选择「导入预训练权重」，可直接导入 [information-bid v3 单 Bot ZIP](bot_training/information_bid/v3/information-bid-v3.zip)。[模型说明](bot_training/information_bid/v3/README.md)包含训练命令、配对测试与竞技场排名。
+**当前竞技场报告**位于 [`auction_sim/arena/LEAGUE.md`](auction_sim/arena/LEAGUE.md)，包含赛程、计分方法、验证记录和训练接口。复跑报告中的 14 个版本可导入[海报样榜设置](auction_sim/arena/league-poster.json)。网页导出的实时榜单保存到浏览器指定的下载位置。
+
+**制作海报排行榜**　在仓库根目录执行 `python auction_sim/server.py`，用本机浏览器打开终端显示的地址，进入「训练竞技场」→「本地排行榜」，也可直达 [/benchmark.html](auction_sim/benchmark.html)。勾选至少四个模型，按万局设置预算，选择指定种子或系统随机。海报建议选全组合轮座，核对预计局数后开始。完成或终止后可导出矢量图、表格和完整数据。[评测报告与训练接口](auction_sim/arena/LEAGUE.md)
+
+查看[可导入的参赛模型](#可导入的参赛模型)和[默认正式池](#小组正式池)。比较模型时，把待测版本加入同一池，在「评估与进化」中查看同一次评估的综合得分。
 
 **小组共用一个模型池时，只需一台电脑启动服务。** 其他组员用浏览器打开主机发来的地址，进入「训练竞技场」，输入主机终端显示的管理口令。各自在本机启动服务会得到各自的模型池。`git pull` 只更新项目代码，换机续训请按[检查点交接步骤](auction_sim/arena/TRANSFER.md)操作。
 
@@ -36,39 +40,66 @@ python auction_sim/server.py --host 0.0.0.0
 
 只带一个参赛 Bot 时，数量填 1。导入会分配新编号，训练统计从零开始，原有成员和历史保留。只想参赛时，可在「Bot 池」中冻结该 Bot。需要连同任务进度和历史一起搬家时，再用[整库迁移](auction_sim/arena/TRANSFER.md)。
 
-「更加神秘bot」的四个参赛包可按任意顺序导入。选「导入预训练权重」，每个 ZIP 单独导入一次，数量填 1。`2-999-0` 为冻结版，`2-999-1`、`2-999-2`、`2-999-3` 分别保留不同的训练起点。重复导入不会覆盖已有席位。
+### 可导入的参赛模型
+
+在「上传模型」选「导入预训练权重」，数量填 1，加入实验池。每次选择一个单 Bot ZIP，或同一版本目录中的 `model.py`、`config.json` 和表中指定的权重。要保留原版表现，请在训练前冻结参赛 Bot。
+
+**组内作者编号**为 1 号 yuxinyuan、2 号 G-L-T-X、3 号 L_Hospital_、4 号 liziyou08。[竞技场作者表](auction_sim/arena/identifiers.py)和部分旧版说明仍沿用旧名单。手动上传时请按下表的数字选择原作者，尤其注意 `member2` 中的 ValueNet 归 1 号，`member3` 中的 Kepler 全部归 2 号。
+
+| 原作者 | 模型与目录 | 版本区别与权重选择 |
+|---|---|---|
+| 1 · yuxinyuan | [information-bid v2](bot_training/information_bid/) | 压价阶梯版，权重选 `iter1.pt`。 |
+| 1 · yuxinyuan | [information-bid v3](bot_training/information_bid/v3/) | 分轮竞价发布版可直接导入[单 Bot ZIP](bot_training/information_bid/v3/information-bid-v3.zip)，或选 `weights.pt`。实验版沿用 v3 源码和配置，改选 `experimental_1450k.pt`。 |
+| 1 · yuxinyuan | [ValueNet-3.2](bot_training/arena_models/member2/ValueNet-3.2/)、[ValueNet-60K](bot_training/arena_models/member2/ValueNet-60K/) | 两版均为固定策略，各选本版的 `weights.pt`。 |
+| 2 · G-L-T-X | [TransferBid-v1](bot_training/arena_models/member2/TransferBid-v1/)、[TransferBid-v2-experimental](bot_training/arena_models/member2/TransferBid-v2-experimental/) | 从 1 号的 information-bid v3 迁移学习。v1 预测仓值和对手最高报价分布，v2 在第四、第五轮增加候选出价评分。各选本版的 `weights.pt`。 |
+| 2 · G-L-T-X | [Kepler-v1](bot_training/arena_models/member3/Kepler-v1/)、[Kepler-v2](bot_training/arena_models/member3/Kepler-v2/) | v1 根据图鉴与线索估值，v2 从第三轮起分别分析三名对手的报价和仪器记录。各选本版的 `weights.pt`。 |
+| 2 · G-L-T-X | [Kepler-v3](bot_training/arena_models/member3/Kepler-v3/)、[Kepler-v4](bot_training/arena_models/member3/Kepler-v4/) | v3 开局选择 v1 或 v2，v4 在 v2 基础上校准第五轮报价。两版均为固定策略，与 v2 共用 `weights.pt`，须搭配各自的 `config.json`。 |
+| 4 · liziyou08 | [C-6122102-a1-enhanced-I5-always](bot_training/arena_models/member4/C-6122102-a1-enhanced-I5-always/)、[C-6122105-a1-enhanced-I5-always](bot_training/arena_models/member4/C-6122105-a1-enhanced-I5-always/) | 无 Oracle 自博弈第五阶段的两次独立训练。6122102 为交付版，6122105 为复验版，各选本版的 `weights.pt`。 |
+
+### 黑箱参赛模型
+
+在「本地排行榜」的参赛名单中搜索「神秘bot」，可直接勾选以下两组共七个席位。仅通过公开接口进行对局、计分、兼容性和资源上限检查。要让黑箱席位参加海报评测，载入样榜设置后再勾选所需版本，重新评测并导出榜单。
+
+| 模型 | 可选席位 | 参赛包来源 |
+|---|---|---|
+| [神秘bot](dist/神秘bot/) | `2-0-2`、`2-0-4`、`2-0-5` | 从小组 `arena-checkpoint` 分支的 `8b3980f` 检查点通过竞技场单 Bot 接口导出 |
+| [更加神秘bot](dist/更加神秘bot/) | `2-999-0`、`2-999-1`、`2-999-2`、`2-999-3` | [仓库参赛包与历史战绩](dist/更加神秘bot/导入与战绩.md) |
+
+在训练竞技场中手动导入「更加神秘bot」时，选择「导入预训练权重」，每包数量填 1，顺序不限。`2-999-0` 为冻结版，其余三个席位保留各自的训练起点。重复导入不会覆盖已有席位。
+
+另有两种固定线性策略可直接上传 `model.py` 和 `config.json`。[线性报价](bot_training/linear_arena/)使用联合训练参数，[手动线性报价](bot_training/linear_manual/)使用手调参数。无 Oracle 各阶段的训练代码和导出步骤见[自博弈说明](bot_training/no_oracle/README.md)。
+
+**历史排名**可查 [information-bid v2 百万局评估](bot_training/reports/information_bid_v2_arena_1m.json)和 [v3 百万局评估](bot_training/reports/information_bid_v3_arena_1m.json)。v3 发布版在该次实验池评估的 26 个 Bot 中排名第 1，实际参赛 154,039 局，局均净收益 124,251，综合得分 110,438。该成绩仅对应当次阵容和评分设置。[训练与配对测试](bot_training/information_bid/v3/README.md)
 
 ### 小组正式池
 
-Bot 编号采用 `原作者-模型-实例`。代他人上传时选择模型原作者。1 为 yuxinyuan，2 为 L_Hospital_，4 为 complexor，0 保留给内置策略。新版单 Bot ZIP 会携带作者，导入时自动沿用。旧 ZIP 和散装文件需手选原作者。永久不可训练的策略只保留一个实例，末位为 `0`，例如恒出 1 的 `0-4-0`。可训练模型从 `1` 起编号，手动冻结和解冻都保留原编号。
+Bot 编号采用 `原作者-模型-实例`。代他人上传时选择模型原作者。0 保留给内置策略。新版单 Bot ZIP 会携带作者，导入时自动沿用。旧 ZIP 和散装文件需手选原作者。永久不可训练的策略只保留一个实例，末位为 `0`，例如恒出 1 的 `0-4-0`。可训练模型从 `1` 起编号，手动冻结和解冻都保留原编号。
 
 安装 NumPy 和 PyTorch 后，首次启动服务会创建 17 种模型、42 个 Bot。原四席池可在 `auction_sim` 目录执行 `python -m arena.roster`，自动备份并一次性导入。已有组内模型池且编号 `4-2` 空闲时，同一命令只补充 Round45。导入保留已完成的任务，旧评估标记为过期。重复启动不重新初始化已训练或已删除的 Bot。
 
 | 模型编号 | 版本 | 初始状态 |
 |---|---|---|
-| 0-1、0-2、0-4 | 手写估值、10 万局完整策略、恒出 1 | 各 1 份，冻结 |
-| 0-3、1-1、1-2 | 10 万局版、v1、v2 的估值架构配手写出价 | 各 5 份随机参数 |
-| 1-3 至 1-6 | 出价 v4、v5、对手统计、逐席轨迹 | 各 1 份，冻结 |
-| 1-7 至 1-10 | 线性初代、仅对手、恢复竞价、联合训练 | 各 1 份，冻结 |
-| 1-11 | GRU Actor-Critic | 5 份随机参数 |
-| 4-1 | 第五轮神经网络竞价 | 5 份随机参数 |
-| 4-2 | Round45 第四、第五轮竞价 | `4-2-0` 为组员原版，冻结。另有 5 份随机初始化的可训练模型 |
+| 0-1、0-2、0-4 | [手写估值、10 万局完整策略、恒出 1](auction_sim/bots/) | 各 1 份，冻结 |
+| 0-3、1-1、1-2 | [岭回归估值](bot_training/arena_models/value.py)，依次沿用 10 万局版、v1、v2 的特征缩放，搭配手写出价 | 各 5 份随机参数 |
+| 1-3、1-4、1-5、1-6 | [v2 估值](auction_sim/bots/)分别搭配出价 v4、出价 v5、对手统计、逐席轨迹 | 各 1 份，冻结 |
+| 1-7、1-8、1-9、1-10 | [线性报价](bot_training/linear_arena/)依次为初代 20 万局、仅对手 50 万局、恢复竞价 50 万局、联合训练 50 万局 | 各 1 份，冻结 |
+| 1-11 | [GRU Actor-Critic](bot_training/arena_models/actor_critic.py) | 5 份随机参数 |
+| 4-1 | [第五轮神经网络竞价](bot_training/arena_models/round5.py) | 5 份随机参数 |
+| 4-2 | [Round45 第四、第五轮竞价](bot_training/arena_models/round45.py) | [原版](bot_training/round5/strengthened/arena_export/) `4-2-0` 冻结，另有 5 份随机初始化的可训练模型 |
 
 Round45 以 `learned-100k` 和已有的第五轮策略为基准，第四、第五轮各有 3 个独立评分网络。全新池的 `4-2-1` 至 `4-2-5` 从随机权重起步。训练时会回放候选出价及其后续对局，耗时高于评估。只统计主对局，回放不计入局数。迁移已训练版本请使用整库检查点，离线训练量与面板训练量分别显示。
 
-1 号为 Xinyuan Yu，4 号为 complexor。冻结的固定策略可评估和陪练，复制时按排名跳过这些唯一版本。估值模型只沿用特征缩放，使用结算后的仓值累计岭回归统计量。第五轮策略冻结 10 万局基准，随机初始化调整网络，用结算后的价差训练，跳过需要另行模拟加赛的歧义标签。Actor-Critic 使用竞技场的整局回报。原版的完整训练权重仍可在普通房间中选择。
+冻结的固定策略可评估和陪练，复制时按排名跳过这些唯一版本。估值模型只沿用特征缩放，使用结算后的仓值累计岭回归统计量。第五轮策略冻结 10 万局基准，随机初始化调整网络，用结算后的价差训练，跳过需要另行模拟加赛的歧义标签。Actor-Critic 使用竞技场的整局回报。原版的完整训练权重仍可在普通房间中选择。[正式池初始化代码](auction_sim/arena/roster.py)
 
 在 `auction_sim` 下运行 `python -m arena.benchmark --mirror` 可用内存中的副本复测。[测速结果与条件](bot_training/reports/arena_cpu.md)
-
-### 第一次跑通训练和评估
-
-已有比赛模型可直接导入。参见 [TransferBid 和 ValueNet 权重与导入说明](bot_training/arena_models/member2/README.md)。
 
 ### 查询仪器使用概率
 
 在「Bot 池」或「评估与进化」点 Bot 编号，打开「仪器使用」。选择近期训练窗口或已完成的某次评估，再切换仪器组。表中同时显示原始次数和占比，默认以持有该组且进入该轮的局数为分母。切换到「持有该组的全部对局」后，表中会多出「未进入该轮」。跳过与无可用仪器计入「未使用」。第六轮加赛不使用仪器。
 
 训练窗口沿用全场最近约 200 万局。每次评估只保留各 Bot 的分组计数，后续评估不会覆盖这些计数。升级前缺失的记录不计入分母，面板单列统计覆盖局数。
+
+### 第一次跑通训练和评估
 
 下面以全新模型池和 CPU 为例。提交任务时点「加入任务队列」，等当前任务完成再做下一步。示例局数只够检查流程，判断强弱时请增加评估局数。
 

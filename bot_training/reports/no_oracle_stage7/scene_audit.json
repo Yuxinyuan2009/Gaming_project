@@ -1,0 +1,172 @@
+{
+  "written_at": "2026-12-22T21:30:28+0800",
+  "stage7_sets": {
+    "split-group0": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "action-group0": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "dev-group0": {
+      "scenes": 4096,
+      "unique": 4096
+    },
+    "review-group0": {
+      "scenes": 8192,
+      "unique": 8192
+    },
+    "split-group1": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "action-group1": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "dev-group1": {
+      "scenes": 4096,
+      "unique": 4096
+    },
+    "review-group1": {
+      "scenes": 8192,
+      "unique": 8192
+    },
+    "split-group2": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "action-group2": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "dev-group2": {
+      "scenes": 4096,
+      "unique": 4096
+    },
+    "review-group2": {
+      "scenes": 8192,
+      "unique": 8192
+    },
+    "split-group3": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "action-group3": {
+      "scenes": 32768,
+      "unique": 32768
+    },
+    "dev-group3": {
+      "scenes": 4096,
+      "unique": 4096
+    },
+    "review-group3": {
+      "scenes": 8192,
+      "unique": 8192
+    },
+    "hand-group0": {
+      "scenes": 12288,
+      "unique": 12288
+    },
+    "mixed-group0": {
+      "scenes": 12288,
+      "unique": 12288
+    },
+    "trained-group0": {
+      "scenes": 12288,
+      "unique": 12288
+    },
+    "strong_extra-group0": {
+      "scenes": 36864,
+      "unique": 36864
+    },
+    "linear-group0": {
+      "scenes": 3072,
+      "unique": 3072
+    }
+  },
+  "triple_duplicates": {
+    "split-group0": 0,
+    "action-group0": 0,
+    "dev-group0": 0,
+    "review-group0": 0,
+    "split-group1": 0,
+    "action-group1": 0,
+    "dev-group1": 0,
+    "review-group1": 0,
+    "split-group2": 0,
+    "action-group2": 0,
+    "dev-group2": 0,
+    "review-group2": 0,
+    "split-group3": 0,
+    "action-group3": 0,
+    "dev-group3": 0,
+    "review-group3": 0,
+    "hand-group0": 0,
+    "mixed-group0": 0,
+    "trained-group0": 0,
+    "strong_extra-group0": 0,
+    "linear-group0": 0
+  },
+  "internal_overlap": [],
+  "historical_sets": {
+    "stage4-dev-group0": 512,
+    "stage4-dev-group1": 512,
+    "stage4-dev-group2": 512,
+    "stage4-dev-group3": 512,
+    "stage4-review-group0": 2048,
+    "stage4-review-group1": 2048,
+    "stage4-review-group2": 2048,
+    "stage4-review-group3": 2048,
+    "stage4-test-group0": 6144,
+    "stage4-test-group1": 6144,
+    "stage4-test-group2": 6144,
+    "stage4-novel-group0": 1500,
+    "stage5-dev-group0": 2048,
+    "stage5-dev-group1": 2048,
+    "stage5-dev-group2": 2048,
+    "stage5-dev-group3": 2048,
+    "stage5-review-group0": 2048,
+    "stage5-review-group1": 2048,
+    "stage5-review-group2": 2048,
+    "stage5-review-group3": 2048,
+    "stage5-test-group0": 12288,
+    "stage5-test-group1": 12288,
+    "stage5-test-group2": 12288,
+    "stage5-additional-group0": 3072,
+    "stage5-additional-group1": 3072,
+    "stage5-fit-group0": 4096,
+    "stage5-fit-group1": 4096,
+    "stage5-fit-group2": 4096,
+    "stage5-fit-group3": 4096,
+    "stage5-enhance_dev-group0": 1024,
+    "stage5-enhance_dev-group1": 1024,
+    "stage5-enhance_dev-group2": 1024,
+    "stage5-enhance_dev-group3": 1024,
+    "stage5-enhance_review-group0": 2048,
+    "stage5-enhance_review-group1": 2048,
+    "stage5-enhance_review-group2": 2048,
+    "stage5-enhance_review-group3": 2048,
+    "stage6-fit-group0": 16384,
+    "stage6-fit-group1": 16384,
+    "stage6-fit-group2": 16384,
+    "stage6-fit-group3": 16384,
+    "stage6-dev-group0": 2048,
+    "stage6-dev-group1": 2048,
+    "stage6-dev-group2": 2048,
+    "stage6-dev-group3": 2048,
+    "stage6-review-group0": 2048,
+    "stage6-review-group1": 2048,
+    "stage6-review-group2": 2048,
+    "stage6-review-group3": 2048,
+    "stage6-hand-group0": 12288,
+    "stage6-mixed-group0": 12288,
+    "stage6-trained-group0": 12288,
+    "stage6-strong_extra-group0": 12288,
+    "stage6-linear-group0": 3072
+  },
+  "historical_pairs_total": 252380,
+  "historical_overlap": [],
+  "ok": true
+}

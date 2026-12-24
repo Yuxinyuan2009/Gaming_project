@@ -1,0 +1,6427 @@
+{
+  "locked": "Q",
+  "external_mode": "selected",
+  "selected_kind": "Q",
+  "families": [
+    "B",
+    "R",
+    "selected",
+    "exit"
+  ],
+  "point": {
+    "exit_abs_hand": -4597.5700276692705,
+    "exit_abs_mixed": -3113.2303263346353,
+    "exit_abs_trained": -6613.588948567708,
+    "exit_abs_strong_shared": -3564.0654907226562,
+    "exit_abs_strong_extra": -3278.0267333984375,
+    "exit_abs_strong": -3349.536422729492,
+    "exit_abs_linear": -9681.395833333334,
+    "exit_abs_main": -4774.796434190538,
+    "abs_B_hand": 24381.5896097819,
+    "abs_B_hand_w0": 23803.913635253906,
+    "abs_B_hand_w1": 24959.265584309895,
+    "vs_exit_B_hand": 28979.15963745117,
+    "vs_exit_B_hand_w0": 28401.483662923176,
+    "vs_exit_B_hand_w1": 29556.835611979164,
+    "abs_B_mixed": 8037.775583902994,
+    "abs_B_mixed_w0": 7293.2428792317705,
+    "abs_B_mixed_w1": 8782.308288574219,
+    "vs_exit_B_mixed": 11151.005910237629,
+    "vs_exit_B_mixed_w0": 10406.473205566406,
+    "vs_exit_B_mixed_w1": 11895.538614908854,
+    "abs_B_trained": 5055.862091064453,
+    "abs_B_trained_w0": 5530.869079589844,
+    "abs_B_trained_w1": 4580.8551025390625,
+    "vs_exit_B_trained": 11669.45103963216,
+    "vs_exit_B_trained_w0": 12144.45802815755,
+    "vs_exit_B_trained_w1": 11194.44405110677,
+    "abs_B_strong_shared": -165.82718912760419,
+    "abs_B_strong_shared_w0": -1308.5037841796875,
+    "abs_B_strong_shared_w1": 976.8494059244791,
+    "vs_exit_B_strong_shared": 3398.2383015950522,
+    "vs_exit_B_strong_shared_w0": 2255.5617065429688,
+    "vs_exit_B_strong_shared_w1": 4540.914896647136,
+    "abs_B_strong_extra": 4066.7519632975263,
+    "abs_B_strong_extra_w0": 4006.7720879448784,
+    "abs_B_strong_extra_w1": 4126.731838650174,
+    "vs_exit_B_strong_extra": 7344.778696695964,
+    "vs_exit_B_strong_extra_w0": 7284.798821343316,
+    "vs_exit_B_strong_extra_w1": 7404.758572048611,
+    "abs_B_strong": 3008.607175191243,
+    "abs_B_strong_w0": 2677.953119913737,
+    "abs_B_strong_w1": 3339.26123046875,
+    "vs_exit_B_strong": 6358.143597920735,
+    "vs_exit_B_strong_w0": 6027.489542643229,
+    "vs_exit_B_strong_w1": 6688.797653198242,
+    "abs_B_linear": 24302.659871419273,
+    "abs_B_linear_w0": 18536.423502604168,
+    "abs_B_linear_w1": 30068.896240234375,
+    "vs_exit_B_linear": 33984.05570475261,
+    "vs_exit_B_linear_w0": 28217.8193359375,
+    "vs_exit_B_linear_w1": 39750.29207356771,
+    "abs_B_main": 12491.742428249781,
+    "abs_B_main_w0": 12209.341864691838,
+    "abs_B_main_w1": 12774.142991807725,
+    "vs_exit_B_main": 17266.53886244032,
+    "vs_exit_B_main_w0": 16984.138298882375,
+    "vs_exit_B_main_w1": 17548.939425998262,
+    "abs_R_hand": 23983.274200439453,
+    "abs_R_hand_w0": 23204.577311197918,
+    "abs_R_hand_w1": 24761.97108968099,
+    "vs_exit_R_hand": 28580.844228108723,
+    "vs_exit_R_hand_w0": 27802.147338867188,
+    "vs_exit_R_hand_w1": 29359.541117350258,
+    "abs_R_mixed": 7354.433654785156,
+    "abs_R_mixed_w0": 6453.047424316406,
+    "abs_R_mixed_w1": 8255.819885253906,
+    "vs_exit_R_mixed": 10467.663981119791,
+    "vs_exit_R_mixed_w0": 9566.277750651041,
+    "vs_exit_R_mixed_w1": 11369.050211588541,
+    "abs_R_trained": 4332.635701497396,
+    "abs_R_trained_w0": 4139.410563151042,
+    "abs_R_trained_w1": 4525.86083984375,
+    "vs_exit_R_trained": 10946.224650065105,
+    "vs_exit_R_trained_w0": 10752.99951171875,
+    "vs_exit_R_trained_w1": 11139.449788411457,
+    "abs_R_strong_shared": -1014.2825826009115,
+    "abs_R_strong_shared_w0": -2361.796101888021,
+    "abs_R_strong_shared_w1": 333.23093668619794,
+    "vs_exit_R_strong_shared": 2549.7829081217446,
+    "vs_exit_R_strong_shared_w0": 1202.2693888346353,
+    "vs_exit_R_strong_shared_w1": 3897.296427408854,
+    "abs_R_strong_extra": 3430.8446858723955,
+    "abs_R_strong_extra_w0": 3023.493598090278,
+    "abs_R_strong_extra_w1": 3838.1957736545137,
+    "vs_exit_R_strong_extra": 6708.871419270833,
+    "vs_exit_R_strong_extra_w0": 6301.520331488715,
+    "vs_exit_R_strong_extra_w1": 7116.222507052951,
+    "abs_R_strong": 2319.5628687540693,
+    "abs_R_strong_w0": 1677.1711730957031,
+    "abs_R_strong_w1": 2961.954564412435,
+    "vs_exit_R_strong": 5669.0992914835615,
+    "vs_exit_R_strong_w0": 5026.707595825195,
+    "vs_exit_R_strong_w1": 6311.490987141928,
+    "abs_R_linear": 24617.26444498698,
+    "abs_R_linear_w0": 19468.149088541668,
+    "abs_R_linear_w1": 29766.379801432293,
+    "vs_exit_R_linear": 34298.66027832031,
+    "vs_exit_R_linear_w0": 29149.544921875,
+    "vs_exit_R_linear_w1": 39447.775634765625,
+    "abs_R_main": 11890.114518907334,
+    "abs_R_main_w0": 11265.678432888455,
+    "abs_R_main_w1": 12514.550604926213,
+    "vs_exit_R_main": 16664.91095309787,
+    "vs_exit_R_main_w0": 16040.474867078992,
+    "vs_exit_R_main_w1": 17289.34703911675,
+    "abs_selected_hand": 25285.378143310547,
+    "abs_selected_hand_w0": 24176.006571451824,
+    "abs_selected_hand_w1": 26394.74971516927,
+    "vs_exit_selected_hand": 29882.948170979816,
+    "vs_exit_selected_hand_w0": 28773.576599121094,
+    "vs_exit_selected_hand_w1": 30992.31974283854,
+    "abs_selected_mixed": 8969.760355631512,
+    "abs_selected_mixed_w0": 8127.182312011719,
+    "abs_selected_mixed_w1": 9812.338399251303,
+    "vs_exit_selected_mixed": 12082.990681966146,
+    "vs_exit_selected_mixed_w0": 11240.412638346354,
+    "vs_exit_selected_mixed_w1": 12925.568725585938,
+    "abs_selected_trained": 4747.399139404297,
+    "abs_selected_trained_w0": 4767.823669433594,
+    "abs_selected_trained_w1": 4726.974609375,
+    "vs_exit_selected_trained": 11360.988087972004,
+    "vs_exit_selected_trained_w0": 11381.4126180013,
+    "vs_exit_selected_trained_w1": 11340.563557942707,
+    "abs_selected_strong_shared": 2437.6316833496094,
+    "abs_selected_strong_shared_w0": 1585.5285034179688,
+    "abs_selected_strong_shared_w1": 3289.73486328125,
+    "vs_exit_selected_strong_shared": 6001.697174072266,
+    "vs_exit_selected_strong_shared_w0": 5149.593994140625,
+    "vs_exit_selected_strong_shared_w1": 6853.800354003906,
+    "abs_selected_strong_extra": 4904.501837836371,
+    "abs_selected_strong_extra_w0": 4471.385918511285,
+    "abs_selected_strong_extra_w1": 5337.617757161458,
+    "vs_exit_selected_strong_extra": 8182.528571234809,
+    "vs_exit_selected_strong_extra_w0": 7749.412651909723,
+    "vs_exit_selected_strong_extra_w1": 8615.644490559895,
+    "abs_selected_strong": 4287.784299214681,
+    "abs_selected_strong_w0": 3749.9215647379556,
+    "abs_selected_strong_w1": 4825.647033691406,
+    "vs_exit_selected_strong": 7637.320721944173,
+    "vs_exit_selected_strong_w0": 7099.457987467447,
+    "vs_exit_selected_strong_w1": 8175.183456420898,
+    "abs_selected_linear": 26357.520629882812,
+    "abs_selected_linear_w0": 17983.060302734375,
+    "abs_selected_linear_w1": 34731.98095703125,
+    "vs_exit_selected_linear": 36038.91646321615,
+    "vs_exit_selected_linear_w0": 27664.45613606771,
+    "vs_exit_selected_linear_w1": 44413.376790364586,
+    "abs_selected_main": 13000.845879448785,
+    "abs_selected_main_w0": 12357.004184299047,
+    "abs_selected_main_w1": 13644.687574598523,
+    "vs_exit_selected_main": 17775.642313639324,
+    "vs_exit_selected_main_w0": 17131.800618489586,
+    "vs_exit_selected_main_w1": 18419.484008789062,
+    "abs_exit_hand": -4597.5700276692705,
+    "abs_exit_hand_w0": -4597.5700276692705,
+    "abs_exit_hand_w1": -4597.5700276692705,
+    "vs_exit_exit_hand": 0.0,
+    "vs_exit_exit_hand_w0": 0.0,
+    "vs_exit_exit_hand_w1": 0.0,
+    "abs_exit_mixed": -3113.2303263346353,
+    "abs_exit_mixed_w0": -3113.2303263346353,
+    "abs_exit_mixed_w1": -3113.2303263346353,
+    "vs_exit_exit_mixed": 0.0,
+    "vs_exit_exit_mixed_w0": 0.0,
+    "vs_exit_exit_mixed_w1": 0.0,
+    "abs_exit_trained": -6613.588948567708,
+    "abs_exit_trained_w0": -6613.588948567708,
+    "abs_exit_trained_w1": -6613.588948567708,
+    "vs_exit_exit_trained": 0.0,
+    "vs_exit_exit_trained_w0": 0.0,
+    "vs_exit_exit_trained_w1": 0.0,
+    "abs_exit_strong_shared": -3564.0654907226562,
+    "abs_exit_strong_shared_w0": -3564.0654907226562,
+    "abs_exit_strong_shared_w1": -3564.0654907226562,
+    "vs_exit_exit_strong_shared": 0.0,
+    "vs_exit_exit_strong_shared_w0": 0.0,
+    "vs_exit_exit_strong_shared_w1": 0.0,
+    "abs_exit_strong_extra": -3278.0267333984375,
+    "abs_exit_strong_extra_w0": -3278.0267333984375,
+    "abs_exit_strong_extra_w1": -3278.0267333984375,
+    "vs_exit_exit_strong_extra": 0.0,
+    "vs_exit_exit_strong_extra_w0": 0.0,
+    "vs_exit_exit_strong_extra_w1": 0.0,
+    "abs_exit_strong": -3349.536422729492,
+    "abs_exit_strong_w0": -3349.536422729492,
+    "abs_exit_strong_w1": -3349.536422729492,
+    "vs_exit_exit_strong": 0.0,
+    "vs_exit_exit_strong_w0": 0.0,
+    "vs_exit_exit_strong_w1": 0.0,
+    "abs_exit_linear": -9681.395833333334,
+    "abs_exit_linear_w0": -9681.395833333334,
+    "abs_exit_linear_w1": -9681.395833333334,
+    "vs_exit_exit_linear": 0.0,
+    "vs_exit_exit_linear_w0": 0.0,
+    "vs_exit_exit_linear_w1": 0.0,
+    "abs_exit_main": -4774.796434190538,
+    "abs_exit_main_w0": -4774.796434190538,
+    "abs_exit_main_w1": -4774.796434190538,
+    "vs_exit_exit_main": 0.0,
+    "vs_exit_exit_main_w0": 0.0,
+    "vs_exit_exit_main_w1": 0.0,
+    "delta_R_hand": -398.3154093424455,
+    "delta_R_hand_w0": -599.3363240559884,
+    "delta_R_hand_w1": -197.29449462890625,
+    "delta_R_mixed": -683.3419291178379,
+    "delta_R_mixed_w0": -840.1954549153643,
+    "delta_R_mixed_w1": -526.4884033203125,
+    "delta_R_trained": -723.2263895670567,
+    "delta_R_trained_w0": -1391.4585164388018,
+    "delta_R_trained_w1": -54.9942626953125,
+    "delta_R_strong_shared": -848.4553934733074,
+    "delta_R_strong_shared_w0": -1053.2923177083335,
+    "delta_R_strong_shared_w1": -643.6184692382812,
+    "delta_R_strong_extra": -635.9072774251308,
+    "delta_R_strong_extra_w0": -983.2784898546006,
+    "delta_R_strong_extra_w1": -288.5360649956601,
+    "delta_R_strong": -689.0443064371739,
+    "delta_R_strong_w0": -1000.7819468180337,
+    "delta_R_strong_w1": -377.30666605631495,
+    "delta_R_linear": 314.6045735677071,
+    "delta_R_linear_w0": 931.7255859375,
+    "delta_R_linear_w1": -302.5164388020821,
+    "delta_R_main": -601.6279093424473,
+    "delta_R_main_w0": -943.663431803383,
+    "delta_R_main_w1": -259.59238688151163,
+    "delta_selected_hand": 903.7885335286483,
+    "delta_selected_hand_w0": 372.0929361979179,
+    "delta_selected_hand_w1": 1435.484130859375,
+    "delta_selected_mixed": 931.9847717285174,
+    "delta_selected_mixed_w0": 833.9394327799482,
+    "delta_selected_mixed_w1": 1030.030110677084,
+    "delta_selected_trained": -308.46295166015625,
+    "delta_selected_trained_w0": -763.04541015625,
+    "delta_selected_trained_w1": 146.1195068359375,
+    "delta_selected_strong_shared": 2603.4588724772134,
+    "delta_selected_strong_shared_w0": 2894.0322875976562,
+    "delta_selected_strong_shared_w1": 2312.885457356771,
+    "delta_selected_strong_extra": 837.7498745388448,
+    "delta_selected_strong_extra_w0": 464.6138305664067,
+    "delta_selected_strong_extra_w1": 1210.8859185112842,
+    "delta_selected_strong": 1279.1771240234375,
+    "delta_selected_strong_w0": 1071.9684448242188,
+    "delta_selected_strong_w1": 1486.3858032226562,
+    "delta_selected_linear": 2054.8607584635392,
+    "delta_selected_linear_w0": -553.3631998697929,
+    "delta_selected_linear_w1": 4663.084716796875,
+    "delta_selected_main": 509.10345119900376,
+    "delta_selected_main_w0": 147.6623196072087,
+    "delta_selected_main_w1": 870.5445827907988,
+    "selected_minus_R_hand": 1302.1039428710938,
+    "selected_minus_R_hand_w0": 971.4292602539062,
+    "selected_minus_R_hand_w1": 1632.7786254882812,
+    "selected_minus_R_mixed": 1615.3267008463554,
+    "selected_minus_R_mixed_w0": 1674.1348876953125,
+    "selected_minus_R_mixed_w1": 1556.5185139973964,
+    "selected_minus_R_trained": 414.76343790690044,
+    "selected_minus_R_trained_w0": 628.4131062825518,
+    "selected_minus_R_trained_w1": 201.11376953125,
+    "selected_minus_R_strong_shared": 3451.914265950521,
+    "selected_minus_R_strong_shared_w0": 3947.3246053059897,
+    "selected_minus_R_strong_shared_w1": 2956.5039265950522,
+    "selected_minus_R_strong_extra": 1473.6571519639756,
+    "selected_minus_R_strong_extra_w0": 1447.8923204210073,
+    "selected_minus_R_strong_extra_w1": 1499.4219835069443,
+    "selected_minus_R_strong": 1968.2214304606114,
+    "selected_minus_R_strong_w0": 2072.7503916422525,
+    "selected_minus_R_strong_w1": 1863.6924692789712,
+    "selected_minus_R_linear": 1740.2561848958321,
+    "selected_minus_R_linear_w0": -1485.0887858072929,
+    "selected_minus_R_linear_w1": 4965.601155598957,
+    "selected_minus_R_main": 1110.731360541451,
+    "selected_minus_R_main_w0": 1091.3257514105917,
+    "selected_minus_R_main_w1": 1130.1369696723104
+  },
+  "ci95": {
+    "exit_abs_hand": [
+      -4931.822507222493,
+      -4280.228693135579
+    ],
+    "exit_abs_mixed": [
+      -3431.2804911295575,
+      -2785.9428563435877
+    ],
+    "exit_abs_trained": [
+      -6888.570475769044,
+      -6331.113796488444
+    ],
+    "exit_abs_strong_shared": [
+      -3882.0927098592124,
+      -3248.4093490600585
+    ],
+    "exit_abs_strong_extra": [
+      -3463.6738627115883,
+      -3098.4296376546226
+    ],
+    "exit_abs_strong": [
+      -3512.220620727539,
+      -3193.9372222900392
+    ],
+    "exit_abs_linear": [
+      -10182.15760091146,
+      -9183.135469563802
+    ],
+    "exit_abs_main": [
+      -4955.689737108019,
+      -4601.244321017795
+    ],
+    "abs_B_hand": [
+      16725.957347615557,
+      32599.64535827636
+    ],
+    "abs_B_hand_w0": [
+      15958.398478698731,
+      32192.826492818192
+    ],
+    "abs_B_hand_w1": [
+      16638.170355733233,
+      34142.32778065998
+    ],
+    "vs_exit_B_hand": [
+      21234.825723520913,
+      37232.564667256665
+    ],
+    "vs_exit_B_hand_w0": [
+      20432.08314666748,
+      36852.15525716146
+    ],
+    "vs_exit_B_hand_w1": [
+      21186.559864298502,
+      38804.25860900878
+    ],
+    "abs_B_mixed": [
+      1472.36110051473,
+      15650.495445251454
+    ],
+    "abs_B_mixed_w0": [
+      291.9134745279949,
+      15403.22569478352
+    ],
+    "abs_B_mixed_w1": [
+      1519.5452763875328,
+      17009.837194315594
+    ],
+    "vs_exit_B_mixed": [
+      4562.615800476074,
+      18845.702419281002
+    ],
+    "vs_exit_B_mixed_w0": [
+      3383.7092748006185,
+      18600.336238098138
+    ],
+    "vs_exit_B_mixed_w1": [
+      4596.297109476725,
+      20073.109599304196
+    ],
+    "abs_B_trained": [
+      -1337.4937901814778,
+      12127.554297637938
+    ],
+    "abs_B_trained_w0": [
+      -1605.3919698079426,
+      12870.305982971187
+    ],
+    "abs_B_trained_w1": [
+      -2498.414776611328,
+      12427.864699808744
+    ],
+    "vs_exit_B_trained": [
+      5170.362146504721,
+      18752.57680892944
+    ],
+    "vs_exit_B_trained_w0": [
+      4995.351594543457,
+      19520.416654968263
+    ],
+    "vs_exit_B_trained_w1": [
+      4030.574551900228,
+      19105.867172241207
+    ],
+    "abs_B_strong_shared": [
+      -6083.391659545898,
+      6373.676217142733
+    ],
+    "abs_B_strong_shared_w0": [
+      -7617.523680114747,
+      5855.281050618476
+    ],
+    "abs_B_strong_shared_w1": [
+      -5711.176260375977,
+      8429.488040161132
+    ],
+    "vs_exit_B_strong_shared": [
+      -2564.851932017008,
+      9981.062523651115
+    ],
+    "vs_exit_B_strong_shared_w0": [
+      -4143.080876668294,
+      9434.704748026525
+    ],
+    "vs_exit_B_strong_shared_w1": [
+      -2223.6497980753584,
+      12049.930150349932
+    ],
+    "abs_B_strong_extra": [
+      244.91845838758687,
+      7889.363741641573
+    ],
+    "abs_B_strong_extra_w0": [
+      -240.40670539008244,
+      8297.543449571398
+    ],
+    "abs_B_strong_extra_w1": [
+      -348.4464452107747,
+      8456.181555514862
+    ],
+    "vs_exit_B_strong_extra": [
+      3486.0099068535696,
+      11226.575191497801
+    ],
+    "vs_exit_B_strong_extra_w0": [
+      3028.482800462511,
+      11582.661125861274
+    ],
+    "vs_exit_B_strong_extra_w1": [
+      2945.821294487847,
+      11760.336453247068
+    ],
+    "abs_B_strong": [
+      -258.8878148396809,
+      6220.90422852834
+    ],
+    "abs_B_strong_w0": [
+      -824.7875119527181,
+      6368.0633731842
+    ],
+    "abs_B_strong_w1": [
+      -400.8957035064697,
+      7239.268320465086
+    ],
+    "vs_exit_B_strong": [
+      3068.4737707138065,
+      9579.025311215715
+    ],
+    "vs_exit_B_strong_w0": [
+      2528.694181315104,
+      9706.070608901975
+    ],
+    "vs_exit_B_strong_w1": [
+      2930.709869257609,
+      10588.864145278929
+    ],
+    "abs_B_linear": [
+      10466.808038330078,
+      39792.3598836263
+    ],
+    "abs_B_linear_w0": [
+      4614.887078857422,
+      35055.16369018554
+    ],
+    "abs_B_linear_w1": [
+      12342.682234700522,
+      50380.13006591796
+    ],
+    "vs_exit_B_linear": [
+      20017.629375203454,
+      49450.695219930014
+    ],
+    "vs_exit_B_linear_w0": [
+      14125.82720336914,
+      44710.822855631464
+    ],
+    "vs_exit_B_linear_w1": [
+      22052.413728841148,
+      60078.827992757164
+    ],
+    "abs_B_main": [
+      8385.241874949139,
+      16905.75197363958
+    ],
+    "abs_B_main_w0": [
+      7800.269432067871,
+      16707.40354732937
+    ],
+    "abs_B_main_w1": [
+      8242.468022833931,
+      17623.45948774548
+    ],
+    "vs_exit_B_main": [
+      13123.968548329673,
+      21651.198819817426
+    ],
+    "vs_exit_B_main_w0": [
+      12544.253329976398,
+      21480.56753336588
+    ],
+    "vs_exit_B_main_w1": [
+      13035.536010572645,
+      22418.004615275062
+    ],
+    "abs_R_hand": [
+      16304.61517384847,
+      32176.427888488764
+    ],
+    "abs_R_hand_w0": [
+      15311.799758402505,
+      31641.201952616375
+    ],
+    "abs_R_hand_w1": [
+      16364.49515431722,
+      33966.396204630524
+    ],
+    "vs_exit_R_hand": [
+      20833.61566136678,
+      36827.8215985616
+    ],
+    "vs_exit_R_hand_w0": [
+      19822.003813171388,
+      36276.93327534993
+    ],
+    "vs_exit_R_hand_w1": [
+      20951.69595387777,
+      38596.281286621095
+    ],
+    "abs_R_mixed": [
+      793.4436991373697,
+      14966.428636678054
+    ],
+    "abs_R_mixed_w0": [
+      -554.5579432169595,
+      14553.541253662092
+    ],
+    "abs_R_mixed_w1": [
+      959.0559580485027,
+      16469.054906717935
+    ],
+    "vs_exit_R_mixed": [
+      3872.7501566569013,
+      18132.19399439494
+    ],
+    "vs_exit_R_mixed_w0": [
+      2553.3752268473304,
+      17760.584162394196
+    ],
+    "vs_exit_R_mixed_w1": [
+      4047.3592763264974,
+      19595.522061157226
+    ],
+    "abs_R_trained": [
+      -2058.0023607889807,
+      11291.381651814774
+    ],
+    "abs_R_trained_w0": [
+      -2865.0246897379557,
+      11498.4253926595
+    ],
+    "abs_R_trained_w1": [
+      -2594.287307739258,
+      12487.407747904457
+    ],
+    "vs_exit_R_trained": [
+      4446.813366953532,
+      17926.990745290117
+    ],
+    "vs_exit_R_trained_w0": [
+      3710.990930684408,
+      18119.754643758115
+    ],
+    "vs_exit_R_trained_w1": [
+      3983.2811152140303,
+      19112.865006510416
+    ],
+    "abs_R_strong_shared": [
+      -6954.378707885742,
+      5581.432592264809
+    ],
+    "abs_R_strong_shared_w0": [
+      -8679.460907999674,
+      4832.9171218872025
+    ],
+    "abs_R_strong_shared_w1": [
+      -6342.96998240153,
+      7735.095413716617
+    ],
+    "vs_exit_R_strong_shared": [
+      -3370.296311950684,
+      9163.190311177561
+    ],
+    "vs_exit_R_strong_shared_w0": [
+      -5160.769309997558,
+      8404.420578002917
+    ],
+    "vs_exit_R_strong_shared_w1": [
+      -2816.7361440022787,
+      11410.181696065261
+    ],
+    "abs_R_strong_extra": [
+      -432.20087356567365,
+      7265.145077768961
+    ],
+    "abs_R_strong_extra_w0": [
+      -1213.4621982150607,
+      7330.511950853134
+    ],
+    "abs_R_strong_extra_w1": [
+      -668.7600355360242,
+      8319.233407084146
+    ],
+    "vs_exit_R_strong_extra": [
+      2855.2185563829207,
+      10587.006814829507
+    ],
+    "vs_exit_R_strong_extra_w0": [
+      2054.8591985066737,
+      10623.26919979519
+    ],
+    "vs_exit_R_strong_extra_w1": [
+      2572.185364617242,
+      11620.421290588378
+    ],
+    "abs_R_strong": [
+      -985.1801436106363,
+      5541.727417882283
+    ],
+    "abs_R_strong_w0": [
+      -1813.3381587982176,
+      5356.803763198851
+    ],
+    "abs_R_strong_w1": [
+      -797.0617720286051,
+      6871.597957229614
+    ],
+    "vs_exit_R_strong": [
+      2356.2794242858886,
+      8913.959859911602
+    ],
+    "vs_exit_R_strong_w0": [
+      1514.9618567148848,
+      8714.84743550618
+    ],
+    "vs_exit_R_strong_w1": [
+      2541.366613260905,
+      10241.319883728022
+    ],
+    "abs_R_linear": [
+      10434.667229207356,
+      40428.56318155925
+    ],
+    "abs_R_linear_w0": [
+      5243.009096272786,
+      36223.32299194336
+    ],
+    "abs_R_linear_w1": [
+      12161.351129150391,
+      50035.361281331374
+    ],
+    "vs_exit_R_linear": [
+      20136.157579549155,
+      50121.904659016924
+    ],
+    "vs_exit_R_linear_w0": [
+      14798.26575724284,
+      45912.10766194661
+    ],
+    "vs_exit_R_linear_w1": [
+      21796.42068888346,
+      59778.99743855793
+    ],
+    "abs_R_main": [
+      7792.73919889662,
+      16311.681207444928
+    ],
+    "abs_R_main_w0": [
+      6876.096357387967,
+      15809.115203857418
+    ],
+    "abs_R_main_w1": [
+      7969.80473751492,
+      17378.478573777935
+    ],
+    "vs_exit_R_main": [
+      12566.509209442138,
+      21053.769667646604
+    ],
+    "vs_exit_R_main_w0": [
+      11632.334997728136,
+      20570.93906470404
+    ],
+    "vs_exit_R_main_w1": [
+      12735.5892545912,
+      22183.39901411268
+    ],
+    "abs_selected_hand": [
+      17517.563647206625,
+      33555.84679234822
+    ],
+    "abs_selected_hand_w0": [
+      16280.761281840007,
+      32461.668095397938
+    ],
+    "abs_selected_hand_w1": [
+      17870.980760192873,
+      35768.733164469384
+    ],
+    "vs_exit_selected_hand": [
+      22174.111909993488,
+      38198.77567621867
+    ],
+    "vs_exit_selected_hand_w0": [
+      20867.48235880534,
+      37156.80990346273
+    ],
+    "vs_exit_selected_hand_w1": [
+      22460.20777130127,
+      40466.37918395996
+    ],
+    "abs_selected_mixed": [
+      2196.7603014628094,
+      16763.888832600907
+    ],
+    "abs_selected_mixed_w0": [
+      1141.3917953491211,
+      16238.676453145343
+    ],
+    "abs_selected_mixed_w1": [
+      2241.86437886556,
+      18509.001527404773
+    ],
+    "vs_exit_selected_mixed": [
+      5297.422850036621,
+      19876.18125406901
+    ],
+    "vs_exit_selected_mixed_w0": [
+      4201.079004923502,
+      19363.696928914385
+    ],
+    "vs_exit_selected_mixed_w1": [
+      5311.020763651531,
+      21692.106487019853
+    ],
+    "abs_selected_trained": [
+      -1665.675900522868,
+      11770.616729227702
+    ],
+    "abs_selected_trained_w0": [
+      -2151.8313741048178,
+      12028.551452128091
+    ],
+    "abs_selected_trained_w1": [
+      -2459.7003397623694,
+      12750.601942443845
+    ],
+    "vs_exit_selected_trained": [
+      4875.506701151531,
+      18450.16441472371
+    ],
+    "vs_exit_selected_trained_w0": [
+      4460.9867604573565,
+      18694.744601440423
+    ],
+    "vs_exit_selected_trained_w1": [
+      4095.470691935222,
+      19406.522396850585
+    ],
+    "abs_selected_strong_shared": [
+      -4174.432481384278,
+      9641.775994364416
+    ],
+    "abs_selected_strong_shared_w0": [
+      -4831.696026102702,
+      8881.726039123534
+    ],
+    "abs_selected_strong_shared_w1": [
+      -4469.79025217692,
+      11711.601067097974
+    ],
+    "vs_exit_selected_strong_shared": [
+      -634.7038187662763,
+      13278.79792734782
+    ],
+    "vs_exit_selected_strong_shared_w0": [
+      -1292.7111958821615,
+      12478.367346191404
+    ],
+    "vs_exit_selected_strong_shared_w1": [
+      -956.1912577311197,
+      15346.340367126459
+    ],
+    "abs_selected_strong_extra": [
+      971.7134290907119,
+      8908.277946302627
+    ],
+    "abs_selected_strong_extra_w0": [
+      316.3217641194662,
+      8903.86015964084
+    ],
+    "abs_selected_strong_extra_w1": [
+      650.6309253268772,
+      10026.602480909558
+    ],
+    "vs_exit_selected_strong_extra": [
+      4244.699161868625,
+      12206.010603671602
+    ],
+    "vs_exit_selected_strong_extra_w0": [
+      3551.2091496785483,
+      12203.550105624729
+    ],
+    "vs_exit_selected_strong_extra_w1": [
+      3921.581297810873,
+      13349.44641503228
+    ],
+    "abs_selected_strong": [
+      883.3012258529665,
+      7737.936963780714
+    ],
+    "abs_selected_strong_w0": [
+      233.25259602864588,
+      7512.335427983596
+    ],
+    "abs_selected_strong_w1": [
+      801.0999340057374,
+      8933.637498855589
+    ],
+    "vs_exit_selected_strong": [
+      4211.353420829773,
+      11111.064644495646
+    ],
+    "vs_exit_selected_strong_w0": [
+      3567.600583902995,
+      10891.050442759197
+    ],
+    "vs_exit_selected_strong_w1": [
+      4131.493125788371,
+      12329.579665883382
+    ],
+    "abs_selected_linear": [
+      11957.290840657552,
+      42330.25443725584
+    ],
+    "abs_selected_linear_w0": [
+      5416.920310465495,
+      32191.51818033853
+    ],
+    "abs_selected_linear_w1": [
+      15255.465954589843,
+      56693.005299886034
+    ],
+    "vs_exit_selected_linear": [
+      21619.505345662437,
+      52178.395768229166
+    ],
+    "vs_exit_selected_linear_w0": [
+      15113.448874918618,
+      41931.55184936523
+    ],
+    "vs_exit_selected_linear_w1": [
+      24861.218251546223,
+      66414.7987467448
+    ],
+    "abs_selected_main": [
+      8910.712745242648,
+      17355.17028884887
+    ],
+    "abs_selected_main_w0": [
+      8091.141922166612,
+      16838.989181857636
+    ],
+    "abs_selected_main_w1": [
+      9067.721859910753,
+      18555.767405192055
+    ],
+    "vs_exit_selected_main": [
+      13654.530039638945,
+      22202.541693793402
+    ],
+    "vs_exit_selected_main_w0": [
+      12841.271207004125,
+      21615.519108920624
+    ],
+    "vs_exit_selected_main_w1": [
+      13849.337760925295,
+      23350.459481472433
+    ],
+    "abs_exit_hand": [
+      -4931.822507222493,
+      -4280.228693135579
+    ],
+    "abs_exit_hand_w0": [
+      -4931.822507222493,
+      -4280.228693135579
+    ],
+    "abs_exit_hand_w1": [
+      -4931.822507222493,
+      -4280.228693135579
+    ],
+    "vs_exit_exit_hand": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_hand_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_hand_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_mixed": [
+      -3431.2804911295575,
+      -2785.9428563435877
+    ],
+    "abs_exit_mixed_w0": [
+      -3431.2804911295575,
+      -2785.9428563435877
+    ],
+    "abs_exit_mixed_w1": [
+      -3431.2804911295575,
+      -2785.9428563435877
+    ],
+    "vs_exit_exit_mixed": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_mixed_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_mixed_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_trained": [
+      -6888.570475769044,
+      -6331.113796488444
+    ],
+    "abs_exit_trained_w0": [
+      -6888.570475769044,
+      -6331.113796488444
+    ],
+    "abs_exit_trained_w1": [
+      -6888.570475769044,
+      -6331.113796488444
+    ],
+    "vs_exit_exit_trained": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_trained_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_trained_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_strong_shared": [
+      -3882.0927098592124,
+      -3248.4093490600585
+    ],
+    "abs_exit_strong_shared_w0": [
+      -3882.0927098592124,
+      -3248.4093490600585
+    ],
+    "abs_exit_strong_shared_w1": [
+      -3882.0927098592124,
+      -3248.4093490600585
+    ],
+    "vs_exit_exit_strong_shared": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_shared_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_shared_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_strong_extra": [
+      -3463.6738627115883,
+      -3098.4296376546226
+    ],
+    "abs_exit_strong_extra_w0": [
+      -3463.6738627115883,
+      -3098.4296376546226
+    ],
+    "abs_exit_strong_extra_w1": [
+      -3463.6738627115883,
+      -3098.4296376546226
+    ],
+    "vs_exit_exit_strong_extra": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_extra_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_extra_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_strong": [
+      -3512.220620727539,
+      -3193.9372222900392
+    ],
+    "abs_exit_strong_w0": [
+      -3512.220620727539,
+      -3193.9372222900392
+    ],
+    "abs_exit_strong_w1": [
+      -3512.220620727539,
+      -3193.9372222900392
+    ],
+    "vs_exit_exit_strong": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_strong_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_linear": [
+      -10182.15760091146,
+      -9183.135469563802
+    ],
+    "abs_exit_linear_w0": [
+      -10182.15760091146,
+      -9183.135469563802
+    ],
+    "abs_exit_linear_w1": [
+      -10182.15760091146,
+      -9183.135469563802
+    ],
+    "vs_exit_exit_linear": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_linear_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_linear_w1": [
+      0.0,
+      0.0
+    ],
+    "abs_exit_main": [
+      -4955.689737108019,
+      -4601.244321017795
+    ],
+    "abs_exit_main_w0": [
+      -4955.689737108019,
+      -4601.244321017795
+    ],
+    "abs_exit_main_w1": [
+      -4955.689737108019,
+      -4601.244321017795
+    ],
+    "vs_exit_exit_main": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_main_w0": [
+      0.0,
+      0.0
+    ],
+    "vs_exit_exit_main_w1": [
+      0.0,
+      0.0
+    ],
+    "delta_R_hand": [
+      -758.3191055297827,
+      89.23906733195096
+    ],
+    "delta_R_hand_w0": [
+      -755.3802185058594,
+      -432.02395680745457
+    ],
+    "delta_R_hand_w1": [
+      -894.9501759846994,
+      769.2567927042642
+    ],
+    "delta_R_mixed": [
+      -784.2274347941075,
+      -578.1854092915864
+    ],
+    "delta_R_mixed_w0": [
+      -971.6010772705072,
+      -706.5314712524404
+    ],
+    "delta_R_mixed_w1": [
+      -662.4798243204741,
+      -383.364727274577
+    ],
+    "delta_R_trained": [
+      -1351.6212427775058,
+      -249.03951797485462
+    ],
+    "delta_R_trained_w0": [
+      -2419.825888061524,
+      -819.9793284098309
+    ],
+    "delta_R_trained_w1": [
+      -509.85255839029946,
+      575.8133219401047
+    ],
+    "delta_R_strong_shared": [
+      -962.2286415100109,
+      -730.6354319254557
+    ],
+    "delta_R_strong_shared_w0": [
+      -1194.141670735677,
+      -902.8713567097982
+    ],
+    "delta_R_strong_shared_w1": [
+      -806.239106750488,
+      -478.2199473063153
+    ],
+    "delta_R_strong_extra": [
+      -833.4792017618811,
+      -366.0761401706266
+    ],
+    "delta_R_strong_extra_w0": [
+      -1085.256450059679,
+      -876.3048716227212
+    ],
+    "delta_R_strong_extra_w1": [
+      -666.564586046007,
+      248.7817075941309
+    ],
+    "delta_R_strong": [
+      -838.5962356567383,
+      -482.52675164540705
+    ],
+    "delta_R_strong_w0": [
+      -1082.4397987365724,
+      -909.3023835500082
+    ],
+    "delta_R_strong_w1": [
+      -663.0811073303223,
+      24.518389256794855
+    ],
+    "delta_R_linear": [
+      -623.4056996663422,
+      2013.9639862060524
+    ],
+    "delta_R_linear_w0": [
+      -878.5416300455718,
+      4295.661806233722
+    ],
+    "delta_R_linear_w1": [
+      -543.9856079101562,
+      -37.02490641276047
+    ],
+    "delta_R_main": [
+      -840.1122573004823,
+      -374.0274659050851
+    ],
+    "delta_R_main_w0": [
+      -1313.996188863117,
+      -723.858023410375
+    ],
+    "delta_R_main_w1": [
+      -559.5255082872167,
+      113.41404893663177
+    ],
+    "delta_selected_hand": [
+      -425.57806472778316,
+      2236.4917933146157
+    ],
+    "delta_selected_hand_w0": [
+      -1671.4348337809245,
+      2131.6948033650738
+    ],
+    "delta_selected_hand_w1": [
+      -277.20454508463297,
+      3293.5043004353793
+    ],
+    "delta_selected_mixed": [
+      -143.3284912109357,
+      2092.699042002361
+    ],
+    "delta_selected_mixed_w0": [
+      -542.4742136637373,
+      2403.0063415527306
+    ],
+    "delta_selected_mixed_w1": [
+      -513.7767089843751,
+      2817.1697560628254
+    ],
+    "delta_selected_trained": [
+      -1634.4261891682943,
+      909.4114021301268
+    ],
+    "delta_selected_trained_w0": [
+      -3165.825880432129,
+      1283.434077962239
+    ],
+    "delta_selected_trained_w1": [
+      -865.7758646647135,
+      1346.5108774820958
+    ],
+    "delta_selected_strong_shared": [
+      814.1648221333822,
+      4673.53737258911
+    ],
+    "delta_selected_strong_shared_w0": [
+      471.28957570393897,
+      5651.782928975423
+    ],
+    "delta_selected_strong_shared_w1": [
+      37.28186391194649,
+      5181.611046854655
+    ],
+    "delta_selected_strong_extra": [
+      -63.344852447509666,
+      1765.1697098626023
+    ],
+    "delta_selected_strong_extra_w0": [
+      -748.4961215549042,
+      1649.412446085612
+    ],
+    "delta_selected_strong_extra_w1": [
+      -50.11515672471817,
+      2592.1425659179677
+    ],
+    "delta_selected_strong": [
+      468.44369792938204,
+      2145.274090830482
+    ],
+    "delta_selected_strong_w0": [
+      -3.3439165751145032,
+      2188.918930308024
+    ],
+    "delta_selected_strong_w1": [
+      354.89670702616314,
+      2762.73932762146
+    ],
+    "delta_selected_linear": [
+      -2021.0973042806024,
+      6707.0536112467435
+    ],
+    "delta_selected_linear_w0": [
+      -6785.174013264973,
+      4929.664481608072
+    ],
+    "delta_selected_linear_w1": [
+      635.4248819986968,
+      10054.896929931645
+    ],
+    "delta_selected_main": [
+      -189.67855173746784,
+      1219.3446729024265
+    ],
+    "delta_selected_main_w0": [
+      -944.7967086791983,
+      1201.443845791287
+    ],
+    "delta_selected_main_w1": [
+      27.390345255533532,
+      1795.8865993923616
+    ],
+    "selected_minus_R_hand": [
+      -133.85018971760954,
+      2712.948916117345
+    ],
+    "selected_minus_R_hand_w0": [
+      -1071.4936182657855,
+      2718.757020568846
+    ],
+    "selected_minus_R_hand_w1": [
+      -300.6738026936872,
+      3622.860387674965
+    ],
+    "selected_minus_R_mixed": [
+      547.152799733481,
+      2778.390082295737
+    ],
+    "selected_minus_R_mixed_w0": [
+      304.9908681233724,
+      3251.0421574910442
+    ],
+    "selected_minus_R_mixed_w1": [
+      26.96985422770242,
+      3351.4815963745114
+    ],
+    "selected_minus_R_trained": [
+      -827.1732912699381,
+      1565.6620969136554
+    ],
+    "selected_minus_R_trained_w0": [
+      -1599.3434763590496,
+      2496.3783727010077
+    ],
+    "selected_minus_R_trained_w1": [
+      -961.2264780680341,
+      1508.3673853556309
+    ],
+    "selected_minus_R_strong_shared": [
+      1652.4001131693526,
+      5511.230027770993
+    ],
+    "selected_minus_R_strong_shared_w0": [
+      1516.6202153523761,
+      6749.894986979164
+    ],
+    "selected_minus_R_strong_shared_w1": [
+      671.7197865804037,
+      5839.424324544268
+    ],
+    "selected_minus_R_strong_extra": [
+      577.8903418646918,
+      2406.1663832770455
+    ],
+    "selected_minus_R_strong_extra_w0": [
+      242.78788011338966,
+      2639.861392720541
+    ],
+    "selected_minus_R_strong_extra_w1": [
+      208.1023212009007,
+      2856.9051818847647
+    ],
+    "selected_minus_R_strong": [
+      1159.405430603028,
+      2835.7079610188794
+    ],
+    "selected_minus_R_strong_w0": [
+      1002.0637292226153,
+      3182.4502704620363
+    ],
+    "selected_minus_R_strong_w1": [
+      719.0192610422768,
+      3113.1432704925537
+    ],
+    "selected_minus_R_linear": [
+      -2849.1994364420584,
+      6717.600237019854
+    ],
+    "selected_minus_R_linear_w0": [
+      -8725.647536214192,
+      4808.3344543457
+    ],
+    "selected_minus_R_linear_w1": [
+      937.4076436360666,
+      10373.460312906906
+    ],
+    "selected_minus_R_main": [
+      397.0653906080438,
+      1826.235446166992
+    ],
+    "selected_minus_R_main_w0": [
+      27.826806979710955,
+      2096.0608147515172
+    ],
+    "selected_minus_R_main_w1": [
+      184.67786322700005,
+      2111.2394592285154
+    ]
+  },
+  "manifest_fingerprint": "6acffb8c24dc2ab71674ea3180693fdc4bdef7c9a4631be6e41b23dfba7ae306",
+  "scene_blocks_sha256": "569da5215309f9b48f318a3eea9e60a79213ecd590715aff0a513693cfa85e36",
+  "elapsed_seconds": 571.2,
+  "funnel_by_lineup": {
+    "hand": {
+      "B-6122102": {
+        "games": 49152,
+        "r5_reached": 15277,
+        "proposed_paid": 2299,
+        "skip_with_regular_available": 176,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 2299,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15277,
+        "active_bid": 13455,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33875,
+          "1": 15277,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 49152,
+        "r5_reached": 15860,
+        "proposed_paid": 1590,
+        "skip_with_regular_available": 174,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1590,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15860,
+        "active_bid": 14347,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33292,
+          "1": 15860,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 49152,
+        "r5_reached": 15277,
+        "proposed_paid": 2299,
+        "skip_with_regular_available": 176,
+        "real_purchases": 2299,
+        "fees_paid": 32292000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 2299,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15277,
+        "active_bid": 13481,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33875,
+          "1": 12978,
+          "2": 589,
+          "3": 282,
+          "4": 568,
+          "5": 643,
+          "6": 39,
+          "7": 178,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 49152,
+        "r5_reached": 15860,
+        "proposed_paid": 1590,
+        "skip_with_regular_available": 174,
+        "real_purchases": 1590,
+        "fees_paid": 26696000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 1590,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15860,
+        "active_bid": 14349,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33292,
+          "1": 14270,
+          "2": 685,
+          "3": 4,
+          "4": 23,
+          "5": 804,
+          "6": 60,
+          "7": 14,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 49152,
+        "r5_reached": 15277,
+        "proposed_paid": 2299,
+        "skip_with_regular_available": 176,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 2299,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15277,
+        "active_bid": 13455,
+        "bid_changed": 7448,
+        "lower": 1055,
+        "raise_bid": 6393,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33875,
+          "1": 15277,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 49152,
+        "r5_reached": 15860,
+        "proposed_paid": 1590,
+        "skip_with_regular_available": 174,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1590,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 15860,
+        "active_bid": 14347,
+        "bid_changed": 9215,
+        "lower": 1294,
+        "raise_bid": 7921,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 33292,
+          "1": 15860,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 49152,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 49152,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "mixed": {
+      "B-6122102": {
+        "games": 49152,
+        "r5_reached": 19693,
+        "proposed_paid": 3088,
+        "skip_with_regular_available": 268,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 3088,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19693,
+        "active_bid": 17247,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29459,
+          "1": 19693,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 49152,
+        "r5_reached": 19592,
+        "proposed_paid": 1897,
+        "skip_with_regular_available": 214,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1897,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19592,
+        "active_bid": 17738,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29560,
+          "1": 19592,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 49152,
+        "r5_reached": 19693,
+        "proposed_paid": 3088,
+        "skip_with_regular_available": 268,
+        "real_purchases": 3088,
+        "fees_paid": 42606000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 3088,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19693,
+        "active_bid": 17302,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29459,
+          "1": 16605,
+          "2": 772,
+          "3": 385,
+          "4": 765,
+          "5": 885,
+          "6": 61,
+          "7": 220,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 49152,
+        "r5_reached": 19592,
+        "proposed_paid": 1897,
+        "skip_with_regular_available": 214,
+        "real_purchases": 1897,
+        "fees_paid": 32617000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 1897,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19592,
+        "active_bid": 17739,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29560,
+          "1": 17695,
+          "2": 817,
+          "3": 9,
+          "4": 41,
+          "5": 950,
+          "6": 71,
+          "7": 9,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 49152,
+        "r5_reached": 19693,
+        "proposed_paid": 3088,
+        "skip_with_regular_available": 268,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 3088,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19693,
+        "active_bid": 17247,
+        "bid_changed": 8875,
+        "lower": 1105,
+        "raise_bid": 7770,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29459,
+          "1": 19693,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 49152,
+        "r5_reached": 19592,
+        "proposed_paid": 1897,
+        "skip_with_regular_available": 214,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1897,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 19592,
+        "active_bid": 17738,
+        "bid_changed": 11250,
+        "lower": 1497,
+        "raise_bid": 9753,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 29560,
+          "1": 19592,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 49152,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 49152,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "trained": {
+      "B-6122102": {
+        "games": 49152,
+        "r5_reached": 20706,
+        "proposed_paid": 3291,
+        "skip_with_regular_available": 300,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 3291,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 20706,
+        "active_bid": 18034,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28446,
+          "1": 20706,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 49152,
+        "r5_reached": 21057,
+        "proposed_paid": 1975,
+        "skip_with_regular_available": 242,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1975,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 21057,
+        "active_bid": 19008,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28095,
+          "1": 21057,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 49152,
+        "r5_reached": 20706,
+        "proposed_paid": 3291,
+        "skip_with_regular_available": 300,
+        "real_purchases": 3291,
+        "fees_paid": 44351000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 3291,
+        "class_b_bought": 0,
+        "r5_bid_reached": 20706,
+        "active_bid": 18072,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28446,
+          "1": 17415,
+          "2": 786,
+          "3": 425,
+          "4": 811,
+          "5": 933,
+          "6": 72,
+          "7": 264,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 49152,
+        "r5_reached": 21057,
+        "proposed_paid": 1975,
+        "skip_with_regular_available": 242,
+        "real_purchases": 1975,
+        "fees_paid": 31500000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 1975,
+        "class_b_bought": 0,
+        "r5_bid_reached": 21057,
+        "active_bid": 19020,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28095,
+          "1": 19082,
+          "2": 855,
+          "3": 11,
+          "4": 51,
+          "5": 980,
+          "6": 71,
+          "7": 7,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 49152,
+        "r5_reached": 20706,
+        "proposed_paid": 3291,
+        "skip_with_regular_available": 300,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 3291,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 20706,
+        "active_bid": 18034,
+        "bid_changed": 9078,
+        "lower": 1129,
+        "raise_bid": 7949,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28446,
+          "1": 20706,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 49152,
+        "r5_reached": 21057,
+        "proposed_paid": 1975,
+        "skip_with_regular_available": 242,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 1975,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 21057,
+        "active_bid": 19008,
+        "bid_changed": 11843,
+        "lower": 1520,
+        "raise_bid": 10323,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 28095,
+          "1": 21057,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 49152,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 49152,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "strong": {
+      "B-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15019,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85225,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 96836,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 9534,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88563,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 97454,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 15019,
+        "fees_paid": 210390000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 15019,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85454,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 81817,
+          "2": 3788,
+          "3": 1908,
+          "4": 3792,
+          "5": 4106,
+          "6": 285,
+          "7": 1140,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 9534,
+        "fees_paid": 164594000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 9534,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88610,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 87920,
+          "2": 4236,
+          "3": 71,
+          "4": 240,
+          "5": 4613,
+          "6": 317,
+          "7": 57,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15019,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85225,
+        "bid_changed": 43712,
+        "lower": 4952,
+        "raise_bid": 38760,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 96836,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 9534,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88563,
+        "bid_changed": 56927,
+        "lower": 6869,
+        "raise_bid": 50058,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 97454,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 196608,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 196608,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "linear": {
+      "B-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 641,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3523,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 4023,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 414,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3789,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 4178,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 641,
+        "fees_paid": 9117000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 641,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3529,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 3382,
+          "2": 172,
+          "3": 90,
+          "4": 155,
+          "5": 167,
+          "6": 11,
+          "7": 46,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 414,
+        "fees_paid": 6886000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 414,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3795,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 3764,
+          "2": 205,
+          "3": 1,
+          "4": 6,
+          "5": 183,
+          "6": 17,
+          "7": 2,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 641,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3523,
+        "bid_changed": 1997,
+        "lower": 318,
+        "raise_bid": 1679,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 4023,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 414,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3789,
+        "bid_changed": 2461,
+        "lower": 384,
+        "raise_bid": 2077,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 4178,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 12288,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 12288,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    }
+  },
+  "funnel_pooled": {
+    "main": {
+      "B-6122102": {
+        "games": 147456,
+        "r5_reached": 55676,
+        "proposed_paid": 8678,
+        "skip_with_regular_available": 744,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 8678,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 55676,
+        "active_bid": 48736,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 91780,
+          "1": 55676,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 147456,
+        "r5_reached": 56509,
+        "proposed_paid": 5462,
+        "skip_with_regular_available": 630,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 5462,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 56509,
+        "active_bid": 51093,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 90947,
+          "1": 56509,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 147456,
+        "r5_reached": 55676,
+        "proposed_paid": 8678,
+        "skip_with_regular_available": 744,
+        "real_purchases": 8678,
+        "fees_paid": 119249000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 8678,
+        "class_b_bought": 0,
+        "r5_bid_reached": 55676,
+        "active_bid": 48855,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 91780,
+          "1": 46998,
+          "2": 2147,
+          "3": 1092,
+          "4": 2144,
+          "5": 2461,
+          "6": 172,
+          "7": 662,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 147456,
+        "r5_reached": 56509,
+        "proposed_paid": 5462,
+        "skip_with_regular_available": 630,
+        "real_purchases": 5462,
+        "fees_paid": 90813000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 5462,
+        "class_b_bought": 0,
+        "r5_bid_reached": 56509,
+        "active_bid": 51108,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 90947,
+          "1": 51047,
+          "2": 2357,
+          "3": 24,
+          "4": 115,
+          "5": 2734,
+          "6": 202,
+          "7": 30,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 147456,
+        "r5_reached": 55676,
+        "proposed_paid": 8678,
+        "skip_with_regular_available": 744,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 8678,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 55676,
+        "active_bid": 48736,
+        "bid_changed": 25401,
+        "lower": 3289,
+        "raise_bid": 22112,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 91780,
+          "1": 55676,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 147456,
+        "r5_reached": 56509,
+        "proposed_paid": 5462,
+        "skip_with_regular_available": 630,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 5462,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 56509,
+        "active_bid": 51093,
+        "bid_changed": 32308,
+        "lower": 4311,
+        "raise_bid": 27997,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 90947,
+          "1": 56509,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 147456,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 147456,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "strong": {
+      "B-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15019,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85225,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 96836,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 9534,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88563,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 97454,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 15019,
+        "fees_paid": 210390000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 15019,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85454,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 81817,
+          "2": 3788,
+          "3": 1908,
+          "4": 3792,
+          "5": 4106,
+          "6": 285,
+          "7": 1140,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 9534,
+        "fees_paid": 164594000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 9534,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88610,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 87920,
+          "2": 4236,
+          "3": 71,
+          "4": 240,
+          "5": 4613,
+          "6": 317,
+          "7": 57,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 196608,
+        "r5_reached": 96836,
+        "proposed_paid": 15019,
+        "skip_with_regular_available": 1360,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15019,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 96836,
+        "active_bid": 85225,
+        "bid_changed": 43712,
+        "lower": 4952,
+        "raise_bid": 38760,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99772,
+          "1": 96836,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 196608,
+        "r5_reached": 97454,
+        "proposed_paid": 9534,
+        "skip_with_regular_available": 1092,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 9534,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 97454,
+        "active_bid": 88563,
+        "bid_changed": 56927,
+        "lower": 6869,
+        "raise_bid": 50058,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 99154,
+          "1": 97454,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 196608,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 196608,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "linear": {
+      "B-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 641,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3523,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 4023,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 414,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3789,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 4178,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 641,
+        "fees_paid": 9117000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 641,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3529,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 3382,
+          "2": 172,
+          "3": 90,
+          "4": 155,
+          "5": 167,
+          "6": 11,
+          "7": 46,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 414,
+        "fees_paid": 6886000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 414,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3795,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 3764,
+          "2": 205,
+          "3": 1,
+          "4": 6,
+          "5": 183,
+          "6": 17,
+          "7": 2,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 12288,
+        "r5_reached": 4023,
+        "proposed_paid": 641,
+        "skip_with_regular_available": 35,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 641,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4023,
+        "active_bid": 3523,
+        "bid_changed": 1997,
+        "lower": 318,
+        "raise_bid": 1679,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8265,
+          "1": 4023,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 12288,
+        "r5_reached": 4178,
+        "proposed_paid": 414,
+        "skip_with_regular_available": 44,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 414,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 4178,
+        "active_bid": 3789,
+        "bid_changed": 2461,
+        "lower": 384,
+        "raise_bid": 2077,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 8110,
+          "1": 4178,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 12288,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 12288,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    },
+    "all": {
+      "B-6122102": {
+        "games": 356352,
+        "r5_reached": 156535,
+        "proposed_paid": 24338,
+        "skip_with_regular_available": 2139,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 24338,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 156535,
+        "active_bid": 137484,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 199817,
+          "1": 156535,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "B-6122105": {
+        "games": 356352,
+        "r5_reached": 158141,
+        "proposed_paid": 15410,
+        "skip_with_regular_available": 1766,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15410,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 158141,
+        "active_bid": 143445,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 198211,
+          "1": 158141,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122102": {
+        "games": 356352,
+        "r5_reached": 156535,
+        "proposed_paid": 24338,
+        "skip_with_regular_available": 2139,
+        "real_purchases": 24338,
+        "fees_paid": 338756000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 24338,
+        "class_b_bought": 0,
+        "r5_bid_reached": 156535,
+        "active_bid": 137838,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 199817,
+          "1": 132197,
+          "2": 6107,
+          "3": 3090,
+          "4": 6091,
+          "5": 6734,
+          "6": 468,
+          "7": 1848,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "R-6122105": {
+        "games": 356352,
+        "r5_reached": 158141,
+        "proposed_paid": 15410,
+        "skip_with_regular_available": 1766,
+        "real_purchases": 15410,
+        "fees_paid": 262293000,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 15410,
+        "class_b_bought": 0,
+        "r5_bid_reached": 158141,
+        "active_bid": 143513,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 1,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 198211,
+          "1": 142731,
+          "2": 6798,
+          "3": 96,
+          "4": 361,
+          "5": 7530,
+          "6": 536,
+          "7": 89,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122102": {
+        "games": 356352,
+        "r5_reached": 156535,
+        "proposed_paid": 24338,
+        "skip_with_regular_available": 2139,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 24338,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 156535,
+        "active_bid": 137484,
+        "bid_changed": 71110,
+        "lower": 8559,
+        "raise_bid": 62551,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 199817,
+          "1": 156535,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "selected-6122105": {
+        "games": 356352,
+        "r5_reached": 158141,
+        "proposed_paid": 15410,
+        "skip_with_regular_available": 1766,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 15410,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 158141,
+        "active_bid": 143445,
+        "bid_changed": 91696,
+        "lower": 11564,
+        "raise_bid": 80132,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 198211,
+          "1": 158141,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      },
+      "exit": {
+        "games": 356352,
+        "r5_reached": 0,
+        "proposed_paid": 0,
+        "skip_with_regular_available": 0,
+        "real_purchases": 0,
+        "fees_paid": 0,
+        "paid_proposed_skipped": 0,
+        "class_a_bought": 0,
+        "class_b_bought": 0,
+        "r5_bid_reached": 0,
+        "active_bid": 0,
+        "bid_changed": 0,
+        "lower": 0,
+        "raise_bid": 0,
+        "pass_override": 0,
+        "round6": 0,
+        "tool_mismatch": 0,
+        "round5_tool_codes": {
+          "0": 356352,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        }
+      }
+    }
+  },
+  "all_tool_mismatches_zero": true,
+  "explanatory_R_minus_B": {
+    "main": {
+      "pooled_delta": -601.6279093424479,
+      "top5": [
+        {
+          "scene_index": 26636,
+          "scene_delta": -2932945.0,
+          "contribution": -79.56122504340277,
+          "pooled_without": -522.0808466484008,
+          "positive": false
+        },
+        {
+          "scene_index": 8066,
+          "scene_delta": 2376660.0,
+          "contribution": 64.47102864583333,
+          "pooled_without": -666.1170075685646,
+          "positive": false
+        },
+        {
+          "scene_index": 30850,
+          "scene_delta": 1350560.125,
+          "contribution": 36.63628811306424,
+          "pooled_without": -638.2815119496514,
+          "positive": false
+        },
+        {
+          "scene_index": 11818,
+          "scene_delta": -1099077.0,
+          "contribution": -29.814371744791668,
+          "pooled_without": -571.8290494533815,
+          "positive": false
+        },
+        {
+          "scene_index": 28303,
+          "scene_delta": 1044277.375,
+          "contribution": 28.327836778428818,
+          "pooled_without": -629.9728352277351,
+          "positive": false
+        }
+      ],
+      "max_scene_sensitivity": {
+        "removed_scene_index": 26636,
+        "pooled_without": -522.0808466484008,
+        "positive": false
+      }
+    },
+    "strong": {
+      "pooled_delta": -689.0443064371744,
+      "top5": [
+        {
+          "scene_index": 26431,
+          "scene_delta": 2825545.75,
+          "contribution": 57.48587544759115,
+          "pooled_without": -746.5453703892088,
+          "positive": false
+        },
+        {
+          "scene_index": 14144,
+          "scene_delta": 2816617.75,
+          "contribution": 57.30423482259115,
+          "pooled_without": -746.3637260686456,
+          "positive": false
+        },
+        {
+          "scene_index": 20298,
+          "scene_delta": 1109508.125,
+          "contribution": 22.57300059000651,
+          "pooled_without": -711.6317852129152,
+          "positive": false
+        },
+        {
+          "scene_index": 32330,
+          "scene_delta": 440398.875,
+          "contribution": 8.959938049316406,
+          "pooled_without": -698.018445708124,
+          "positive": false
+        },
+        {
+          "scene_index": 29487,
+          "scene_delta": 355243.625,
+          "contribution": 7.227450052897136,
+          "pooled_without": -696.2859224634291,
+          "positive": false
+        }
+      ],
+      "max_scene_sensitivity": {
+        "removed_scene_index": 26431,
+        "pooled_without": -746.5453703892088,
+        "positive": false
+      }
+    }
+  },
+  "R_minus_B_support": {
+    "places_meeting_rule": [],
+    "supported": false,
+    "rule": "pooled 95% lower > 0 and both weight means > 0 in a lineup; explanatory only"
+  },
+  "selected_scene_sensitivity": {
+    "pooled_delta": 1279.1771240234375,
+    "top5": [
+      {
+        "scene_index": 23581,
+        "scene_delta": 5639120.625,
+        "contribution": 114.72820281982422,
+        "pooled_without": 1164.4726124595634,
+        "positive": true
+      },
+      {
+        "scene_index": 11823,
+        "scene_delta": 5618485.5,
+        "contribution": 114.30838012695312,
+        "pooled_without": 1164.8924436939228,
+        "positive": true
+      },
+      {
+        "scene_index": 47278,
+        "scene_delta": 4886645.875,
+        "contribution": 99.41906483968098,
+        "pooled_without": 1179.782061911253,
+        "positive": true
+      },
+      {
+        "scene_index": 1046,
+        "scene_delta": 4239149.5,
+        "contribution": 86.24571736653645,
+        "pooled_without": 1192.9556774022908,
+        "positive": true
+      },
+      {
+        "scene_index": 15145,
+        "scene_delta": 3013317.875,
+        "contribution": 61.30610911051432,
+        "pooled_without": 1217.8957930662652,
+        "positive": true
+      }
+    ],
+    "max_scene_sensitivity": {
+      "removed_scene_index": 23581,
+      "pooled_without": 1164.4726124595634,
+      "positive": true
+    }
+  },
+  "verdicts": {
+    "strong_main": false,
+    "strong_main_detail": {
+      "both_weight_means_positive": true,
+      "pooled_ci_lower": 468.44369792938204,
+      "delivery_6122102_paired_ci_lower": -3.3439165751145032
+    },
+    "main_protection": true,
+    "strong_absolute_6122102": true,
+    "strong_absolute_6122102_detail": {
+      "abs_ci95": [
+        233.25259602864588,
+        7512.335427983596
+      ],
+      "vs_exit_ci95": [
+        3567.600583902995,
+        10891.050442759197
+      ],
+      "point_abs": 3749.9215647379556,
+      "point_vs_exit": 7099.457987467447
+    },
+    "strong_absolute_B_6122102": false,
+    "export_verified": true,
+    "export_verify": {
+      "path": "runs/stage7/exports/verify.json",
+      "sha256": "e8c3226f6963904d609726d06cf96ee378f1e4b106ef361a838a510e1a77eca9",
+      "entries_ok": true
+    },
+    "strong_top5_sensitivity_ok": true,
+    "internal_review": true,
+    "replace_delivery": false,
+    "attribution": "Q changes the round-five bid only; not an information-gain claim"
+  },
+  "decomposition": {
+    "R_vs_B": {
+      "main": {
+        "games": 294912,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 147456,
+            "r5_reached": 55676,
+            "proposed_paid": 8678,
+            "skip_with_regular_available": 744,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 8678,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 55676,
+            "active_bid": 48736,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 91780,
+              "1": 55676,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 147456,
+            "r5_reached": 56509,
+            "proposed_paid": 5462,
+            "skip_with_regular_available": 630,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 5462,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 56509,
+            "active_bid": 51093,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 90947,
+              "1": 56509,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 147456,
+            "r5_reached": 55676,
+            "proposed_paid": 8678,
+            "skip_with_regular_available": 744,
+            "real_purchases": 8678,
+            "fees_paid": 119249000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 8678,
+            "class_b_bought": 0,
+            "r5_bid_reached": 55676,
+            "active_bid": 48855,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 91780,
+              "1": 46998,
+              "2": 2147,
+              "3": 1092,
+              "4": 2144,
+              "5": 2461,
+              "6": 172,
+              "7": 662,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 147456,
+            "r5_reached": 56509,
+            "proposed_paid": 5462,
+            "skip_with_regular_available": 630,
+            "real_purchases": 5462,
+            "fees_paid": 90813000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 5462,
+            "class_b_bought": 0,
+            "r5_bid_reached": 56509,
+            "active_bid": 51108,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 90947,
+              "1": 51047,
+              "2": 2357,
+              "3": 24,
+              "4": 115,
+              "5": 2734,
+              "6": 202,
+              "7": 30,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 294912,
+          "r5_reached": 112185,
+          "proposed_paid": 14140,
+          "skip_with_regular_available": 1374,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 14140,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 112185,
+          "active_bid": 99829,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 182727,
+            "1": 112185,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 294912,
+          "r5_reached": 112185,
+          "proposed_paid": 14140,
+          "skip_with_regular_available": 1374,
+          "real_purchases": 14140,
+          "fees_paid": 210062000,
+          "paid_proposed_skipped": 0,
+          "class_a_bought": 14140,
+          "class_b_bought": 0,
+          "r5_bid_reached": 112185,
+          "active_bid": 99963,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 182727,
+            "1": 98045,
+            "2": 4504,
+            "3": 1116,
+            "4": 2259,
+            "5": 5195,
+            "6": 374,
+            "7": 692,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 280772,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              892,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8243,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              46387,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              124490,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              114900,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "same_round4": 124490,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 194,
+            "share": 0.0006578233506944445,
+            "dG": 177.73558213975696,
+            "dMargin": 200.50447930230035,
+            "dR": -4.06840345594618,
+            "minus_dF": -18.70049370659722
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 35287,
+            "share": 0.11965264214409722,
+            "dG": -83.25991482204861,
+            "dMargin": -9.515882703993055,
+            "dR": 0.0,
+            "minus_dF": -73.74403211805556
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 209,
+            "share": 0.0007086859809027778,
+            "dG": -82.95796034071181,
+            "dMargin": -85.07533772786458,
+            "dR": 8.814290364583334,
+            "minus_dF": -6.696912977430555
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 259222,
+            "share": 0.8789808485243056,
+            "dG": -613.1456163194445,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": -613.1456163194445
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 706,
+            "contribution": 59.60765923394097
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 450,
+            "contribution": -69.12354193793402
+          },
+          "both_win_same_price": {
+            "games": 34131
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": -601.6279093424479,
+          "mean_dMargin": 105.9132588704427,
+          "mean_dR": 4.745886908637153,
+          "mean_minus_dF": -712.2870551215278,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 892,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 8243,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 46387,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 124490,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 114900,
+              "dG": -601.6279093424479
+            },
+            "6": {
+              "games": 0,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.005998399522569444,
+          "share_B": 0.005998399522569444,
+          "contribution_new": 36560.47315470377,
+          "contribution_B": 36544.8318854438,
+          "difference": 15.64126925997698,
+          "remainder": -617.2691786024249
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": -601.6279093424479,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932945.0,
+                "contribution": -79.56122504340279,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -522.0798294311478,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8066,
+                "scene_mean_delta": 2376660.0,
+                "contribution": 64.47102864583333,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -666.114990957416,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 6274,
+                "scene_mean_delta": 1350560.125,
+                "contribution": 36.63628811306423,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -638.2867995350516,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 11818,
+                "scene_mean_delta": -1099077.0,
+                "contribution": -29.814371744791668,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -571.8219169767862,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 3727,
+                "scene_mean_delta": 1044277.375,
+                "contribution": 28.327836778428818,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -629.9776720018865,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 2060,
+              "scene_mean_delta": -2932945.0,
+              "contribution": -79.56122504340279,
+              "pooled_delta": -601.6279093424479,
+              "pooled_without": -522.0798294311478,
+              "positive": false
+            }
+          },
+          "strong": {
+            "pooled_delta": -689.0443064371744,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 26431,
+                "scene_mean_delta": 2825545.75,
+                "contribution": 57.48587544759115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.5453703892088,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 14144,
+                "scene_mean_delta": 2816617.75,
+                "contribution": 57.30423482259115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.3637260686456,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 20298,
+                "scene_mean_delta": 1109508.125,
+                "contribution": 22.57300059000651,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -711.6317852129152,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 32330,
+                "scene_mean_delta": 440398.875,
+                "contribution": 8.959938049316406,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -698.018445708124,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 29487,
+                "scene_mean_delta": 355243.625,
+                "contribution": 7.227450052897136,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -696.2859224634291,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 26431,
+              "scene_mean_delta": 2825545.75,
+              "contribution": 57.48587544759115,
+              "pooled_delta": -689.0443064371744,
+              "pooled_without": -746.5453703892088,
+              "positive": false
+            }
+          }
+        }
+      },
+      "strong": {
+        "games": 393216,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 196608,
+            "r5_reached": 96836,
+            "proposed_paid": 15019,
+            "skip_with_regular_available": 1360,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 15019,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 96836,
+            "active_bid": 85225,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99772,
+              "1": 96836,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 196608,
+            "r5_reached": 97454,
+            "proposed_paid": 9534,
+            "skip_with_regular_available": 1092,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 9534,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 97454,
+            "active_bid": 88563,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 1,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99154,
+              "1": 97454,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 196608,
+            "r5_reached": 96836,
+            "proposed_paid": 15019,
+            "skip_with_regular_available": 1360,
+            "real_purchases": 15019,
+            "fees_paid": 210390000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 15019,
+            "class_b_bought": 0,
+            "r5_bid_reached": 96836,
+            "active_bid": 85454,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99772,
+              "1": 81817,
+              "2": 3788,
+              "3": 1908,
+              "4": 3792,
+              "5": 4106,
+              "6": 285,
+              "7": 1140,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 196608,
+            "r5_reached": 97454,
+            "proposed_paid": 9534,
+            "skip_with_regular_available": 1092,
+            "real_purchases": 9534,
+            "fees_paid": 164594000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 9534,
+            "class_b_bought": 0,
+            "r5_bid_reached": 97454,
+            "active_bid": 88610,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 1,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99154,
+              "1": 87920,
+              "2": 4236,
+              "3": 71,
+              "4": 240,
+              "5": 4613,
+              "6": 317,
+              "7": 57,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 393216,
+          "r5_reached": 194290,
+          "proposed_paid": 24553,
+          "skip_with_regular_available": 2452,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 24553,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 194290,
+          "active_bid": 173788,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 1,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 198926,
+            "1": 194290,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 393216,
+          "r5_reached": 194290,
+          "proposed_paid": 24553,
+          "skip_with_regular_available": 2452,
+          "real_purchases": 24553,
+          "fees_paid": 374984000,
+          "paid_proposed_skipped": 0,
+          "class_a_bought": 24553,
+          "class_b_bought": 0,
+          "r5_bid_reached": 194290,
+          "active_bid": 174064,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 1,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 198926,
+            "1": 169737,
+            "2": 8024,
+            "3": 1979,
+            "4": 4032,
+            "5": 8719,
+            "6": 602,
+            "7": 1197,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 368663,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              2876,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              15512,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              76562,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              99262,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              199001,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          ],
+          "same_round4": 99262,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 340,
+            "share": 0.0008646647135416666,
+            "dG": 168.6824747721354,
+            "dMargin": 196.81311798095703,
+            "dR": -8.205207824707031,
+            "minus_dF": -19.925435384114582
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 39979,
+            "share": 0.10167185465494792,
+            "dG": -73.88832346598308,
+            "dMargin": 22.211530049641926,
+            "dR": 0.0,
+            "minus_dF": -96.099853515625
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 338,
+            "share": 0.0008595784505208334,
+            "dG": 43.381187438964844,
+            "dMargin": 42.492645263671875,
+            "dR": 11.277234395345053,
+            "minus_dF": -10.388692220052084
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 352559,
+            "share": 0.8966039021809896,
+            "dG": -827.2196451822916,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": -827.2196451822916
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 1216,
+            "contribution": 88.11365763346355
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 638,
+            "contribution": -65.90212758382161
+          },
+          "both_win_same_price": {
+            "games": 38125
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": -689.0443064371744,
+          "mean_dMargin": 261.5172932942708,
+          "mean_dR": 3.072026570638021,
+          "mean_minus_dF": -953.6336263020834,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 2876,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 15512,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 76562,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 99262,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 199001,
+              "dG": -689.0443064371744
+            },
+            "6": {
+              "games": 3,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.004292805989583333,
+          "share_B": 0.004282633463541667,
+          "contribution_new": 32755.0054397583,
+          "contribution_B": 32601.977381388348,
+          "difference": 153.02805836995321,
+          "remainder": -842.0723648071277
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": -601.6279093424479,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932945.0,
+                "contribution": -79.56122504340279,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -522.0798294311478,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8066,
+                "scene_mean_delta": 2376660.0,
+                "contribution": 64.47102864583333,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -666.114990957416,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 6274,
+                "scene_mean_delta": 1350560.125,
+                "contribution": 36.63628811306423,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -638.2867995350516,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 11818,
+                "scene_mean_delta": -1099077.0,
+                "contribution": -29.814371744791668,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -571.8219169767862,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 3727,
+                "scene_mean_delta": 1044277.375,
+                "contribution": 28.327836778428818,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -629.9776720018865,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 2060,
+              "scene_mean_delta": -2932945.0,
+              "contribution": -79.56122504340279,
+              "pooled_delta": -601.6279093424479,
+              "pooled_without": -522.0798294311478,
+              "positive": false
+            }
+          },
+          "strong": {
+            "pooled_delta": -689.0443064371744,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 26431,
+                "scene_mean_delta": 2825545.75,
+                "contribution": 57.48587544759115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.5453703892088,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 14144,
+                "scene_mean_delta": 2816617.75,
+                "contribution": 57.30423482259115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.3637260686456,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 20298,
+                "scene_mean_delta": 1109508.125,
+                "contribution": 22.57300059000651,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -711.6317852129152,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 32330,
+                "scene_mean_delta": 440398.875,
+                "contribution": 8.959938049316406,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -698.018445708124,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 29487,
+                "scene_mean_delta": 355243.625,
+                "contribution": 7.227450052897136,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -696.2859224634291,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 26431,
+              "scene_mean_delta": 2825545.75,
+              "contribution": 57.48587544759115,
+              "pooled_delta": -689.0443064371744,
+              "pooled_without": -746.5453703892088,
+              "positive": false
+            }
+          }
+        }
+      },
+      "linear": {
+        "games": 24576,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 12288,
+            "r5_reached": 4023,
+            "proposed_paid": 641,
+            "skip_with_regular_available": 35,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 641,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4023,
+            "active_bid": 3523,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8265,
+              "1": 4023,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 12288,
+            "r5_reached": 4178,
+            "proposed_paid": 414,
+            "skip_with_regular_available": 44,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 414,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4178,
+            "active_bid": 3789,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8110,
+              "1": 4178,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 12288,
+            "r5_reached": 4023,
+            "proposed_paid": 641,
+            "skip_with_regular_available": 35,
+            "real_purchases": 641,
+            "fees_paid": 9117000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 641,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4023,
+            "active_bid": 3529,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8265,
+              "1": 3382,
+              "2": 172,
+              "3": 90,
+              "4": 155,
+              "5": 167,
+              "6": 11,
+              "7": 46,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 12288,
+            "r5_reached": 4178,
+            "proposed_paid": 414,
+            "skip_with_regular_available": 44,
+            "real_purchases": 414,
+            "fees_paid": 6886000,
+            "paid_proposed_skipped": 0,
+            "class_a_bought": 414,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4178,
+            "active_bid": 3795,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8110,
+              "1": 3764,
+              "2": 205,
+              "3": 1,
+              "4": 6,
+              "5": 183,
+              "6": 17,
+              "7": 2,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 24576,
+          "r5_reached": 8201,
+          "proposed_paid": 1055,
+          "skip_with_regular_available": 79,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 1055,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 8201,
+          "active_bid": 7312,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 16375,
+            "1": 8201,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 24576,
+          "r5_reached": 8201,
+          "proposed_paid": 1055,
+          "skip_with_regular_available": 79,
+          "real_purchases": 1055,
+          "fees_paid": 16003000,
+          "paid_proposed_skipped": 0,
+          "class_a_bought": 1055,
+          "class_b_bought": 0,
+          "r5_bid_reached": 8201,
+          "active_bid": 7324,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 16375,
+            "1": 7146,
+            "2": 377,
+            "3": 91,
+            "4": 161,
+            "5": 350,
+            "6": 28,
+            "7": 48,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 23521,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              58,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              317,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5072,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              10771,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8358,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "same_round4": 10771,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 33,
+            "share": 0.0013427734375,
+            "dG": 923.1501057942709,
+            "dMargin": 943.2458089192709,
+            "dR": -6.952799479166667,
+            "minus_dF": -13.142903645833334
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 4099,
+            "share": 0.16678873697916666,
+            "dG": -85.66166178385417,
+            "dMargin": -31.218302408854168,
+            "dR": 0.0,
+            "minus_dF": -54.443359375
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 22,
+            "share": 0.0008951822916666666,
+            "dG": 54.630777994791664,
+            "dMargin": 50.152058919270836,
+            "dR": 10.541544596354166,
+            "minus_dF": -6.062825520833333
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 20422,
+            "share": 0.8309733072916666,
+            "dG": -577.5146484375,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": -577.5146484375
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 72,
+            "contribution": 76.23343912760417
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 46,
+            "contribution": -107.45174153645833
+          },
+          "both_win_same_price": {
+            "games": 3981
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": 314.6045735677083,
+          "mean_dMargin": 962.1795654296875,
+          "mean_dR": 3.5887451171875,
+          "mean_minus_dF": -651.1637369791666,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 58,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 317,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 5072,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 10771,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 8358,
+              "dG": 314.6045735677083
+            },
+            "6": {
+              "games": 0,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.008585611979166666,
+          "share_B": 0.008544921875,
+          "contribution_new": 45951.05802408854,
+          "contribution_B": 45161.913248697914,
+          "difference": 789.144775390625,
+          "remainder": -474.5402018229167
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": -601.6279093424479,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932945.0,
+                "contribution": -79.56122504340279,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -522.0798294311478,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8066,
+                "scene_mean_delta": 2376660.0,
+                "contribution": 64.47102864583333,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -666.114990957416,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 6274,
+                "scene_mean_delta": 1350560.125,
+                "contribution": 36.63628811306423,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -638.2867995350516,
+                "positive": false
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 11818,
+                "scene_mean_delta": -1099077.0,
+                "contribution": -29.814371744791668,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -571.8219169767862,
+                "positive": false
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 3727,
+                "scene_mean_delta": 1044277.375,
+                "contribution": 28.327836778428818,
+                "pooled_delta": -601.6279093424479,
+                "pooled_without": -629.9776720018865,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 2060,
+              "scene_mean_delta": -2932945.0,
+              "contribution": -79.56122504340279,
+              "pooled_delta": -601.6279093424479,
+              "pooled_without": -522.0798294311478,
+              "positive": false
+            }
+          },
+          "strong": {
+            "pooled_delta": -689.0443064371744,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 26431,
+                "scene_mean_delta": 2825545.75,
+                "contribution": 57.48587544759115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.5453703892088,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 14144,
+                "scene_mean_delta": 2816617.75,
+                "contribution": 57.30423482259115,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -746.3637260686456,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 20298,
+                "scene_mean_delta": 1109508.125,
+                "contribution": 22.57300059000651,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -711.6317852129152,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 32330,
+                "scene_mean_delta": 440398.875,
+                "contribution": 8.959938049316406,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -698.018445708124,
+                "positive": false
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 29487,
+                "scene_mean_delta": 355243.625,
+                "contribution": 7.227450052897136,
+                "pooled_delta": -689.0443064371744,
+                "pooled_without": -696.2859224634291,
+                "positive": false
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 26431,
+              "scene_mean_delta": 2825545.75,
+              "contribution": 57.48587544759115,
+              "pooled_delta": -689.0443064371744,
+              "pooled_without": -746.5453703892088,
+              "positive": false
+            }
+          }
+        }
+      }
+    },
+    "selected_vs_B": {
+      "main": {
+        "games": 294912,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 147456,
+            "r5_reached": 55676,
+            "proposed_paid": 8678,
+            "skip_with_regular_available": 744,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 8678,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 55676,
+            "active_bid": 48736,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 91780,
+              "1": 55676,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 147456,
+            "r5_reached": 56509,
+            "proposed_paid": 5462,
+            "skip_with_regular_available": 630,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 5462,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 56509,
+            "active_bid": 51093,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 90947,
+              "1": 56509,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 147456,
+            "r5_reached": 55676,
+            "proposed_paid": 8678,
+            "skip_with_regular_available": 744,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 8678,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 55676,
+            "active_bid": 48736,
+            "bid_changed": 25401,
+            "lower": 3289,
+            "raise_bid": 22112,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 91780,
+              "1": 55676,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 147456,
+            "r5_reached": 56509,
+            "proposed_paid": 5462,
+            "skip_with_regular_available": 630,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 5462,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 56509,
+            "active_bid": 51093,
+            "bid_changed": 32308,
+            "lower": 4311,
+            "raise_bid": 27997,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 90947,
+              "1": 56509,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 294912,
+          "r5_reached": 112185,
+          "proposed_paid": 14140,
+          "skip_with_regular_available": 1374,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 14140,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 112185,
+          "active_bid": 99829,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 182727,
+            "1": 112185,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 294912,
+          "r5_reached": 112185,
+          "proposed_paid": 14140,
+          "skip_with_regular_available": 1374,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 14140,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 112185,
+          "active_bid": 99829,
+          "bid_changed": 57709,
+          "lower": 7600,
+          "raise_bid": 50109,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 182727,
+            "1": 112185,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 237203,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              892,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8243,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              46387,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              124490,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              114900,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "same_round4": 124490,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 4040,
+            "share": 0.013699001736111112,
+            "dG": 2066.546457926432,
+            "dMargin": 2203.2183736165366,
+            "dR": -136.67191569010416,
+            "minus_dF": 0.0
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 34275,
+            "share": 0.11622111002604167,
+            "dG": -762.561024983724,
+            "dMargin": -762.561024983724,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 1221,
+            "share": 0.004140218098958333,
+            "dG": -794.8819817437065,
+            "dMargin": -848.7464972601997,
+            "dR": 53.86451551649306,
+            "minus_dF": 0.0
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 255376,
+            "share": 0.8659396701388888,
+            "dG": 0.0,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 4230,
+            "contribution": 997.9204983181423
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 7807,
+            "contribution": -1760.4815233018662
+          },
+          "both_win_same_price": {
+            "games": 22238
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": 509.1034511990017,
+          "mean_dMargin": 591.9108513726128,
+          "mean_dR": -82.80740017361111,
+          "mean_minus_dF": -0.0,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 892,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 8243,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 46387,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 124490,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 114900,
+              "dG": 509.1034511990017
+            },
+            "6": {
+              "games": 0,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.006232367621527778,
+          "share_B": 0.005998399522569444,
+          "contribution_new": 37261.88163587782,
+          "contribution_B": 36544.8318854438,
+          "difference": 717.0497504340237,
+          "remainder": -207.94629923502202
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": 509.1034511990017,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 3675,
+                "scene_mean_delta": -4488980.5,
+                "contribution": -121.7713894314236,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 630.8763829438905,
+                "positive": true
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932320.0,
+                "contribution": -79.54427083333333,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 588.6458276144094,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8507,
+                "scene_mean_delta": -2820438.375,
+                "contribution": -76.50928751627605,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 585.6434843921742,
+                "positive": true
+              },
+              {
+                "lineup": "mixed",
+                "scene_index": 11823,
+                "scene_mean_delta": 2806791.75,
+                "contribution": 76.13909912109375,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.983439120429,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 6979,
+                "scene_mean_delta": 2806178.5,
+                "contribution": 76.12246365017361,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.9993110110939,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 3675,
+              "scene_mean_delta": -4488980.5,
+              "contribution": -121.7713894314236,
+              "pooled_delta": 509.1034511990017,
+              "pooled_without": 630.8763829438905,
+              "positive": true
+            }
+          },
+          "strong": {
+            "pooled_delta": 1279.1771240234375,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 23581,
+                "scene_mean_delta": 5639120.625,
+                "contribution": 114.72820281982422,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.4726124595634,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 11823,
+                "scene_mean_delta": 5618485.5,
+                "contribution": 114.30838012695312,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.8924436939228,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 47278,
+                "scene_mean_delta": 4886645.875,
+                "contribution": 99.41906483968098,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1179.782061911253,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 1046,
+                "scene_mean_delta": 4239149.5,
+                "contribution": 86.24571736653645,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1192.9556774022908,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 15145,
+                "scene_mean_delta": 3013317.875,
+                "contribution": 61.30610911051432,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1217.8957930662652,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 23581,
+              "scene_mean_delta": 5639120.625,
+              "contribution": 114.72820281982422,
+              "pooled_delta": 1279.1771240234375,
+              "pooled_without": 1164.4726124595634,
+              "positive": true
+            }
+          }
+        }
+      },
+      "strong": {
+        "games": 393216,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 196608,
+            "r5_reached": 96836,
+            "proposed_paid": 15019,
+            "skip_with_regular_available": 1360,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 15019,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 96836,
+            "active_bid": 85225,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99772,
+              "1": 96836,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 196608,
+            "r5_reached": 97454,
+            "proposed_paid": 9534,
+            "skip_with_regular_available": 1092,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 9534,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 97454,
+            "active_bid": 88563,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 1,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99154,
+              "1": 97454,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 196608,
+            "r5_reached": 96836,
+            "proposed_paid": 15019,
+            "skip_with_regular_available": 1360,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 15019,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 96836,
+            "active_bid": 85225,
+            "bid_changed": 43712,
+            "lower": 4952,
+            "raise_bid": 38760,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99772,
+              "1": 96836,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 196608,
+            "r5_reached": 97454,
+            "proposed_paid": 9534,
+            "skip_with_regular_available": 1092,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 9534,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 97454,
+            "active_bid": 88563,
+            "bid_changed": 56927,
+            "lower": 6869,
+            "raise_bid": 50058,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 99154,
+              "1": 97454,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 393216,
+          "r5_reached": 194290,
+          "proposed_paid": 24553,
+          "skip_with_regular_available": 2452,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 24553,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 194290,
+          "active_bid": 173788,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 1,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 198926,
+            "1": 194290,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 393216,
+          "r5_reached": 194290,
+          "proposed_paid": 24553,
+          "skip_with_regular_available": 2452,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 24553,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 194290,
+          "active_bid": 173788,
+          "bid_changed": 100639,
+          "lower": 11821,
+          "raise_bid": 88818,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 198926,
+            "1": 194290,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 292577,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              2876,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              15512,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              76562,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              99262,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              199001,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1,
+              2
+            ]
+          ],
+          "same_round4": 99262,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 7140,
+            "share": 0.018157958984375,
+            "dG": 2863.989944458008,
+            "dMargin": 3069.970415751139,
+            "dR": -205.9804712931315,
+            "minus_dF": 0.0
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 38208,
+            "share": 0.09716796875,
+            "dG": -860.4945017496744,
+            "dMargin": -860.4945017496744,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 2109,
+            "share": 0.00536346435546875,
+            "dG": -724.3183186848959,
+            "dMargin": -798.0685577392578,
+            "dR": 73.75023905436198,
+            "minus_dF": 0.0
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 345759,
+            "share": 0.8793106079101562,
+            "dG": 0.0,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 6990,
+            "contribution": 1240.609125773112
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 12627,
+            "contribution": -2101.1036275227866
+          },
+          "both_win_same_price": {
+            "games": 18591
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": 1279.1771240234375,
+          "mean_dMargin": 1411.407356262207,
+          "mean_dR": -132.23023223876953,
+          "mean_minus_dF": -0.0,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 2876,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 15512,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 76562,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 99262,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 199002,
+              "dG": 1279.1771240234375
+            },
+            "6": {
+              "games": 2,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.004587809244791667,
+          "share_B": 0.004282633463541667,
+          "contribution_new": 34564.6136601766,
+          "contribution_B": 32601.977381388348,
+          "difference": 1962.63627878825,
+          "remainder": -683.4591547648124
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": 509.1034511990017,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 3675,
+                "scene_mean_delta": -4488980.5,
+                "contribution": -121.7713894314236,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 630.8763829438905,
+                "positive": true
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932320.0,
+                "contribution": -79.54427083333333,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 588.6458276144094,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8507,
+                "scene_mean_delta": -2820438.375,
+                "contribution": -76.50928751627605,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 585.6434843921742,
+                "positive": true
+              },
+              {
+                "lineup": "mixed",
+                "scene_index": 11823,
+                "scene_mean_delta": 2806791.75,
+                "contribution": 76.13909912109375,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.983439120429,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 6979,
+                "scene_mean_delta": 2806178.5,
+                "contribution": 76.12246365017361,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.9993110110939,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 3675,
+              "scene_mean_delta": -4488980.5,
+              "contribution": -121.7713894314236,
+              "pooled_delta": 509.1034511990017,
+              "pooled_without": 630.8763829438905,
+              "positive": true
+            }
+          },
+          "strong": {
+            "pooled_delta": 1279.1771240234375,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 23581,
+                "scene_mean_delta": 5639120.625,
+                "contribution": 114.72820281982422,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.4726124595634,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 11823,
+                "scene_mean_delta": 5618485.5,
+                "contribution": 114.30838012695312,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.8924436939228,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 47278,
+                "scene_mean_delta": 4886645.875,
+                "contribution": 99.41906483968098,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1179.782061911253,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 1046,
+                "scene_mean_delta": 4239149.5,
+                "contribution": 86.24571736653645,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1192.9556774022908,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 15145,
+                "scene_mean_delta": 3013317.875,
+                "contribution": 61.30610911051432,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1217.8957930662652,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 23581,
+              "scene_mean_delta": 5639120.625,
+              "contribution": 114.72820281982422,
+              "pooled_delta": 1279.1771240234375,
+              "pooled_without": 1164.4726124595634,
+              "positive": true
+            }
+          }
+        }
+      },
+      "linear": {
+        "games": 24576,
+        "weights": 2,
+        "funnel_B_by_weight": {
+          "6122102": {
+            "games": 12288,
+            "r5_reached": 4023,
+            "proposed_paid": 641,
+            "skip_with_regular_available": 35,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 641,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4023,
+            "active_bid": 3523,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8265,
+              "1": 4023,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 12288,
+            "r5_reached": 4178,
+            "proposed_paid": 414,
+            "skip_with_regular_available": 44,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 414,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4178,
+            "active_bid": 3789,
+            "bid_changed": 0,
+            "lower": 0,
+            "raise_bid": 0,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8110,
+              "1": 4178,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_new_by_weight": {
+          "6122102": {
+            "games": 12288,
+            "r5_reached": 4023,
+            "proposed_paid": 641,
+            "skip_with_regular_available": 35,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 641,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4023,
+            "active_bid": 3523,
+            "bid_changed": 1997,
+            "lower": 318,
+            "raise_bid": 1679,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8265,
+              "1": 4023,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          },
+          "6122105": {
+            "games": 12288,
+            "r5_reached": 4178,
+            "proposed_paid": 414,
+            "skip_with_regular_available": 44,
+            "real_purchases": 0,
+            "fees_paid": 0,
+            "paid_proposed_skipped": 414,
+            "class_a_bought": 0,
+            "class_b_bought": 0,
+            "r5_bid_reached": 4178,
+            "active_bid": 3789,
+            "bid_changed": 2461,
+            "lower": 384,
+            "raise_bid": 2077,
+            "pass_override": 0,
+            "round6": 0,
+            "tool_mismatch": 0,
+            "round5_tool_codes": {
+              "0": 8110,
+              "1": 4178,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0,
+              "8": 0,
+              "9": 0
+            }
+          }
+        },
+        "funnel_B": {
+          "games": 24576,
+          "r5_reached": 8201,
+          "proposed_paid": 1055,
+          "skip_with_regular_available": 79,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 1055,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 8201,
+          "active_bid": 7312,
+          "bid_changed": 0,
+          "lower": 0,
+          "raise_bid": 0,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 16375,
+            "1": 8201,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "funnel_new": {
+          "games": 24576,
+          "r5_reached": 8201,
+          "proposed_paid": 1055,
+          "skip_with_regular_available": 79,
+          "real_purchases": 0,
+          "fees_paid": 0,
+          "paid_proposed_skipped": 1055,
+          "class_a_bought": 0,
+          "class_b_bought": 0,
+          "r5_bid_reached": 8201,
+          "active_bid": 7312,
+          "bid_changed": 4458,
+          "lower": 702,
+          "raise_bid": 3756,
+          "pass_override": 0,
+          "round6": 0,
+          "tool_mismatch": 0,
+          "round5_tool_codes": {
+            "0": 16375,
+            "1": 8201,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          }
+        },
+        "unchanged_games": 20118,
+        "unchanged_record_mismatches": 0,
+        "final_round_transition": {
+          "rows_B": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "cols_new": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "counts": [
+            [
+              58,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              317,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5072,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              10771,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8358,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "same_round4": 10771,
+          "r4_to_r5": 0,
+          "r4_to_r6": 0,
+          "r5_to_r4": 0,
+          "r4_to_later": 0
+        },
+        "win_state": {
+          "new_win": {
+            "label": "0->1 \u672a\u62cd\u5f97\u2192\u62cd\u5f97",
+            "games": 453,
+            "share": 0.0184326171875,
+            "dG": 4814.8313395182295,
+            "dMargin": 4980.3008219401045,
+            "dR": -165.469482421875,
+            "minus_dF": 0.0
+          },
+          "both_win": {
+            "label": "1->1 \u4e24\u8fb9\u90fd\u62cd\u5f97",
+            "games": 3968,
+            "share": 0.16145833333333334,
+            "dG": -976.0576171875,
+            "dMargin": -976.0576171875,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "lost_win": {
+            "label": "1->0 \u62cd\u5f97\u2192\u672a\u62cd\u5f97",
+            "games": 153,
+            "share": 0.0062255859375,
+            "dG": -1783.9129638671875,
+            "dMargin": -1877.4939371744792,
+            "dR": 93.58097330729167,
+            "minus_dF": 0.0
+          },
+          "both_lose": {
+            "label": "0->0 \u4e24\u8fb9\u90fd\u672a\u62cd\u5f97",
+            "games": 20002,
+            "share": 0.8138834635416666,
+            "dG": 0.0,
+            "dMargin": 0.0,
+            "dR": 0.0,
+            "minus_dF": 0.0
+          },
+          "both_win_price_decrease": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u5c11\u4ed8\u94b1",
+            "games": 393,
+            "contribution": 1060.3087158203125
+          },
+          "both_win_price_increase": {
+            "label": "\u4e24\u8fb9\u90fd\u62cd\u5f97\u4e14\u4e70\u8d35",
+            "games": 828,
+            "contribution": -2036.3663330078125
+          },
+          "both_win_same_price": {
+            "games": 2747
+          }
+        },
+        "accounting": {
+          "max_abs_residual": 0,
+          "mean_dG": 2054.8607584635415,
+          "mean_dMargin": 2126.749267578125,
+          "mean_dR": -71.88850911458333,
+          "mean_minus_dF": -0.0,
+          "identity_holds": true,
+          "round_contrib_by_final_round": {
+            "1": {
+              "games": 58,
+              "dG": 0.0
+            },
+            "2": {
+              "games": 317,
+              "dG": 0.0
+            },
+            "3": {
+              "games": 5072,
+              "dG": 0.0
+            },
+            "4": {
+              "games": 10771,
+              "dG": 0.0
+            },
+            "5": {
+              "games": 8358,
+              "dG": 2054.8607584635415
+            },
+            "6": {
+              "games": 0,
+              "dG": 0.0
+            }
+          }
+        },
+        "large_gain": {
+          "share_new": 0.008951822916666666,
+          "share_B": 0.008544921875,
+          "contribution_new": 46527.54150390625,
+          "contribution_B": 45161.913248697914,
+          "difference": 1365.6282552083358,
+          "remainder": 689.2325032552058
+        },
+        "scene_influence": {
+          "main": {
+            "pooled_delta": 509.1034511990017,
+            "top5": [
+              {
+                "lineup": "trained",
+                "scene_index": 3675,
+                "scene_mean_delta": -4488980.5,
+                "contribution": -121.7713894314236,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 630.8763829438905,
+                "positive": true
+              },
+              {
+                "lineup": "trained",
+                "scene_index": 2060,
+                "scene_mean_delta": -2932320.0,
+                "contribution": -79.54427083333333,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 588.6458276144094,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 8507,
+                "scene_mean_delta": -2820438.375,
+                "contribution": -76.50928751627605,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 585.6434843921742,
+                "positive": true
+              },
+              {
+                "lineup": "mixed",
+                "scene_index": 11823,
+                "scene_mean_delta": 2806791.75,
+                "contribution": 76.13909912109375,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.983439120429,
+                "positive": true
+              },
+              {
+                "lineup": "hand",
+                "scene_index": 6979,
+                "scene_mean_delta": 2806178.5,
+                "contribution": 76.12246365017361,
+                "pooled_delta": 509.1034511990017,
+                "pooled_without": 432.9993110110939,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "trained",
+              "scene_index": 3675,
+              "scene_mean_delta": -4488980.5,
+              "contribution": -121.7713894314236,
+              "pooled_delta": 509.1034511990017,
+              "pooled_without": 630.8763829438905,
+              "positive": true
+            }
+          },
+          "strong": {
+            "pooled_delta": 1279.1771240234375,
+            "top5": [
+              {
+                "lineup": "strong",
+                "scene_index": 23581,
+                "scene_mean_delta": 5639120.625,
+                "contribution": 114.72820281982422,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.4726124595634,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 11823,
+                "scene_mean_delta": 5618485.5,
+                "contribution": 114.30838012695312,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1164.8924436939228,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 47278,
+                "scene_mean_delta": 4886645.875,
+                "contribution": 99.41906483968098,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1179.782061911253,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 1046,
+                "scene_mean_delta": 4239149.5,
+                "contribution": 86.24571736653645,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1192.9556774022908,
+                "positive": true
+              },
+              {
+                "lineup": "strong",
+                "scene_index": 15145,
+                "scene_mean_delta": 3013317.875,
+                "contribution": 61.30610911051432,
+                "pooled_delta": 1279.1771240234375,
+                "pooled_without": 1217.8957930662652,
+                "positive": true
+              }
+            ],
+            "max_scene_sensitivity": {
+              "lineup": "strong",
+              "scene_index": 23581,
+              "scene_mean_delta": 5639120.625,
+              "contribution": 114.72820281982422,
+              "pooled_delta": 1279.1771240234375,
+              "pooled_without": 1164.4726124595634,
+              "positive": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

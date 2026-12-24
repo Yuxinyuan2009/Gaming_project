@@ -6,6 +6,7 @@ const percent = new Intl.NumberFormat("zh-CN", {style: "percent", maximumFractio
 const sessionKey = "auction-bot-battle";
 const apiPath = "/api/bot-battles";
 const bots = [];
+const seatEditors = [];
 let jobId = null;
 let report = null;
 let group = "by_role";
@@ -93,6 +94,22 @@ function distributionEditor(title, choices, preset) {
 
   return {
     editor,
+    validate(data) {
+      if (data?.mode === "preset") return;
+      if (data?.mode === "fixed" && choices.some(item => item.id === data.choice)) return;
+      if (data?.mode === "custom" && data.weights &&
+          Object.keys(data.weights).length === inputs.length &&
+          inputs.every(([id]) => Number.isFinite(data.weights[id])) && isValid(data.weights)) return;
+      throw Error(title + "设置与本机选项不匹配，或概率合计不为 100%。");
+    },
+    apply(data) {
+      mode.value = data.mode;
+      if (data.mode === "fixed") choice.value = data.choice;
+      if (data.mode === "custom") {
+        for (const [id, input] of inputs) input.value = data.weights[id];
+      }
+      mode.onchange();
+    },
     read() {
       if (mode.value === "fixed") return {mode: "fixed", choice: choice.value};
       if (mode.value === "preset") return {mode: "preset"};
@@ -122,6 +139,7 @@ function setup({roles, packs, battle_modes: strategies, battle_presets: presets}
     const kit = distributionEditor("仪器组", kits, presets.kit);
     card.append(node("legend", label), labeled("竞价策略", strategy), detail, role.editor, kit.editor);
     get("battle-bots").append(card);
+    seatEditors.push({strategy, role, kit});
     bots.push(() => {
       try {
         return {strategy: strategy.value, role: role.read(), kit: kit.read()};
@@ -135,8 +153,10 @@ function setup({roles, packs, battle_modes: strategies, battle_presets: presets}
   options(get("battle-filter-kit"), [{id: "", name: "全部仪器组"}, ...kits]);
 }
 
+const matchesInput = get("battle-matches");
+
 function readConfig() {
-  const matches = get("battle-matches").valueAsNumber;
+  const matches = matchesInput.valueAsNumber;
   const seedInput = get("battle-seed");
   const seed = seedInput.valueAsNumber;
   if (!Number.isSafeInteger(matches) || matches < 1) throw new Error("对局数须为正整数。");
@@ -206,6 +226,32 @@ function renderReport(snapshot) {
   renderGroups();
   get("battle-report").hidden = false;
 }
+
+bindTestSettings("4 Bot 对战", readConfig, config => {
+  const {matches, seed, bots: seats, save_report} = config;
+  if (!Number.isSafeInteger(matches) || matches < 1 ||
+      (seed !== null && (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)) ||
+      typeof save_report !== "boolean" || !Array.isArray(seats) || seats.length !== 4) {
+    throw Error("请检查对局数、种子、报告选项和四个席位。");
+  }
+  const missing = seats.filter(seat => !strategyNames.has(seat?.strategy));
+  if (missing.length) throw Error("本机缺少策略 " + missing.map(seat => seat?.strategy).join("、"));
+  seats.forEach((seat, i) => {
+    seatEditors[i].role.validate(seat.role);
+    seatEditors[i].kit.validate(seat.kit);
+  });
+  matchesInput.value = matches;
+  get("battle-seed").value = seed ?? "";
+  get("battle-save-report").checked = save_report;
+  seats.forEach((seat, i) => {
+    const {strategy, role, kit} = seatEditors[i];
+    strategy.value = seat.strategy;
+    strategy.onchange();
+    role.apply(seat.role);
+    kit.apply(seat.kit);
+  });
+  message();
+});
 
 function setBusy(busy) {
   get("battle-config").disabled = busy;

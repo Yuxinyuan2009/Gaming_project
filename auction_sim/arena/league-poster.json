@@ -1,0 +1,25 @@
+{
+  "kind": "本地排行榜",
+  "version": 1,
+  "config": {
+    "ids": [
+      "C-6122102-a1-enhanced-I5-always",
+      "C-6122105-a1-enhanced-I5-always",
+      "Kepler-v1",
+      "Kepler-v2",
+      "Kepler-v3",
+      "Kepler-v4",
+      "TransferBid-v1",
+      "TransferBid-v2-experimental",
+      "ValueNet-3.2",
+      "ValueNet-60K",
+      "information-bid v2",
+      "information-bid v3",
+      "information-bid v3 实验版",
+      "round45"
+    ],
+    "mode": "all",
+    "games": 10000,
+    "seed": 42
+  }
+}

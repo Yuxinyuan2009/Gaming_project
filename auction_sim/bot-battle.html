@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#101a26">
   <title>4 Bot 对战 · 拍卖实验室</title>
   <link rel="stylesheet" href="/app.css">
-  <script src="/bot-battle.js" defer></script>
+  <script src="/test-settings.js" defer></script>
+<script src="/bot-battle.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,8 +25,14 @@
     <form id="battle-form" class="panel battle-form" novalidate>
       <fieldset id="battle-config" disabled>
         <legend class="sr-only">对战配置</legend>
+<div class="battle-actions">
+  <button type="button" id="settings-save">导出设置</button>
+  <button type="button" id="settings-load">导入设置</button>
+  <input type="file" id="settings-file" accept=".json,application/json" hidden>
+  <small id="settings-status" role="status"></small>
+</div>
         <div class="battle-settings">
-          <label>对局数<input id="battle-matches" type="number" min="1" required value="100" step="1"></label>
+          <label>对局数（局）<input id="battle-matches" type="number" min="1" required value="100" step="1"></label>
           <label>随机种子（选填）<input id="battle-seed" type="number" min="0" max="4294967295" step="1" placeholder="留空自动生成"></label>
         </div>
         <div id="battle-bots" class="battle-bots"></div>

@@ -34,6 +34,9 @@ REFERENCE_CATALOG = "https://ddangcalc.com/zh/items/"
 ART_DIR = HERE / "art"
 STATIC = {
     "/arena.html": ("arena.html", "text/html; charset=utf-8"),
+    "/benchmark.html": ("benchmark.html", "text/html; charset=utf-8"),
+    "/benchmark.css": ("benchmark.css", "text/css; charset=utf-8"),
+    "/benchmark.js": ("benchmark.js", "text/javascript; charset=utf-8"),
     "/arena.css": ("arena.css", "text/css; charset=utf-8"),
     "/arena.js": ("arena.js", "text/javascript; charset=utf-8"),
     "/arena/MODELS.md": ("arena/MODELS.md", "text/plain; charset=utf-8"),
@@ -41,6 +44,7 @@ STATIC = {
     "/auction_engine/README.md": ("../auction_engine/README.md", "text/plain; charset=utf-8"),
     "/bot-battle": ("bot-battle.html", "text/html; charset=utf-8"),
     "/bot-battle.js": ("bot-battle.js", "text/javascript; charset=utf-8"),
+    "/test-settings.js": ("test-settings.js", "text/javascript; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }

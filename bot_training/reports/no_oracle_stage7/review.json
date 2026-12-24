@@ -1,0 +1,116 @@
+{
+  "written_at": "2026-12-22T21:34:24+0800",
+  "phase": "review",
+  "scenes_per_group": 8192,
+  "groups": 4,
+  "selected": "Q",
+  "opponents": {
+    "X": 6122104,
+    "Y": 6122106
+  },
+  "gain_by_weight": {
+    "6122102": 3923.1005096435547,
+    "6122105": 2405.7231521606445
+  },
+  "ci_by_weight": {
+    "6122102": [
+      -1838.2217773437499,
+      6613.526705932614
+    ],
+    "6122105": [
+      -1182.7735717773437,
+      8679.975664520263
+    ]
+  },
+  "pooled_gain": 3164.4118309020996,
+  "pooled_ci95": [
+    1856.9977445602417,
+    4477.290655136108
+  ],
+  "positive_weights": 2,
+  "top5_scenes": [
+    {
+      "group": 1,
+      "scene_index": 2097,
+      "scene_pooled_delta": 5656627.375,
+      "contribution": 172.62656784057617,
+      "pooled_without": 2991.8765678884242,
+      "positive": true
+    },
+    {
+      "group": 0,
+      "scene_index": 7273,
+      "scene_pooled_delta": -5641487.375,
+      "contribution": -172.16453170776367,
+      "pooled_without": 3336.678189947203,
+      "positive": true
+    },
+    {
+      "group": 0,
+      "scene_index": 5302,
+      "scene_pooled_delta": 5580022.125,
+      "contribution": 170.28876113891602,
+      "pooled_without": 2994.2144459364604,
+      "positive": true
+    },
+    {
+      "group": 1,
+      "scene_index": 835,
+      "scene_pooled_delta": 5487273.375,
+      "contribution": 167.45829391479492,
+      "pooled_without": 2997.0449995422223,
+      "positive": true
+    },
+    {
+      "group": 1,
+      "scene_index": 1249,
+      "scene_pooled_delta": 5269624.375,
+      "contribution": 160.8161735534668,
+      "pooled_without": 3003.687322611164,
+      "positive": true
+    }
+  ],
+  "mechanism_by_weight": null,
+  "derived_net_mismatch": null,
+  "passed": true,
+  "rule": "both weights gain > 0; pooled paired 95% CI lower > 0; removing any of the top five scenes keeps pooled gain > 0; I: branch mechanism both weights > 0",
+  "selection_fingerprint": "664fcc07292bb866f9aca997187114a0db61e4014f3febdb0a425941ab23e40d",
+  "scripts": {
+    "stage7.py": "6e242bb618c70858fc27ceb09042d5107d4b5886426ff876d90e41b9f8f2e09b",
+    "stage7_features.py": "55b34bec31f059ab2d3bfc3a6492524df1bc1321d7803eee33d9ec066454570c",
+    "stage7_tree.py": "f3d7e98907c19821a12a40dd699a4bbb65e34dfd90e5efc64f47ff30817f0099",
+    "stage7_play.py": "7a167e5d352126652bc19ceab20cffd0d3c961cd72176d470a26f08a0e46f275",
+    "stage7_engine_check.py": "ac4db57d884918334936ad9ffe1a509a2fcd7b43675dc7dd4b4778da2ef94e7b",
+    "stage7_fit.py": "de335b9c97e739ea7b4f4b697542fb0d4234ce2a10ec9462fed3b58cfd62f008",
+    "stage7_select.py": "68252f3d0c398c882e06bc23caf01585a4268e19a1170da206204499de18e2bc",
+    "stage5.py": "6030006e1c827d173ea31c7f8a51655018968c25e41ecac0c74815c2821153f3",
+    "stage5_play.py": "fff00bd3f6319782212166bb8dca4868daf86ae41956cf6c756c4f66a578eb6a",
+    "stage4.py": "8b371277350be1043b4399eda9d6e4c42c66fee9813460f8a6f68b47beed1757",
+    "stage2.py": "08c281f19aa9cb00f45cd5f52e5fbec11ddae1482a0339b20897e1aa7a327148",
+    "train.py": "684e908c7c949a5dcfdee9c3574f94cfb25ffc3b8e4c4d8da2880694b0e1467f",
+    "model.py": "85b98f9f1d63ba6c2cf3fd92fecd7d3dc0ef32db8fc9344586c7015d5df9a69f",
+    "auction_engine/__init__.py": "d273b3a068c8c03be8bf66420d899c2b9d7ed160b64c24b8b4cd0ef8928ff5ab",
+    "auction_engine/bindings.cpp": "1a84686b6496ac6f16cd4483027ad6bbba14683787a5e416291587558fba02fe",
+    "auction_engine/auction.h": "4c22ad682f2573f0f23228047cd63f8282cd278757a58a0c0a1c12af757b8306",
+    "auction_engine/arena_stats.h": "e43043757dec25674864109b2cd40c2d274704380b4417b746fc659de1193806",
+    "auction_engine/evaluate.h": "a187af24a2b30822f7e27705e2637317de21bd31f83c6de2b14b76e632bafc39",
+    "auction_engine/battle_rng.h": "113249d6e607d5bf4f6f3e4e23a8e819575a4be359774da3e15ee432b5127b16",
+    "auction_sim/arena_obs.py": "83078f6e1cc15c35e13887ee94859f5a807f43e350d25feab4e3578c96ed8272",
+    "auction_sim/arena/policy.py": "96bdd98ab02fd75ba3739380e70afb1521925c19f20d58fc81d52f83a7dd1d42",
+    "auction_sim/arena/runner.py": "3a775c62434353ef671998f1b0d7a370034e3e0e2e0330f55a3cf7a00fe5f6d1",
+    "auction_sim/game.py": "ac68dd2143fa99819eb62c8fe614176f18c3ad5b1cee583e64429adb41d33ab2",
+    "auction_sim/effects.py": "91c863c5332e806781b31363e43242fccbe17b985571e6366f7cad26f38d6ad0",
+    "auction_sim/warehouse.py": "9e518afcba31c1c5935b7aa6811f5f2351301d37dda3ae089b1fe3fd29387587",
+    "auction_sim/battle/config.py": "e338b066ecf8a409b185cc8c85ecfd9b2ba5feec247d53124d9d43e5aa713e4d"
+  },
+  "versions": {
+    "engine_commit": "9f527c3",
+    "previous_engine": "34fe83a",
+    "build_folder": "02ddd41ab5663aac",
+    "build_sha256": "087ca016fd235b191a557622c27be1a69d1508948403f65c86c2fdab2614e850",
+    "python": "3.13.5",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "pybind11": "3.1.0"
+  }
+}

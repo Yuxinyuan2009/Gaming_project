@@ -1,0 +1,341 @@
+{
+  "engine_commit": "9f527c3",
+  "build_folder": "02ddd41ab5663aac",
+  "build_sha256": "087ca016fd235b191a557622c27be1a69d1508948403f65c86c2fdab2614e850",
+  "versions": {
+    "engine_commit": "9f527c3",
+    "previous_engine": "34fe83a",
+    "build_folder": "02ddd41ab5663aac",
+    "build_sha256": "087ca016fd235b191a557622c27be1a69d1508948403f65c86c2fdab2614e850",
+    "python": "3.13.5",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "pybind11": "3.1.0"
+  },
+  "weights": {
+    "weights/C-6121801-245760.pt": "1039988c5b6227233cba20c12eacd28a406708c59ae6117909d52bdbf4bae5e2",
+    "weights/C-6121801-327680.pt": "86f975a972b3c0705d078d2402965a2d4e567414e84d8d24354dcb418401bf5e",
+    "weights/C-6121802-245760.pt": "3eb045d5959b10225e440956b8c75c6c088917613d0d0c82c9dba268d87c1c8f",
+    "weights/C-6121802-327680.pt": "f93d7629403be103665985a866c03d430f32ce8ea180b363796afd8470d88854",
+    "weights/C-6121803-245760.pt": "19382cc473f9903c47622caa8a9b0210ebfe9779086e7b53165b3526077a040a",
+    "weights/C-6121803-327680.pt": "f0783c229f4cf364a74d4f412eadf254e371b9723a67a69f51b5dd1ae56eee82",
+    "weights/C-6121821-245760.pt": "21459ead473d7d7dbbd7950c7b002dc96e1024080ffad26991831fe2f0eb2149",
+    "weights/C-6121821-327680.pt": "1bd1743f2b51880c7bc97a6b1b9d40b6bf8aa8259c2bbaae1c5726eb6c20d83a",
+    "weights/C-6122101-327680.pt": "9045a02030cd2f4e8a16da64e641e88120b16631c2834a75cba96facfd15d17b",
+    "weights/C-6122101-a1.pt": "8017f548a49ee5e81c8ab630937fb604203d4e72639d09ba891c4b6ed333bed5",
+    "weights/C-6122102-327680.pt": "0a428c558617fab4ab00eb0619b8dc97ebb0c6abf1c5027b0bce04914afd6575",
+    "weights/C-6122102-a1.pt": "2541eebfc15899c7324088b6601b8ee2c9fef28690e31b3d73bbf4aa3479cf90",
+    "weights/C-6122103-327680.pt": "0f52e4930301fa42072370695f15e8df0534fb70325153bb06dee85eef047684",
+    "weights/C-6122103-a1.pt": "6abc06c6604c83061f582bde0d1231a2db173acbf18d73a780c2cafe83c3ffa3",
+    "weights/C-6122104-327680.pt": "7d9aba02d3002ee7e50df4240a1fee725045eb633bf38337e31d9793fbd62af5",
+    "weights/C-6122104-a1.pt": "5f96cb42b2bbd833c304703b93050b56a34068b4c7f76f5c7964b77e681a5037",
+    "weights/C-6122105-327680.pt": "beb5e641363ce9311a8e2f2cd89b96e5111f1262801fa544f171eb8304398341",
+    "weights/C-6122105-a1.pt": "862c8fcb2574febb250f4986684bcb58e54ce8eae26fbcd0da23cdebdfbd0773",
+    "weights/C-6122106-327680.pt": "d5346ed1b80f0fb6ab737acda008a50f430050173cb5fe4b86f06c4bbbc83876",
+    "weights/C-6122106-a1.pt": "7ddd6984612ab17161afe48f60bfed8cad8ffa07bd6fa7da1568604909a861fd",
+    "frozen/C-6122102-a1-enhanced-I5-always/model.py": "f5513a3d89de62c2a57dbcf55a604baca9e423d0f220ebc00315d916ab6f0dab",
+    "frozen/C-6122102-a1-enhanced-I5-always/config.json": "9153827ffea47d79f97e016093b79e0a301eb14f17149b885fda0ab589fa55bd",
+    "frozen/C-6122102-a1-enhanced-I5-always/weights.pt": "fd56dfd21d087acfb39834cfa88aa9dd46aa8921a4d8a9e1f7e5c63e8cf41278",
+    "frozen/C-6122105-a1-enhanced-I5-always/model.py": "f5513a3d89de62c2a57dbcf55a604baca9e423d0f220ebc00315d916ab6f0dab",
+    "frozen/C-6122105-a1-enhanced-I5-always/config.json": "9153827ffea47d79f97e016093b79e0a301eb14f17149b885fda0ab589fa55bd",
+    "frozen/C-6122105-a1-enhanced-I5-always/weights.pt": "006be3518246f121404ef00a63c891772d01bf989da5527df86888375aa7111f",
+    "tool_table_sha256": "560b553dbda5dd7ec42bb58f49825ba395aec1ee72f3dcf3557f84ed285bf1af"
+  },
+  "scripts": {
+    "stage7.py": "6e242bb618c70858fc27ceb09042d5107d4b5886426ff876d90e41b9f8f2e09b",
+    "stage7_features.py": "55b34bec31f059ab2d3bfc3a6492524df1bc1321d7803eee33d9ec066454570c",
+    "stage7_tree.py": "f3d7e98907c19821a12a40dd699a4bbb65e34dfd90e5efc64f47ff30817f0099",
+    "stage7_play.py": "7a167e5d352126652bc19ceab20cffd0d3c961cd72176d470a26f08a0e46f275",
+    "stage7_engine_check.py": "ac4db57d884918334936ad9ffe1a509a2fcd7b43675dc7dd4b4778da2ef94e7b",
+    "stage7_fit.py": "de335b9c97e739ea7b4f4b697542fb0d4234ce2a10ec9462fed3b58cfd62f008",
+    "stage7_select.py": "68252f3d0c398c882e06bc23caf01585a4268e19a1170da206204499de18e2bc",
+    "stage7_export.py": "3e40cd2d3a77527f3905ca29947b269e978d06d4d3607a877f9e72e2c8872b17",
+    "stage7_external.py": "fd4fc57fb31bbbfcbddd2bffd2775cb1dbf5d2bbd0de81d82444dcb086d798f6",
+    "stage7_report.py": "77d9bfa748f1cca630711b1f8dbc0643f6835c701ab9d8d0028251663983de59",
+    "stage5.py": "6030006e1c827d173ea31c7f8a51655018968c25e41ecac0c74815c2821153f3",
+    "stage5_play.py": "fff00bd3f6319782212166bb8dca4868daf86ae41956cf6c756c4f66a578eb6a",
+    "stage4.py": "8b371277350be1043b4399eda9d6e4c42c66fee9813460f8a6f68b47beed1757",
+    "stage2.py": "08c281f19aa9cb00f45cd5f52e5fbec11ddae1482a0339b20897e1aa7a327148",
+    "train.py": "684e908c7c949a5dcfdee9c3574f94cfb25ffc3b8e4c4d8da2880694b0e1467f",
+    "model.py": "85b98f9f1d63ba6c2cf3fd92fecd7d3dc0ef32db8fc9344586c7015d5df9a69f",
+    "auction_engine/__init__.py": "d273b3a068c8c03be8bf66420d899c2b9d7ed160b64c24b8b4cd0ef8928ff5ab",
+    "auction_engine/bindings.cpp": "1a84686b6496ac6f16cd4483027ad6bbba14683787a5e416291587558fba02fe",
+    "auction_engine/auction.h": "4c22ad682f2573f0f23228047cd63f8282cd278757a58a0c0a1c12af757b8306",
+    "auction_engine/arena_stats.h": "e43043757dec25674864109b2cd40c2d274704380b4417b746fc659de1193806",
+    "auction_engine/evaluate.h": "a187af24a2b30822f7e27705e2637317de21bd31f83c6de2b14b76e632bafc39",
+    "auction_engine/battle_rng.h": "113249d6e607d5bf4f6f3e4e23a8e819575a4be359774da3e15ee432b5127b16",
+    "auction_sim/arena_obs.py": "83078f6e1cc15c35e13887ee94859f5a807f43e350d25feab4e3578c96ed8272",
+    "auction_sim/arena/policy.py": "96bdd98ab02fd75ba3739380e70afb1521925c19f20d58fc81d52f83a7dd1d42",
+    "auction_sim/arena/runner.py": "3a775c62434353ef671998f1b0d7a370034e3e0e2e0330f55a3cf7a00fe5f6d1",
+    "auction_sim/game.py": "ac68dd2143fa99819eb62c8fe614176f18c3ad5b1cee583e64429adb41d33ab2",
+    "auction_sim/effects.py": "91c863c5332e806781b31363e43242fccbe17b985571e6366f7cad26f38d6ad0",
+    "auction_sim/warehouse.py": "9e518afcba31c1c5935b7aa6811f5f2351301d37dda3ae089b1fe3fd29387587",
+    "auction_sim/battle/config.py": "e338b066ecf8a409b185cc8c85ecfd9b2ba5feec247d53124d9d43e5aa713e4d"
+  },
+  "tests": {
+    "engine": {
+      "returncode": 0,
+      "tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 3.308s\n\nOK\n"
+    },
+    "simulator": {
+      "returncode": 0,
+      "tail": ".....................................................\n----------------------------------------------------------------------\nRan 53 tests in 12.190s\n\nOK\n"
+    }
+  },
+  "tool_table": {
+    "kits": [
+      {
+        "kit": 0,
+        "tools": 5,
+        "labels": [
+          "\u81f3\u5c0a\u9274\u5b9a\u4eea\u5668",
+          "\u8d85\u7ea7\u54c1\u9274\u4eea\u5668",
+          "\u8d85\u7ea7\u5c3a\u5bf8\u4eea\u5668",
+          "\u8d85\u7ea7\u9274\u5b9a\u4eea\u5668",
+          "\u4e5d\u683c\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 1,
+        "tools": 5,
+        "labels": [
+          "\u7279\u6b8a\u9274\u5b9a\u4eea\u5668",
+          "\u8d85\u7ea7\u54c1\u9274\u4eea\u5668",
+          "\u8d85\u7ea7\u5c3a\u5bf8\u4eea\u5668",
+          "\u8d85\u7ea7\u9274\u5b9a\u4eea\u5668",
+          "\u91d1\u54c1\u8ba1\u6570\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 2,
+        "tools": 6,
+        "labels": [
+          "\u5927\u578b\u54c1\u9274\u4eea\u5668",
+          "\u5927\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u5927\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u8ba1\u6570\u4eea\u5668",
+          "\u91d1\u54c1\u5747\u4ef7\u4eea\u5668",
+          "\u7279\u6b8a\u54c1\u9274\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          3
+        ]
+      },
+      {
+        "kit": 3,
+        "tools": 6,
+        "labels": [
+          "\u5927\u578b\u54c1\u9274\u4eea\u5668",
+          "\u5927\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u5927\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u91d1\u54c1\u4f30\u503c\u4eea\u5668",
+          "\u91d1\u54c1\u5360\u683c\u4eea\u5668",
+          "\u4e8c\u683c\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          3
+        ]
+      },
+      {
+        "kit": 4,
+        "tools": 5,
+        "labels": [
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7279\u6b8a\u5c3a\u5bf8\u4eea\u5668",
+          "\u7d2b\u54c1\u5360\u683c\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          3
+        ]
+      },
+      {
+        "kit": 5,
+        "tools": 5,
+        "labels": [
+          "\u53e4\u8463\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 6,
+        "tools": 5,
+        "labels": [
+          "\u5b9d\u77f3\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 7,
+        "tools": 5,
+        "labels": [
+          "\u79d1\u6280\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 8,
+        "tools": 5,
+        "labels": [
+          "\u98df\u54c1\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 9,
+        "tools": 5,
+        "labels": [
+          "\u65e5\u7528\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 10,
+        "tools": 5,
+        "labels": [
+          "\u5f02\u8c61\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u54c1\u9274\u4eea\u5668",
+          "\u4e2d\u578b\u5c3a\u5bf8\u4eea\u5668",
+          "\u4e2d\u578b\u9274\u5b9a\u4eea\u5668",
+          "\u7d2b\u54c1\u5747\u4ef7\u4eea\u5668"
+        ],
+        "table_matches_engine": true,
+        "regular_slots": [
+          4
+        ]
+      },
+      {
+        "kit": 11,
+        "tools": 0,
+        "labels": [],
+        "table_matches_engine": true,
+        "regular_slots": []
+      }
+    ],
+    "regular_kits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "frozen_b_exports": {
+    "6122102": {
+      "checked_decisions": 988,
+      "coverage": {
+        "skip_tool": "True",
+        "use_tool": "True",
+        "pass_bid": "False",
+        "minimum_bid": "True",
+        "active_bid": "True",
+        "round5_skipped_paid": true,
+        "round6": false
+      }
+    },
+    "6122105": {
+      "checked_decisions": 1098,
+      "coverage": {
+        "skip_tool": "True",
+        "use_tool": "True",
+        "pass_bid": "True",
+        "minimum_bid": "True",
+        "active_bid": "True",
+        "round5_skipped_paid": true,
+        "round6": true
+      }
+    }
+  },
+  "play_checks": {
+    "rooms": 64,
+    "class_a": 2,
+    "class_b": 0,
+    "active_bid_forks": 11,
+    "same_bid_class": 0,
+    "replay": {
+      "T": 2,
+      "H": 2,
+      "Q_lower": 4,
+      "Q_raise": 4,
+      "Q_pass": 3
+    },
+    "parent_unchanged": true,
+    "dummy_i_equals_B": true,
+    "dummy_q_equals_B": true,
+    "r_identity": true
+  },
+  "tie_check": {
+    "round": 6,
+    "minimum": [
+      200,
+      200,
+      0,
+      0
+    ],
+    "active": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "model_bid": 716211,
+    "legal": true,
+    "settled": true,
+    "rounds": 6,
+    "price": 716211
+  },
+  "elapsed_seconds": 17.7
+}

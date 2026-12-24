@@ -1,0 +1,247 @@
+{
+  "written_at": "2026-12-22T21:32:51+0800",
+  "phase": "dev",
+  "scenes_per_group": 4096,
+  "groups": 4,
+  "weights": [
+    6122102,
+    6122105
+  ],
+  "opponents": {
+    "X": 6122101,
+    "Y": 6122103
+  },
+  "candidates": {
+    "I": {
+      "gain_by_weight": {
+        "6122102": 0.0,
+        "6122105": 0.0
+      },
+      "group_gain": {
+        "6122102": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "6122105": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "positive_groups": {
+        "6122102": 0,
+        "6122105": 0
+      },
+      "pooled": 0.0,
+      "pooled_ci95": [
+        0.0,
+        0.0
+      ],
+      "common_pass": false,
+      "mechanism_by_weight": {
+        "6122102": 0.0,
+        "6122105": 0.0
+      },
+      "derived_net_mismatch": 0,
+      "passed": false
+    },
+    "Q": {
+      "gain_by_weight": {
+        "6122102": 2340.4696655273438,
+        "6122105": 2549.368179321289
+      },
+      "group_gain": {
+        "6122102": [
+          291.0147705078125,
+          2285.7607421875,
+          2863.4354248046875,
+          3921.667724609375
+        ],
+        "6122105": [
+          1116.4395141601562,
+          5425.55908203125,
+          1924.8477172851562,
+          1730.6264038085938
+        ]
+      },
+      "positive_groups": {
+        "6122102": 4,
+        "6122105": 4
+      },
+      "pooled": 2444.9189224243164,
+      "pooled_ci95": [
+        1385.801580810547,
+        3569.871615409851
+      ],
+      "common_pass": true,
+      "passed": true
+    }
+  },
+  "diagnostics": {
+    "R": {
+      "gain_by_weight": {
+        "6122102": -138.5222930908203,
+        "6122105": 68.73997497558594
+      },
+      "group_gain": {
+        "6122102": [
+          -350.09771728515625,
+          -321.72076416015625,
+          -106.53582763671875,
+          224.26513671875
+        ],
+        "6122105": [
+          -87.26983642578125,
+          676.6272583007812,
+          -133.4940185546875,
+          -180.90350341796875
+        ]
+      },
+      "positive_groups": {
+        "6122102": 1,
+        "6122105": 1
+      },
+      "pooled": -34.89115905761719,
+      "pooled_ci95": [
+        -310.0871585845947,
+        322.4945381164545
+      ],
+      "common_pass": false,
+      "passed": false
+    },
+    "all_lower": {
+      "gain_by_weight": {
+        "6122102": -5509.309371948242,
+        "6122105": -3445.9620666503906
+      },
+      "group_gain": {
+        "6122102": [
+          -1817.2033081054688,
+          -9363.900939941406,
+          -1050.0985717773438,
+          -9806.03466796875
+        ],
+        "6122105": [
+          -1095.4464111328125,
+          -7059.442321777344,
+          -2492.3673095703125,
+          -3136.5922241210938
+        ]
+      },
+      "positive_groups": {
+        "6122102": 0,
+        "6122105": 0
+      },
+      "pooled": -4477.635719299316,
+      "pooled_ci95": [
+        -6140.156920814514,
+        -3029.514277076723
+      ],
+      "common_pass": false
+    },
+    "all_raise": {
+      "gain_by_weight": {
+        "6122102": 3948.9996795654297,
+        "6122105": 2620.3306579589844
+      },
+      "group_gain": {
+        "6122102": [
+          1123.6627807617188,
+          7272.2716064453125,
+          1532.2874755859375,
+          5867.77685546875
+        ],
+        "6122105": [
+          -205.6302490234375,
+          7551.468688964844,
+          1838.6488037109375,
+          1296.8353881835938
+        ]
+      },
+      "positive_groups": {
+        "6122102": 4,
+        "6122105": 3
+      },
+      "pooled": 3284.665168762207,
+      "pooled_ci95": [
+        2066.605089569092,
+        4654.596740722655
+      ],
+      "common_pass": true
+    },
+    "all_pass": {
+      "gain_by_weight": {
+        "6122102": -18735.79490661621,
+        "6122105": -21512.828094482422
+      },
+      "group_gain": {
+        "6122102": [
+          -16381.792114257812,
+          -28806.26483154297,
+          -11067.788208007812,
+          -18687.33447265625
+        ],
+        "6122105": [
+          -19894.837158203125,
+          -28609.222412109375,
+          -14203.758178710938,
+          -23343.49462890625
+        ]
+      },
+      "positive_groups": {
+        "6122102": 0,
+        "6122105": 0
+      },
+      "pooled": -20124.311500549316,
+      "pooled_ci95": [
+        -23645.266130447388,
+        -16974.727289772036
+      ],
+      "common_pass": false
+    }
+  },
+  "selected_kind": "Q",
+  "rule": "I/Q: both weights mean positive and >=3 positive groups each; I also needs amortised G_T-G_H-c positive for both weights; choose largest pooled gain, tie prefers I; none passing stops the candidate experiment",
+  "fit_fingerprint": "967162411f63c0fb0294279872135c19307a54f876187b0be5d6f6ff745e9b63",
+  "scripts": {
+    "stage7.py": "6e242bb618c70858fc27ceb09042d5107d4b5886426ff876d90e41b9f8f2e09b",
+    "stage7_features.py": "55b34bec31f059ab2d3bfc3a6492524df1bc1321d7803eee33d9ec066454570c",
+    "stage7_tree.py": "f3d7e98907c19821a12a40dd699a4bbb65e34dfd90e5efc64f47ff30817f0099",
+    "stage7_play.py": "7a167e5d352126652bc19ceab20cffd0d3c961cd72176d470a26f08a0e46f275",
+    "stage7_engine_check.py": "ac4db57d884918334936ad9ffe1a509a2fcd7b43675dc7dd4b4778da2ef94e7b",
+    "stage7_fit.py": "de335b9c97e739ea7b4f4b697542fb0d4234ce2a10ec9462fed3b58cfd62f008",
+    "stage7_select.py": "68252f3d0c398c882e06bc23caf01585a4268e19a1170da206204499de18e2bc",
+    "stage5.py": "6030006e1c827d173ea31c7f8a51655018968c25e41ecac0c74815c2821153f3",
+    "stage5_play.py": "fff00bd3f6319782212166bb8dca4868daf86ae41956cf6c756c4f66a578eb6a",
+    "stage4.py": "8b371277350be1043b4399eda9d6e4c42c66fee9813460f8a6f68b47beed1757",
+    "stage2.py": "08c281f19aa9cb00f45cd5f52e5fbec11ddae1482a0339b20897e1aa7a327148",
+    "train.py": "684e908c7c949a5dcfdee9c3574f94cfb25ffc3b8e4c4d8da2880694b0e1467f",
+    "model.py": "85b98f9f1d63ba6c2cf3fd92fecd7d3dc0ef32db8fc9344586c7015d5df9a69f",
+    "auction_engine/__init__.py": "d273b3a068c8c03be8bf66420d899c2b9d7ed160b64c24b8b4cd0ef8928ff5ab",
+    "auction_engine/bindings.cpp": "1a84686b6496ac6f16cd4483027ad6bbba14683787a5e416291587558fba02fe",
+    "auction_engine/auction.h": "4c22ad682f2573f0f23228047cd63f8282cd278757a58a0c0a1c12af757b8306",
+    "auction_engine/arena_stats.h": "e43043757dec25674864109b2cd40c2d274704380b4417b746fc659de1193806",
+    "auction_engine/evaluate.h": "a187af24a2b30822f7e27705e2637317de21bd31f83c6de2b14b76e632bafc39",
+    "auction_engine/battle_rng.h": "113249d6e607d5bf4f6f3e4e23a8e819575a4be359774da3e15ee432b5127b16",
+    "auction_sim/arena_obs.py": "83078f6e1cc15c35e13887ee94859f5a807f43e350d25feab4e3578c96ed8272",
+    "auction_sim/arena/policy.py": "96bdd98ab02fd75ba3739380e70afb1521925c19f20d58fc81d52f83a7dd1d42",
+    "auction_sim/arena/runner.py": "3a775c62434353ef671998f1b0d7a370034e3e0e2e0330f55a3cf7a00fe5f6d1",
+    "auction_sim/game.py": "ac68dd2143fa99819eb62c8fe614176f18c3ad5b1cee583e64429adb41d33ab2",
+    "auction_sim/effects.py": "91c863c5332e806781b31363e43242fccbe17b985571e6366f7cad26f38d6ad0",
+    "auction_sim/warehouse.py": "9e518afcba31c1c5935b7aa6811f5f2351301d37dda3ae089b1fe3fd29387587",
+    "auction_sim/battle/config.py": "e338b066ecf8a409b185cc8c85ecfd9b2ba5feec247d53124d9d43e5aa713e4d"
+  },
+  "versions": {
+    "engine_commit": "9f527c3",
+    "previous_engine": "34fe83a",
+    "build_folder": "02ddd41ab5663aac",
+    "build_sha256": "087ca016fd235b191a557622c27be1a69d1508948403f65c86c2fdab2614e850",
+    "python": "3.13.5",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "pybind11": "3.1.0"
+  }
+}

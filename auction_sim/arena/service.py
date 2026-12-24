@@ -41,6 +41,8 @@ class Arena:
     def __init__(self, store=None):
         first_launch = store is None and not (ROOT / "index.sqlite3").exists()
         self.store = store or Store()
+        from .league import Benchmark
+        self.benchmark = Benchmark(self.store)
         if first_launch and find_spec("torch") and find_spec("numpy"):
             from .roster import install
             install(self.store)
@@ -61,6 +63,9 @@ class Arena:
 
     def close(self):
         with self.lock:
+            if self.benchmark.busy():
+                self.benchmark.stop.set()
+                self.benchmark.pause.set()
             self.stopping = True
             worker = self.worker
             if worker:
@@ -101,6 +106,10 @@ class Arena:
 
     def post(self, route, data, checkpoint=None):
         with self.lock:
+            if route == "benchmark":
+                return self.benchmark.control(data)
+            if self.benchmark.busy() and route in ("jobs", "control", "import", "sync", "bot", "evolve"):
+                raise ValueError("请先结束本地排行榜评测。")
             if route == "upload":
                 management.upload(self.store, data, checkpoint)
             elif route in ("import", "sync"):
@@ -147,7 +156,17 @@ class Arena:
             editable = local or compare_digest(self.key.encode(), handler.headers.get("X-Arena-Key", "").encode())
             if route in ("export", "import", "sync") and not local:
                 raise PermissionError("迁移操作请在训练主机使用 127.0.0.1 打开。")
+            if route in ("benchmark", "catalog", "benchmark-zip") and not local:
+                raise PermissionError("请在本机使用 127.0.0.1 访问本地评测。")
             if handler.command == "GET":
+                if route == "benchmark":
+                    handler.respond(self.benchmark.snapshot())
+                    return
+                if route == "catalog":
+                    from .league import catalog
+                    handler.respond({"models": [dict(id=k, name=v.name, group=v.group)
+                                                for k, v in catalog(self.store).items()]})
+                    return
                 if route == "bot-export":
                     if not editable:
                         raise PermissionError("请先输入管理口令再导出 Bot。")
@@ -169,6 +188,12 @@ class Arena:
             else:
                 if not editable:
                     raise PermissionError("请先输入训练主机的管理口令。")
+                if route == "benchmark-zip":
+                    from .league import ranking_zip
+                    if handler.headers.get_content_type() != "application/json":
+                        raise ValueError("请提交排行榜导出数据。")
+                    handler.send(200, "application/zip", ranking_zip(handler.body(limit=32 * 1024**2)))
+                    return
                 if route == "upload" and handler.headers.get_content_type() == "application/octet-stream":
                     from .bundle import read_upload
                     size = int(handler.headers.get("Content-Length", 0))

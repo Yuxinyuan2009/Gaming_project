@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四人暗拍 · 本地排行榜</title>
+<link rel="stylesheet" href="/benchmark.css">
+<script src="/test-settings.js" defer></script>
+<script src="/benchmark.js" defer></script>
+</head>
+<body>
+<header><strong>拍卖实验室　/　本地评测</strong><a href="/arena.html">训练竞技场 ↗</a></header>
+<main>
+<section class="board">
+<div class="bar">
+<h1>四人暗拍排行榜</h1>
+<div class="actions"><button id="zip" title="排行榜 CSV、JSON、SVG 和测试设置">一键导出 ZIP</button><button id="csv">导出表格</button><button id="json">导出数据</button><button id="svg">海报 SVG</button></div>
+</div>
+<div id="zip-error" role="alert"></div>
+<div id="status" aria-live="polite">正在连接本机竞技场…</div>
+<progress id="progress" value="0" max="1"></progress>
+<div class="bar controls">
+  <label>排名依据<select id="sort-key"></select></label>
+  <label>比较方向<select id="direction"><option value="desc">从高到低</option><option value="asc">从低到高</option></select></label>
+  <span id="timing"></span>
+</div>
+<details id="visibility"><summary>显示统计项（排名依据始终显示）</summary><div id="metrics"></div></details>
+<div id="table" tabindex="0"></div>
+<p>综合分 = 局均净收益 − 0.5 × 对手标准差。分别计算与每名对手同桌时的局均净收益，再取这些均值的总体标准差。只统计已结算的对局，未出场者暂不排名。点击模型名可查看同桌数据。</p>
+</section>
+<div class="layout">
+<section>
+<div class="bar"><h2>参赛名单 <small id="count"></small></h2><input type="search" id="query" placeholder="搜索名称或编号" aria-label="搜索模型"></div>
+<div class="actions"><button id="preset">组员模型</button><button id="all">全选可见</button><button id="clear">全部清空</button></div>
+<div id="models"></div>
+</section>
+<section>
+<h2>本地对战</h2>
+<form id="form">
+<fieldset id="fields">
+<label>选手抽取<select id="mode"><option value="all">全组合轮座</option><option value="random">完全随机</option></select></label>
+<label>对战预算（万局）<input id="games" type="number" value="1" min="0.0001" max="100000" step="0.0001" required></label>
+<label>随机来源<select id="source"><option value="fixed">指定种子</option><option value="random">真随机（系统熵源）</option></select></label>
+<label>赛程种子<input id="seed" type="number" value="42" min="0" max="1000000000" required></label>
+</fieldset>
+<div class="actions">
+  <button type="button" id="settings-save">导出设置</button>
+  <button type="button" id="settings-load">导入设置</button>
+  <input type="file" id="settings-file" accept=".json,application/json" hidden>
+  <small id="settings-status" role="status"></small>
+</div>
+<p id="estimate"></p>
+<button id="start" class="primary">开始评测</button>
+</form>
+<div class="actions"><button id="pause" hidden>暂停</button><button id="resume" hidden>继续评测</button><button id="stop" hidden>终止并结榜</button></div>
+<div id="error" role="alert"></div>
+<h3>排赛规则</h3>
+<p>每局四席，只从勾选名单抽取。不同版本或实例可同桌，同一编号每局只出现一次。评测时所有参数固定。</p>
+<p><b>完全随机</b>　每局等概率抽取四个不同编号，按抽取顺序入座。各局独立，出场次数可能不同。</p>
+<p><b>全组合轮座</b>　随机打乱四人组合顺序。每组每四局洗牌一次并循环换座，保证每名选手在每个座位出现次数相同。总预算向下取到组合数的四倍的整数倍。</p>
+<p>真随机在开赛时生成一个种子。复测请使用相同的模型版本、名单、模式、局数和实际种子。暂停或终止在本批结算后生效。新测试会替换本页上一份榜单。</p>
+</section>
+</div>
+</main>
+<dialog id="detail"><button id="close">关闭</button><h2 id="subject"></h2><div id="pairs"></div></dialog>
+</body></html>
