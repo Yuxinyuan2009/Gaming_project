@@ -81,7 +81,7 @@ def catalog(store):
                        ("information-bid v3 实验版", info / "v3/experimental_1450k.pt")]:
         entries[name] = Entry(name, "组员模型", path.parent, path)
     for family, prefix in (("神秘bot", "2-0-"), ("更加神秘bot", "2-999-")):
-        for path in sorted((ROOT / "dist" / family).glob(prefix + "*.zip")):
+        for path in sorted((TRAINING / "blackbox" / family).glob(prefix + "*.zip")):
             entries[path.stem] = Entry(f"{family} · {path.stem}", f"黑箱参赛包 · {family}", weights=path)
     for path in sorted((ROOT / "build").glob("no_oracle*/**/weights.pt")):
         folder = path.parent

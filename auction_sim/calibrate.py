@@ -20,7 +20,7 @@ from warehouse import DATA_FILE, HEIGHT, WIDTH, WarehouseFactory, place_shapes
 
 
 PROJECT = Path(__file__).resolve().parent.parent
-SOURCE = PROJECT / "达芙计算器"
+SOURCE = PROJECT / "third_party" / "达芙计算器"
 RECORDS = SOURCE / "分析工具1.5" / "分析工具"
 CATALOG_14 = RECORDS / "items.xlsx"
 CATALOG_15 = SOURCE / "旧版" / "达芙计算器v5.3.4.zip"

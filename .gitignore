@@ -11,11 +11,6 @@ __pycache__/
 build/
 develop-eggs/
 dist/
-!/dist/
-/dist/*
-!/dist/神秘bot/
-/dist/神秘bot/*
-!/dist/神秘bot/2-0-*.zip
 downloads/
 eggs/
 .eggs/

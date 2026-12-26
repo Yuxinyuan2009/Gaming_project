@@ -2,7 +2,7 @@
 
 > **黑箱评测约定**　请组员和协作 Agent 仅通过公开接口评测「神秘bot」（`2-0-x`）和「更加神秘bot」（`2-999-x`），不要尝试解析或公开它们的内部原理。
 
-四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。
+四人暗拍模拟器位于 `auction_sim/`。运行方式、四 Bot 批跑和代码结构见[拍卖实验室 README](auction_sim/README.md)。外部参考资料归档在 `third_party/`，模拟器只参考其中部分参数，来源与使用范围见[第三方资料说明](third_party/README.md)。
 
 在真人房间或「4 Bot 对战」可选「第五轮神经网络竞价」。[训练与测试报告](bot_training/round5/README.md)介绍了这项策略如何在第五轮调整 `learned-100k` 的报价。
 
@@ -62,8 +62,8 @@ python auction_sim/server.py --host 0.0.0.0
 
 | 模型 | 可选席位 | 参赛包来源 |
 |---|---|---|
-| [神秘bot](dist/神秘bot/) | `2-0-2`、`2-0-4`、`2-0-5` | 从小组 `arena-checkpoint` 分支的 `8b3980f` 检查点通过竞技场单 Bot 接口导出 |
-| [更加神秘bot](dist/更加神秘bot/) | `2-999-0`、`2-999-1`、`2-999-2`、`2-999-3` | [仓库参赛包与历史战绩](dist/更加神秘bot/导入与战绩.md) |
+| [神秘bot](bot_training/blackbox/神秘bot/) | `2-0-2`、`2-0-4`、`2-0-5` | 从小组 `arena-checkpoint` 分支的 `8b3980f` 检查点通过竞技场单 Bot 接口导出 |
+| [更加神秘bot](bot_training/blackbox/更加神秘bot/) | `2-999-0`、`2-999-1`、`2-999-2`、`2-999-3` | [仓库参赛包与历史战绩](bot_training/blackbox/更加神秘bot/导入与战绩.md) |
 
 在训练竞技场中手动导入「更加神秘bot」时，选择「导入预训练权重」，每包数量填 1，顺序不限。`2-999-0` 为冻结版，其余三个席位保留各自的训练起点。重复导入不会覆盖已有席位。
 
