@@ -1,0 +1,7 @@
+{
+  "early_targets": [0.15, 0.25, 0.80],
+  "early_caps": [0.15, 0.35, 0.85],
+  "learning_rate": 0.0003,
+  "entropy_coef": 0.01,
+  "clip_norm": 1.0
+}
